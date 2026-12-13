@@ -59,3 +59,5 @@ jobs:
           for name in ("sw.js", "studyos-intro.js", "studyos-review-pdf.js"):
               subprocess.run(["node", "--check", name], check=True)
               print("Checked", name)
+      - name: Test service worker navigation
+        run: node --test tests/service-worker-navigation.test.cjs
