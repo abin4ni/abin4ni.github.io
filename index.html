@@ -4046,7 +4046,10 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 .study-paper-card:has(.paper-card-resume) .memo-card{border-radius:var(--r-sm) var(--r-sm) 0 0;}
 .paper-card-progress{margin:0;}
-.paper-card-resume{align-self:flex-end;margin:0 var(--sp-3) var(--sp-3);}
+.paper-card-resume{
+  align-self:flex-end;margin:0 var(--sp-3) var(--sp-3);
+  max-width:calc(100% - 2 * var(--sp-3));white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+}
 .past-question-link{border:0;background:none;color:var(--text);font:inherit;text-align:start;width:100%;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;}
 .past-question-link:hover,.past-question-link:focus-visible{color:var(--accent-h);}
 .past-options{padding-inline-start:1.5rem;overflow-wrap:anywhere;}
@@ -12271,11 +12274,14 @@ const studyRoom=(()=>{
   }
   function paperArchiveCard(p,count){
     const {draft,resumeLabel,status}=paperEntryState(p,count>0);
+    const retry=count?savedPaperRetry(p.id):null;
+    const resumeButton=(round,label,act)=>'<button type="button" class="btn btn-sand paper-card-resume" data-study-action="'+act+
+      '" data-paper="'+esc(p.id)+'" data-round="'+esc(round.paperResultId)+'" aria-label="'+esc(label+' · '+paperTitle(p))+'">'+esc(label)+'</button>';
     return '<article class="study-paper-card"><button type="button" class="memo-card" data-study-action="paper-open" data-paper="'+esc(p.id)+'">'+
       '<span class="memo-card-name">'+esc(paperSchool(p))+'</span><span class="study-meta">'+
       (paperSubjectRef?'':esc(p.subject)+' · ')+count+' 題</span><span class="study-meta paper-card-progress">'+esc(status)+'</span></button>'+
-      (draft?' <button type="button" class="btn btn-sand paper-card-resume" data-study-action="paper-card-resume" data-paper="'+esc(p.id)+
-        '" data-round="'+esc(draft.paperResultId)+'" aria-label="'+esc(resumeLabel+' · '+paperTitle(p))+'">'+esc(resumeLabel)+'</button>':'')+'</article>';
+      (draft?resumeButton(draft,resumeLabel,'paper-card-resume'):'')+
+      (retry?resumeButton(retry,paperRetryResumeLabel(retry),'paper-retry-resume'):'')+'</article>';
   }
   function paperList(){
     draw(esc(paperSubjectRef?paperSubject+'・考古題':'歷屆試卷'),
@@ -12604,6 +12610,19 @@ const studyRoom=(()=>{
       toast('已刪除試卷','success');
     });
   }
+  function savedPaperRetry(id){
+    return savedMockExam(id,round=>{
+      if(!round.paperRetry||round.paperMix||roundComplete(round)||!round.paperResultId||
+        !round.mockExam.answers||!round.mockExam.marked||round.mockExam.finishedAt)return false;
+      const current=round.queue[round.index];
+      return round.paperReview?.[round.index]?.id===current&&point(current)?.paperId===id;
+    });
+  }
+  function paperRetryResumeLabel(round){
+    const filter=paperResultFilters[round.reviewRetry?.filter];
+    const label=filter?'繼續重練（'+filter+'）':'繼續錯題練習';
+    return [label,paperDraftQuestion(round)].filter(Boolean).join(' · ');
+  }
   function paperPage(){
     const p=paper(paperId);
     if(!p){go('papers');return;}
@@ -12612,9 +12631,12 @@ const studyRoom=(()=>{
     const {draft:paperDraft,resumeLabel,review,status}=paperEntryState(p,items.length>0);
     const roundAttr=paperDraft?'data-round="'+esc(paperDraft.paperResultId)+'"':'';
     const rule=paperDraft?paperDraft.scoring:p.scoring;
-    const actions=(paperDraft?action(esc(resumeLabel),'paper-exam-resume',true,roundAttr)+action('重新開始','paper-exam-restart',false,roundAttr):
-      (review?action('繼續檢討','paper-review-resume',true,'data-round="'+esc(review.round.paperResultId||'legacy')+'"'):'')+
-      (items.length?action('開始整卷作答','paper-start',!review)+action('模擬考','paper-exam-start'):''))+
+    const retry=savedPaperRetry(p.id);
+    const actions=(retry?action(esc(paperRetryResumeLabel(retry)),
+      'paper-retry-resume',!paperDraft,'data-round="'+esc(retry.paperResultId)+'"'):'')+
+      (paperDraft?action(esc(resumeLabel),'paper-exam-resume',true,roundAttr)+action('重新開始','paper-exam-restart',false,roundAttr):
+      (review?action('繼續檢討','paper-review-resume',!retry,'data-round="'+esc(review.round.paperResultId||'legacy')+'"'):'')+
+      (items.length?action('開始整卷作答','paper-start',!review&&!retry)+action('模擬考','paper-exam-start'):''))+
       (practiceDraft?action('繼續考古題練習','paper-practice-resume'):'');
     draw(esc(paperTitle(p)),'<div class="paper-workflow"><section class="study-surface">'+
       '<p class="study-meta">'+esc(p.subject)+' · '+items.length+' 題'+(p.source?' · 來源 '+esc(p.source):'')+'</p>'+
@@ -15128,6 +15150,16 @@ const batchDialog=$id('study-batch');
       editingPaper=act==='paper-edit'?paperId:null;
       go('paper-editor');
       root.querySelector('[name=year]').focus();
+    }else if(act==='paper-retry-resume'){
+      const p=paper(button.dataset.paper||paperId),id=button.dataset.round;
+      const refresh=screen==='papers'?updatePaperList:render;
+      if(!p||!id||savedPaperRetry(p.id)?.paperResultId!==id){refresh();return;}
+      confirmPaperMode('繼續重練',p,()=>{
+        const retry=savedPaperRetry(p.id);
+        if(retry?.paperResultId!==id){refresh();return;}
+        paperId=p.id;
+        resumePaperDraft(retry);
+      });
     }else if(act==='paper-exam-resume'){
       const p=paper(paperId);
       if(p)resumeFullPaper(button.dataset.round,p,render);
@@ -16649,12 +16681,8 @@ window.addEventListener('pageshow',updateStudyReviewDay);
   });
 }
 
-// 等 DOM 確實就緒才執行
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',init);
-}else{
-  init();
-}
+// 本機介面所需的 DOM 已解析，直接初始化，避免等待 Firebase 模組。
+init();
 </script>
 </body>
 </html>

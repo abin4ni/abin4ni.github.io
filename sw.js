@@ -54,7 +54,8 @@ self.addEventListener('fetch', event => {
   const isHTML = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isHTML) {
     // The manifest start URL, index.html and preview queries share the latest app shell.
-    const cacheKey = url.pathname === APP_ROOT.pathname || url.pathname === APP_INDEX.pathname ? APP_INDEX.href : req;
+    const isAppHome = url.pathname === APP_ROOT.pathname || url.pathname === APP_INDEX.pathname;
+    const cacheKey = isAppHome ? APP_INDEX.href : req;
     event.respondWith((async () => {
       try {
         const resp = await fetch(req, { cache: 'no-cache' });
@@ -65,6 +66,15 @@ self.addEventListener('fetch', event => {
             await cache.put(cacheKey, copy);
           } catch (error) {
             console.warn('[SW] Could not cache HTML', error);
+          }
+        } else if (resp.status === 503 && req.mode === 'navigate' && isAppHome) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(cacheKey);
+            if (cached?.status === 200 && /^text\/html\s*(?:;|$)/i.test(cached.headers.get('Content-Type') || '') &&
+                (await cached.clone().text()).trim()) return cached;
+          } catch (error) {
+            console.warn('[SW] Could not read cached homepage', error);
           }
         }
         return resp;
