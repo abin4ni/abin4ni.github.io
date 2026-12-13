@@ -1,0 +1,61 @@
+name: StudyOS JavaScript syntax
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check inline and standalone JavaScript
+        shell: python
+        run: |
+          from collections import Counter
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.mode = None
+                  self.count = Counter()
+
+              def handle_starttag(self, tag, attrs):
+                  if tag != "script":
+                      return
+                  attrs = dict(attrs)
+                  kind = (attrs.get("type") or "").strip().lower()
+                  if "src" in attrs:
+                      return
+                  if kind == "module":
+                      self.mode = "module"
+                  elif kind in ("", "text/javascript", "application/javascript",
+                                "text/ecmascript", "application/ecmascript"):
+                      self.mode = "commonjs"
+                  self.body = []
+
+              def handle_data(self, data):
+                  if self.mode:
+                      self.body.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.mode:
+                      subprocess.run(["node", "--input-type=" + self.mode, "--check"],
+                                     input="".join(self.body), text=True, check=True)
+                      self.count[self.mode] += 1
+                      self.mode = None
+
+          scripts = Scripts()
+          scripts.feed(Path("index.html").read_text(encoding="utf-8"))
+          scripts.close()
+          print("Inline scripts checked:", dict(scripts.count))
+          if scripts.count["commonjs"] < 2 or scripts.count["module"] < 1:
+              raise SystemExit("Expected at least two classic scripts and one module")
+          for name in ("sw.js", "studyos-intro.js", "studyos-review-pdf.js"):
+              subprocess.run(["node", "--check", name], check=True)
+              print("Checked", name)
