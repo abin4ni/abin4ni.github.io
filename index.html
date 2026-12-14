@@ -1069,7 +1069,7 @@ body{
 #memo-item-input{display:block;margin-bottom:8px;}
 .memo-form-actions{display:flex;flex-wrap:wrap;gap:8px;}
 #today-task-lists [hidden]{display:none;}
-.today-task-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-block-end:var(--sp-3);}
+.today-task-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-2);margin-block-end:var(--sp-2);}
 #today-task-tabs{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));flex:none;max-inline-size:100%;scrollbar-width:none;border-radius:var(--r-pill);}
 #today-task-tabs .vt-btn{min-height:44px;padding:0 12px;border:0;box-shadow:none;text-decoration:none;white-space:nowrap;}
 #today-task-tabs .vt-btn:focus-visible{outline:2px dashed var(--ui-focus);outline-offset:-2px;}
@@ -1082,7 +1082,7 @@ body{
 .today-task-item.is-done .today-task-name{text-decoration:line-through;text-decoration-color:var(--text-3);}
 .today-task-tick{display:block;font-weight:inherit;}
 .today-task-section{min-width:0;padding:var(--sp-3);background:var(--card);border:1px solid var(--border-lt);border-radius:var(--r-sm);}
-.today-task-section :is(h3,.memo-checklist){margin-block:0 var(--sp-2);}
+.today-task-section .memo-checklist{margin-block:0;}
 .today-task-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:start;}
 .today-task-form .btn{min-height:44px;}
 .today-task-form{margin-block-end:var(--sp-2);}
@@ -1784,6 +1784,7 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
   .memo-area{margin:10px 8px 0;min-width:0;padding:10px;}
   .memo-card{min-height:88px;box-shadow:none;border-radius:12px;}
   .memo-scroll{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));}
+  #memo-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));}
   .memo-area-title{font-size:13px;letter-spacing:0;color:var(--text-2);}
   .panel-r #day-label{margin:0 0 10px;}
   .day-schedule-entry{margin-bottom:14px;}
@@ -1995,7 +1996,10 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 #panel-r .day-schedule-entry{margin:0 0 16px;}
 #panel-r #day-schedule-open{width:100%;min-height:44px;border-radius:var(--r-pill);font-size:15px;}
 #panel-r .day-panel-shell{gap:20px;padding-bottom:8px;}
-#panel-r .day-panel-section{gap:8px;}
+#panel-r .day-panel-section{gap:var(--sp-2);}
+#panel-r :is(.day-panel-main,#today-tasks-slot,.study-brief,.day-panel-notes){gap:var(--sp-1);}
+#panel-r .day-panel-main .lesson-progress{margin-block-end:var(--sp-1);}
+#panel-r :is(#today-weekly-review,#study-brief-more){margin-block-start:0;}
 #panel-r .day-panel-title{margin:0;font-size:17px;line-height:1.35;font-weight:700;color:var(--text);letter-spacing:-.01em;}
 #panel-r .day-panel-main{
   --lesson-check:44px;
@@ -3493,7 +3497,7 @@ body { font-size: var(--ui-body); line-height: var(--ui-body-leading); }
 #panel-r .day-lesson + .day-lesson { border-top-color: var(--border-lt); }
 #panel-r .day-lesson-time { font-variant-numeric: tabular-nums; }
 .study-brief-card {
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3);
   background: var(--accent-tint);
   border-color: color-mix(in srgb,var(--accent) 16%,transparent);
 }
@@ -4208,6 +4212,13 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .past-answer-choices label:has(:checked) .paper-choice-code{border-color:var(--selection-edge);}
 .paper-batch-options{padding-inline:var(--sp-3);}
 #paper-exam-form{container:paper-form / inline-size;}
+/* Bound the reading measure without narrowing the answer hit area. */
+#paper-exam-form h3.study-copy{max-inline-size:36em;}
+#paper-exam-form .past-answer-choices label > span:last-child{max-inline-size:32em;}
+#paper-attempt-info{margin-block-end:var(--sp-1);}
+#paper-exam-form .past-answer-choices{margin-block:var(--sp-2) 0;}
+#paper-exam-form .past-answer-choices legend{padding-inline:0;margin-block-end:var(--sp-1);}
+.study-surface:has(> #paper-exam-form){padding-block-end:var(--sp-2);}
 .paper-passage{min-width:0;align-self:start;}
 .paper-passage-wide{display:none;}
 .paper-passage-narrow{margin-block:0 var(--sp-3);}
@@ -4344,8 +4355,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r :is(.study-due-list,.study-exam-row){
   min-width:0;overflow-wrap:anywhere;
 }
-#panel-r #today-tasks-title{padding-inline:var(--card-inset);}
-#panel-r #study-brief-title{padding-inline:calc(var(--sp-4) + 1px);}
+#panel-r :is(#today-tasks-title,#study-brief-title){padding-inline:var(--card-inset);}
 #panel-r .study-brief-card{
   background:var(--surface);border-color:var(--border-lt);gap:var(--sp-3);
 }
