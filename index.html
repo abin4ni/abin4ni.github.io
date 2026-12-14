@@ -905,7 +905,6 @@ body{
   font-weight:600;
   letter-spacing:-.1px;
   color:var(--text-2);
-  padding-left:2px;
 }
 .day-course-list{
   display:flex;
@@ -1998,7 +1997,18 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 #panel-r .day-panel-shell{gap:20px;padding-bottom:8px;}
 #panel-r .day-panel-section{gap:8px;}
 #panel-r .day-panel-title{margin:0;font-size:17px;line-height:1.35;font-weight:700;color:var(--text);letter-spacing:-.01em;}
-#panel-r .day-course-list{gap:0;background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-lg);padding-inline:10px;min-width:0;}
+#panel-r .day-panel-main{
+  --lesson-check:44px;
+  --lesson-mark:var(--sp-2);
+  --lesson-gap:var(--sp-1);
+  --lesson-leading:calc(var(--card-inset) + var(--lesson-check) + var(--lesson-mark) + 2 * var(--lesson-gap));
+}
+#panel-r .day-panel-main:has(.day-lesson-list) > :is(.day-panel-title,.lesson-progress){
+  margin-inline-start:var(--lesson-leading);
+}
+#panel-r .day-panel-main .lesson-progress{margin-inline-end:var(--card-inset);}
+#panel-r .day-completed-list{padding-inline:var(--card-inset);}
+#panel-r .day-course-list{gap:0;background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-lg);padding-inline:var(--sp-3);min-width:0;}
 #panel-r .day-card{
   padding:8px 0;margin:0;border:0;border-radius:0;box-shadow:none;background:none;transform:none;
 }
@@ -2112,7 +2122,9 @@ button:active:not(:disabled){filter:brightness(.91);}
 .course-card .course-head .dot{width:8px;height:8px;margin:0;}
 .course-card .course-name{font-size:1rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;}
 .course-card .lesson-chip,.course-card .exam-badge{grid-column:1/-1;}
-.course-card .lesson-chip{padding-left:15px;font-size:var(--ui-caption);margin:0;}
+.course-card .lesson-chip{font-size:var(--ui-caption);margin:0;}
+#course-list .course-card :is(.lesson-chip,.course-progress-row){padding-inline-start:calc(2 * var(--sp-2));}
+#course-list .course-card .course-head{column-gap:var(--sp-2);}
 .course-card .exam-badge{justify-self:start;margin:0;}
 .course-card .course-progress-row{grid-column:1;grid-row:auto;display:block;min-width:0;margin:0;}
 .course-card .course-meta{font-size:var(--ui-caption);margin:0;}
@@ -2908,7 +2920,7 @@ html:is([data-ipad],[data-phone-touch]) #panel-cal .cal-nav button:not(.jump-tod
   }
 }
 
-#calendar-swipe-hint{padding:4px 12px;color:var(--text-3);font-size:var(--ui-caption);}
+#calendar-swipe-hint{padding:var(--sp-1) var(--ui-inset);color:var(--text-3);font-size:var(--ui-caption);}
 #calendar-swipe-hint[hidden]{display:none;}
 #cal-body.is-swiping{position:relative;overflow-x:clip;}
 #cal-body.is-swiping .week-col-head{position:static;}
@@ -3014,7 +3026,15 @@ body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-clo
 /* 課程備忘錄入口卡片：色點與名稱首行對齊、統一內距與間距、預覽使用次要字色（只改樣式） */
 .memo-card{--mc-name:13px;--mc-pv:12px;padding:12px;gap:6px;align-items:stretch;overflow:hidden;}
 :is(#wide-memo-grid,#day-course-memos) .memo-card{--mc-name:14px;--mc-pv:13px;}
-.memo-card-head{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+.memo-card-head{display:flex;align-items:flex-start;gap:var(--sp-2);min-width:0;}
+[data-memo-course] > :is(.memo-preview,.memo-empty,.memo-card-summary){
+  padding-inline-start:var(--memo-leading);
+}
+#wide-memo-title:has(~ #wide-memo-grid [data-memo-course]),
+#memo-area:has([data-memo-course]) .memo-area-title,
+#panel-r .day-panel-notes:has([data-memo-course]) > .day-panel-title{
+  padding-inline-start:calc(var(--card-inset) + var(--memo-leading));
+}
 .memo-card-head .dot{flex:none;margin:calc((1.4 * var(--mc-name) - 9px) / 2) 0 0;}
 .memo-card-name{min-width:0;font-size:var(--mc-name);line-height:1.4;}
 :is(#wide-memo-grid,#day-course-memos) .memo-card-name{font-size:var(--mc-name);}
@@ -3386,6 +3406,9 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
   --ui-label: .875rem;
   --ui-caption: .8125rem;
   --ui-inset: clamp(1rem, 2.4vw, 1.75rem);
+  /* Card text starts inside the border, after any leading subject marker. */
+  --card-inset: calc(var(--sp-3) + 1px);
+  --memo-leading: calc(9px + var(--sp-2));
   --ui-gap: clamp(.75rem, 1.8vw, 1.25rem);
   --ui-motion: cubic-bezier(.2,.75,.25,1);
   --ui-pause: 240ms;
@@ -3435,7 +3458,10 @@ body { font-size: var(--ui-body); line-height: var(--ui-body-leading); }
 
 /* Course, day and knowledge views share the same surface and spacing. */
 .wide-course-list { overflow: hidden; }
-.wide-course-row { padding: var(--sp-4) var(--ui-inset); }
+.wide-course-row { padding: var(--sp-4) var(--sp-3); }
+.wide-course-row :is(.course-lesson-range,.course-remaining,.wide-course-progress) {
+  margin-inline-start: calc(.55rem + var(--sp-2));
+}
 .wide-course-row:focus-visible { outline-offset: -2px; }
 .wide-course-row strong::before {
   display: inline-block;
@@ -3825,9 +3851,9 @@ body:has(#drag-ghost.active) .week-wrap .week-ev { pointer-events: none; }
   border-radius:var(--r-sm);
 }
 #panel-r .day-lesson .day-card-head {
-  grid-template-columns:44px 8px minmax(0,1fr) 44px;
+  grid-template-columns:var(--lesson-check) var(--lesson-mark) minmax(0,1fr) 44px;
   align-items:start;
-  gap:4px;
+  gap:var(--lesson-gap);
   margin-bottom:0;
 }
 #panel-r .day-lesson .day-card-head > .dot {
@@ -4034,6 +4060,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .paper-archive-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);}
 #paper-archive-status:empty{display:none;}
 .paper-year{margin-block:var(--sp-5);}
+#study-room .paper-year > h3{padding-inline:var(--card-inset);}
 .paper-year .study-paper-list{margin-block-start:var(--sp-2);}
 .paper-year .memo-card-name{overflow-wrap:anywhere;}
 .paper-year .study-paper-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));}
@@ -4317,6 +4344,8 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r :is(.study-due-list,.study-exam-row){
   min-width:0;overflow-wrap:anywhere;
 }
+#panel-r #today-tasks-title{padding-inline:var(--card-inset);}
+#panel-r #study-brief-title{padding-inline:calc(var(--sp-4) + 1px);}
 #panel-r .study-brief-card{
   background:var(--surface);border-color:var(--border-lt);gap:var(--sp-3);
 }
