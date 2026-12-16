@@ -1594,7 +1594,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 /* 今日備考 */
 .study-brief-summary{margin:0 0 10px;}
 .study-brief-slot{display:contents;}
-.today-weekly-heading{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);}
 .today-weekly-content{display:grid;gap:var(--sp-2);}
 .today-weekly-content :is(p,ul){margin:0;}
 .today-weekly-content ul{list-style:none;padding:0;display:grid;gap:8px;}
@@ -2004,7 +2003,7 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 #panel-r .day-panel-section{gap:var(--sp-2);}
 #panel-r :is(.day-panel-main,#today-tasks-slot,.study-brief,.day-panel-notes){gap:var(--sp-1);}
 #panel-r .day-panel-main .lesson-progress{margin-block-end:var(--sp-1);}
-#panel-r :is(#today-weekly-review,#study-brief-more){margin-block-start:0;}
+#panel-r #study-brief-more{margin-block-start:0;}
 #panel-r .day-panel-title{margin:0;font-size:17px;line-height:1.35;font-weight:700;color:var(--text);letter-spacing:-.01em;}
 #panel-r .day-panel-main{
   --lesson-check:44px;
@@ -4450,12 +4449,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 @media (min-width:800px){
   #wide-today:not([hidden]){width:min(100%,1120px);}
-  #wide-today .day-panel-shell{
-    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    align-items:start;
-  }
   #wide-today .day-panel-section{min-width:0;}
-  #wide-today .today-week{grid-column:1/-1;}
 }
 @media (min-width:1024px){
   body[data-wide-page=calendar] .layout:has(#calendar-day-slot:not([hidden])){
@@ -4778,8 +4772,9 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --seg-dock-bg:rgba(226,233,237,.64);
   --seg-dock-edge:rgba(56,74,85,.13);
   --seg-dock-highlight:rgba(255,255,255,.60);
-  --seg-pill-bg:var(--selection-fill);
+  --seg-pill-bg:var(--sunken-h);
   --seg-pill-edge:rgba(21,27,32,.18);
+  --seg-pill-sheen:linear-gradient(180deg,rgba(255,255,255,.37),transparent 72%);
 }
 :root[data-theme=dark] {
   --seg-dock-bg:rgba(48,50,57,.70);
@@ -4787,6 +4782,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --seg-dock-highlight:rgba(255,255,255,.09);
   --seg-pill-bg:rgba(82,86,96,.72);
   --seg-pill-edge:rgba(220,228,242,.24);
+  --seg-pill-sheen:linear-gradient(180deg,rgba(220,228,242,.12),transparent 72%);
 }
 
 /* Animate the rail behind the selection without moving the labels or hit areas. */
@@ -5283,6 +5279,23 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --primary-hover: #bedb37;
   --primary-text: var(--text);
 }
+/* Scope the neutral selection to moving pills, not calendar or answer states. */
+:root[data-theme=light] :is(.wide-tabs,.bottom-nav,#panel-cal .view-toggle,.account-theme,.study-mode-options) {
+  --nav-sel: var(--seg-pill-bg);
+  --segment-fill: var(--seg-pill-bg);
+  --segment-border: var(--seg-pill-edge);
+}
+:root[data-theme=light] :is(.wide-tabs,.bottom-nav,#panel-cal .view-toggle,.account-theme,.study-mode-options) > :is(button,label) {
+  font-weight:500;
+}
+:root[data-theme=light] :is(.wide-tabs,.bottom-nav,#panel-cal .view-toggle,.account-theme,.study-mode-options)
+  > :is([aria-current=page],[aria-pressed=true],label:has(:checked)) {
+  font-weight:var(--ui-bold);
+}
+:root[data-theme=light] :is(.wide-tabs,.bottom-nav)[data-touch-nav-pill]::before {
+  outline:1px solid var(--seg-pill-edge);
+  outline-offset:-1px;
+}
 :root[data-theme=light] :is(.wide-tabs,.bottom-nav) {
   --nav-glass-tint: rgba(251,252,253,.68);
   --nav-glass-edge: rgba(60,78,89,.14);
@@ -5308,7 +5321,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 :root[data-theme=light] #panel-r[data-day-context=today] :is(
   .day-course-list,
-  .day-panel-shell:not(:has(.day-course-list)) #study-brief-primary:has(.btn-primary,[data-review-start])
+  .today-modular:not([data-pending-lessons]) #study-brief-primary:has(.btn-primary,[data-review-start])
 ) {
   background-color: var(--today-primary-fill);
   box-shadow: var(--today-primary-shadow);
@@ -5362,10 +5375,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r[data-day-context=today] .day-schedule-entry{
   display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;
 }
-#panel-r .today-status{
-  display:block;margin-block-start:var(--sp-1);color:var(--text-2);
-  font-size:var(--ui-label);font-weight:500;line-height:var(--ui-card-leading);letter-spacing:normal;
-}
 #panel-r[data-day-context=today] .day-panel-section{gap:var(--sp-2);}
 #panel-r[data-day-context=today] {
   --today-heading:clamp(1.5rem,1.3rem + 1vw,1.875rem);
@@ -5387,7 +5396,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r .today-course-heading .lesson-progress{
   margin:0;inline-size:clamp(6.5rem,25vw,10rem);text-align:end;
 }
-#panel-r :is(.today-course-heading .day-panel-title,#today-tasks-title,#study-brief-title){
+#panel-r .today-course-heading .day-panel-title{
   font-size:var(--ui-list);font-weight:var(--ui-medium);color:var(--text-2);line-height:1.4;
 }
 #panel-r[data-day-context=today] .day-course-list .day-card-head{
@@ -5434,9 +5443,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 @media(max-width:767px){
   #panel-r #study-brief-slot:first-child #study-brief-primary>.study-brief-go{width:100%;min-height:48px;}
 }
-:root[data-theme=light] #today-task-tabs{
-  --seg-pill-bg:var(--surface);--seg-pill-edge:var(--border);--segment-text:var(--text-2);
-}
 #panel-r #today-tasks-slot{padding-block-start:var(--sp-4);}
 #today-task-lists .memo-row:last-child{border-block-end:0;}
 #today-task-lists .today-task-name{text-wrap:pretty;}
@@ -5463,28 +5469,105 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r[data-day-context=today] .lesson-progress-bar{background:var(--border);}
 #panel-r[data-day-context=today] .lesson-progress-bar::-webkit-progress-bar{background:var(--border);}
 #panel-r #study-brief-primary [data-review-start]{background:var(--selection-fill);color:var(--text);}
-#panel-r .day-panel-shell:has(.day-course-list) #study-brief-primary .btn-primary,
-#panel-r #today-task-add,
-#panel-r #today-tasks-slot:not(:first-child) .today-task-first{
+#panel-r #today-task-add{
   --primary-fill:var(--sunken);--primary-text:var(--text);--primary-hover:var(--sunken-h);
 }
-#panel-r .day-panel-shell:has(#today-tasks-slot:first-child):not(:has(.day-completed,[data-task-empty=false]))
-  #study-brief:has(#study-brief-library):not(:has(details)){display:none;}
-@media(min-width:800px){
-  #wide-today #panel-r:has(#today-tasks-slot:first-child):not(:has(.day-completed,#study-brief-more)){
-    max-inline-size:40rem;margin-inline:auto;
-  }
-  #wide-today .day-panel-shell:has(#today-tasks-slot:first-child):not(:has(.day-completed,#study-brief-more)){
-    grid-template-columns:minmax(0,1fr);
-  }
-}
-#panel-r .today-week{
-  border-block-start:1px solid var(--border-lt);padding-block-start:var(--sp-2);
-}
-#panel-r #today-weekly-summary .day-panel-title{font-size:var(--ui-list);color:var(--text-2);}
 @media(max-width:359px){
   #panel-r[data-day-context=today] #day-label{font-size:var(--ui-dialog-title);}
   #panel-r[data-day-context=today] #day-schedule-open{padding-inline:var(--sp-3);}
+}
+
+/* Today — Frosted Modular */
+@media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){
+  :is(.wide-tabs,.bottom-nav)[data-touch-nav-pill]:not([data-touch-nav-pill-raised])::before,
+  :is(#panel-cal .view-toggle,.account-theme,.study-mode-options):not([data-pill-moving])::before{
+    background-image:var(--seg-pill-sheen) !important;
+  }
+}
+.today-modular{
+  --today-gap:var(--card-gap,14px);
+  --today-radius:var(--card-radius,28px);
+  --today-glass:var(--card-glass,var(--surface));
+  --today-glass-edge:var(--border-lt);
+  --today-glass-shadow:var(--card-light,inset 0 1px 0 rgba(255,255,255,.06));
+  display:grid;gap:var(--today-gap);align-items:start;min-inline-size:0;
+}
+.today-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--today-gap);}
+.today-tile,.today-detail-pane{
+  min-inline-size:0;border:1px solid var(--today-glass-edge);border-radius:var(--today-radius);
+  background:var(--today-glass);box-shadow:var(--today-glass-shadow);
+}
+.today-tile{
+  position:relative;display:grid;align-content:space-between;gap:var(--sp-2);
+  min-block-size:9rem;padding:clamp(12px,2.4vw,24px);text-align:start;
+  font:inherit;color:var(--text);cursor:pointer;overflow-wrap:anywhere;
+  transition:transform var(--motion-release-dur) var(--motion-spring);
+}
+.today-tile:active{transform:scale(.98);}
+.today-tile-head{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.today-tile-title{font-size:var(--ui-list);font-weight:var(--ui-bold);}
+.today-tile svg{flex:none;width:16px;height:16px;color:var(--text-2);}
+.today-tile-metric{display:block;font-size:clamp(1.2rem,2.3vw,1.75rem);font-weight:var(--ui-bold);line-height:1.2;}
+.today-tile-status{display:block;margin-block-start:4px;color:var(--text-2);font-size:var(--ui-label);}
+:root[data-theme=light] [data-today-due] .today-tile-metric{font-family:"Pixelify Sans",var(--sans);}
+.today-tile[data-featured]{
+  background:var(--today-primary-fill,var(--today-glass));
+  box-shadow:var(--today-primary-shadow,var(--today-glass-shadow));
+  border-color:var(--today-primary-edge,var(--today-glass-edge));
+}
+.today-tile[data-featured] .today-tile-head svg{
+  border-radius:50%;background:var(--selection-fill);color:var(--text);width:23px;height:23px;padding:3px;
+}
+.today-tile[aria-expanded=true]{background:var(--sunken-h);border-color:var(--field-border);}
+.today-tile:focus-visible,.today-detail-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+.today-detail-pane{padding:clamp(14px,2.7vw,28px);}
+.today-detail-pane[hidden],.today-detail-content[hidden]{display:none;}
+.today-detail-pane h3{margin:0 0 var(--sp-3);font-size:var(--ui-dialog-title);}
+#panel-r .today-detail-back{
+  width:fit-content;max-width:100%;min-height:44px;margin-block-end:var(--sp-3);
+  border-radius:var(--r-pill);padding-inline:var(--sp-3);
+}
+.today-detail-content{display:grid;gap:var(--today-gap);min-inline-size:0;}
+.today-detail-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);}
+#panel-r .today-detail-tools #day-schedule-open{width:auto;}
+.today-detail-tools #today-makeup-open{margin:0;}
+#panel-r[data-day-context=today] .day-topline .day-schedule-entry{display:none;}
+#panel-r .today-detail-content #today-tasks-slot{padding:0;border:0;background:none;box-shadow:none;}
+#panel-r .today-detail-content .day-panel-main{display:grid;}
+@media (hover:hover) and (pointer:fine){
+  .today-tile:hover{border-color:var(--field-border);}
+}
+@media (max-width:759px), (min-width:1260px){
+  .today-modular[data-detail] .today-summary-grid{display:none;}
+}
+@media (min-width:760px) and (max-width:1259px){
+  .today-summary-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
+  .today-summary-grid .today-tile[data-lead]{grid-area:1/1/span 3;}
+  .today-summary-grid .today-tile[data-lead] .today-tile-metric{font-size:clamp(1.75rem,3.5vw,2.5rem);}
+  .today-summary-grid .today-tile:not([data-lead]),.today-modular[data-detail] .today-tile{
+    grid-column:2;min-block-size:64px;align-content:center;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto 23px;gap:6px;
+    border-radius:var(--r-pill);padding:10px clamp(14px,1.9vw,22px);
+  }
+  :is(.today-tile:not([data-lead]),.today-modular[data-detail] .today-tile) .today-tile-head{display:contents;}
+  :is(.today-tile:not([data-lead]),.today-modular[data-detail] .today-tile) .today-tile-title{grid-area:1/1;}
+  :is(.today-tile:not([data-lead]),.today-modular[data-detail] .today-tile) .today-tile-body{grid-area:1/2;}
+  :is(.today-tile:not([data-lead]),.today-modular[data-detail] .today-tile) svg{grid-area:1/3;justify-self:end;}
+  .today-summary-grid .today-tile:not([data-lead]) .today-tile-metric,
+  .today-modular[data-detail] .today-tile[data-lead] .today-tile-metric{font-size:var(--ui-label);}
+  .today-summary-grid .today-tile:not([data-lead]) .today-tile-status,.today-modular[data-detail] .today-tile-status{display:none;}
+  .today-modular[data-detail]{grid-template-columns:minmax(13rem,1fr) minmax(0,2.4fr);}
+  .today-modular[data-detail] .today-summary-grid{grid-template-columns:minmax(0,1fr);}
+  .today-modular[data-detail] .today-tile{grid-area:auto;}
+}
+@media (min-width:1260px){
+  .today-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .today-tile{min-block-size:11rem;}
+  .today-detail-pane{width:min(100%,52rem);margin-inline:auto;}
+}
+@media (prefers-reduced-motion:reduce){.today-tile{transition:none;}.today-tile:active{transform:none;}}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active){
+  .today-modular{--today-glass:var(--surface);--today-glass-edge:var(--field-border);}
 }
 </style>
 <!-- Firebase SDK -->
@@ -8238,7 +8321,8 @@ function mountWideLayout(event){
   if(preserveSchedule&&keepDetail)scheduleOriginDay=true;
   let page=document.body.dataset.widePage;
   if(wide&&event){
-    page=mobileDay==='today'?'today':$id('bn-course').classList.contains('active')?'courses':
+    const keepToday=mobileDay==='today'||(page==='today'&&!wideToday.hidden);
+    page=keepToday?'today':$id('bn-course').classList.contains('active')?'courses':
       $id('bn-study').classList.contains('active')?'study':'calendar';
     panel.dataset.mobileDay='';
   }
@@ -10470,7 +10554,6 @@ function studyBriefEntryHTML(entry,primary=false){
     '<span class="study-brief-meta"'+(primary?' role="status"':'')+'>'+esc(entry.message)+'</span></div>'+btn+'</div>';
 }
 function studyBriefHTML(){
-  if(!isTodayPage())return '';
   const brief=studyRoom.todayBrief(todayLessonSubjectNames());
   const draft=brief.paperDraft,review=studyRoom.todayReviewBrief();
   const shortEntry=(kind,title,message,label,attrs='data-study-brief-start="'+kind+'"')=>({kind,title,message,label,attrs});
@@ -10488,16 +10571,20 @@ function studyBriefHTML(){
   }
   const more=otherEntries.map(entry=>studyBriefEntryHTML(entry)).join('')+
     studyDueHTML(brief,primary?.kind==='due')+studyExamHTML(brief)+reviewScheduleHTML();
-  return '<section class="day-panel-section study-brief" id="study-brief" aria-labelledby="study-brief-title">'+
-    '<h3 class="day-panel-title" id="study-brief-title">今日備考</h3>'+studyBriefEntryHTML(primary||fallback,true)+
+  const markup='<section class="day-panel-section study-brief" id="study-brief" aria-labelledby="today-detail-title">'+
+    studyBriefEntryHTML(primary||fallback,true)+
     (more?'<details class="study-due-list" id="study-brief-more"><summary id="study-brief-more-summary">更多備考</summary>'+
       '<div class="day-study-options">'+more+'</div></details>':'')+'</section>';
+  return {markup,entry:primary||otherEntries[0],due:brief.due.length,message:brief.message};
 }
 function refreshStudyBrief(){
   const slot=$id('study-brief-slot');
-  if(!slot)return;
-  const wanted=studyBriefHTML();
-  if(slot.studyBriefMarkup===wanted)return;
+  if(!slot||!isTodayPage())return;
+  const {markup:wanted,entry,due,message}=studyBriefHTML();
+  if(slot.studyBriefMarkup===wanted){
+    syncTodayStudySummary(slot,entry,due,message);
+    return;
+  }
   const focus=document.activeElement;
   const hadFocus=slot.contains(focus);
   const previousMore=$id('study-brief-more');
@@ -10510,10 +10597,8 @@ function refreshStudyBrief(){
   const focusedExam=focus?.closest('[data-study-exam]')?.dataset.studyExam;
   slot.innerHTML=wanted;
   slot.studyBriefMarkup=wanted;
-  // Keep reading and tab order in sync when practice data arrives after the calendar.
-  const shell=slot.parentElement,tasks=$id('today-tasks-slot');
   const primary=$id('study-brief-primary'),more=$id('study-brief-more');
-  if(primary&&!shell.querySelector('.day-course-list')){
+  if(primary&&!$id('today-modular')?.hasAttribute('data-pending-lessons')){
     // A scheduled review can be the only available action. Reuse its live controls.
     if(!primary.querySelector('.btn-primary')){
       const plan=more?.querySelector('[data-review-start]')?.closest('.planned-review-row');
@@ -10525,12 +10610,8 @@ function refreshStudyBrief(){
         if(!more.querySelector('.day-study-options').childElementCount)more.remove();
       }
     }
-    const featured=primary.querySelector('.btn-primary,[data-review-start]');
-    if(featured)tasks.before(slot);
-    else tasks.after(slot);
   }
-  // Keep the subject, its status and the main action together on the same surface.
-  primary?.querySelector('.study-brief-text')?.prepend($id('study-brief-title'));
+  syncTodayStudySummary(slot,entry,due,message);
   if(more)more.open=studyMoreExpanded;
   const details=$id('study-due-list');
   if(details)details.open=studyDueExpanded;
@@ -10551,10 +10632,17 @@ function refreshStudyBrief(){
     const summary=previousMore?.contains(focus)&&moreSummary;
     const visible=node=>node&&node.getClientRects().length&&(!more||more.open||!more.contains(node)||node===moreSummary);
     ([restored,examFocus,equivalent,sameId,summary,$id('study-brief-primary')?.querySelector('button')]
-      .find(visible)||$id('day-label')).focus({preventScroll:true});
+      .find(visible)||$id('today-detail-title')).focus({preventScroll:true});
   }
 }
-let weeklyReviewExpanded=false;
+function syncTodayStudySummary(slot,entry,due,message){
+  const plan=slot.querySelector('[data-review-start]');
+  const exam=slot.querySelector('[data-study-exam-scope-practice],[data-study-exam-practice]');
+  const continuing=['resume','paper','review','other'].includes(entry?.kind);
+  slot.closest('.today-modular').querySelector('[data-today-open=study]').toggleAttribute('data-today-due',!continuing&&due>0);
+  updateTodaySummary('study',continuing?'可接續':due?`${due} 題到期`:entry?.kind==='weak'?'待加強':plan?'已安排':exam?'可練習':'查看安排',
+    entry?.label||(plan?'有排定複習':exam?'考前 7 天重點':message),entry||plan||exam);
+}
 function refreshWeeklyReview(){
   const slot=$id('today-weekly-content');
   if(!slot||!isTodayPage())return;
@@ -10562,10 +10650,11 @@ function refreshWeeklyReview(){
   const {submitted,pending,recent}=studyRoom.weeklyPaperReview(start,end);
   const shortDate=date=>date.split('-').map(Number).slice(1).join('/');
   const sameYear=start.slice(0,4)===end.slice(0,4);
-  $id('today-weekly-range').textContent=(sameYear?shortDate(start):start)+'–'+(sameYear?shortDate(end):end);
+  const range=(sameYear?shortDate(start):start)+'–'+(sameYear?shortDate(end):end);
   const makeup=Number(makeupCount.textContent);
+  updateTodaySummary('weekly',pending.length?`${pending.length} 份待檢討`:scheduled?`${completed}／${scheduled} 堂`:submitted?`${submitted} 份已交`:'本週無課程',range,pending.length>0||makeup>0);
   const rounds=pending.length?pending:recent?[recent]:[];
-  const wanted=`<div class="today-weekly-actions">
+  const wanted=`<p class="study-brief-meta">${range}</p><div class="today-weekly-actions">
     <button type="button" class="btn btn-sand" id="today-weekly-lessons" aria-label="開啟本週行事曆，完成 ${completed}／${scheduled} 堂">已完成 ${completed}／${scheduled} 堂</button>
     ${makeup?'<button type="button" class="btn btn-sand" id="today-weekly-makeup" aria-haspopup="dialog" aria-controls="makeup-dialog">待補課 '+makeup+' 堂</button>':''}
   </div>
@@ -10581,7 +10670,7 @@ function refreshWeeklyReview(){
   if(hadFocus){
     const action=focus.id?$id(focus.id):[...slot.querySelectorAll('[data-weekly-review-round]')].find(button=>
       button.dataset.weeklyReviewRound===focus.dataset.weeklyReviewRound&&button.dataset.weeklyReviewPaper===focus.dataset.weeklyReviewPaper);
-    (action||$id('today-weekly-summary')).focus({preventScroll:true});
+    (action||$id('today-detail-title')).focus({preventScroll:true});
   }
 }
 function openTodayCalendarWeek(){
@@ -10601,11 +10690,11 @@ function openTodayPractice(){
 function returnToTodayPracticeDay(){
   if(isMobile())mobileTab('day');
   else setWidePage('today');
-  ($id('study-brief-primary')?.querySelector('button')||$id('day-label')).focus({preventScroll:true});
+  const action=todayDetail==='study'&&$id('study-brief-primary')?.querySelector('button');
+  (action||(todayDetail&&$id('today-detail-title'))||$id('day-label')).focus({preventScroll:true});
 }
 $id('day-label').tabIndex=-1;
 $id('day-events').addEventListener('toggle',event=>{
-  if(event.target.id==='today-weekly-review')weeklyReviewExpanded=event.target.open;
   if(event.target.id==='study-brief-more')studyMoreExpanded=event.target.open;
   if(event.target.id==='study-due-list')studyDueExpanded=event.target.open;
   if(event.target.id==='study-exams')studyExamsExpanded=event.target.open;
@@ -10613,6 +10702,11 @@ $id('day-events').addEventListener('toggle',event=>{
   if(exam)event.target.open?expandedStudyExams.add(exam):expandedStudyExams.delete(exam);
 },true);
 $id('day-events').addEventListener('click',event=>{
+  const module=event.target.closest('[data-today-open]');
+  if(module||event.target.closest('.today-detail-back')){
+    openTodayDetail(module?.dataset.todayOpen||'');
+    return;
+  }
   const paperButton=event.target.closest('#study-brief-paper-resume');
   const dueButton=event.target.closest('[data-study-due]');
   const shortButton=event.target.closest('[data-study-brief-start]');
@@ -10620,7 +10714,7 @@ $id('day-events').addEventListener('click',event=>{
   const scopeButton=event.target.closest('[data-study-exam-scope-practice]');
   const weekly=event.target.closest('[data-weekly-review-round]');
   if(event.target.closest('#today-weekly-lessons'))openTodayCalendarWeek();
-  else if(event.target.closest('#today-weekly-makeup'))openMakeupList(()=>($id('today-weekly-makeup')||$id('today-weekly-summary')).focus({preventScroll:true}));
+  else if(event.target.closest('#today-weekly-makeup'))openMakeupList(()=>($id('today-weekly-makeup')||$id('today-detail-title')).focus({preventScroll:true}));
   else if(weekly)studyRoom.openWeeklyPaperReview(weekly.dataset.weeklyReviewPaper,weekly.dataset.weeklyReviewRound);
   else if(paperButton)studyRoom.resumeTodayPaper(paperButton.dataset.round);
   else if(event.target.closest('#study-brief-review-resume'))studyRoom.resumeTodayReview();
@@ -10636,6 +10730,64 @@ $id('day-events').addEventListener('click',event=>{
 
 const todayTaskLifetime=24*60*60*1000;
 let todayTaskView=null;
+const todayModules={lessons:'今日課程',study:'今日備考',tasks:'任務清單',weekly:'本週回顧'};
+const todayChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+let todayDetail='',todayDetailDate='',todayCompletedExpanded=false;
+function todayModularHTML(details,pending){
+  return `<div class="today-modular" id="today-modular" ${pending?'data-pending-lessons':''}>
+    <div class="today-summary-grid" role="group" aria-label="今日摘要">
+      ${Object.entries(todayModules).map(([key,title])=>`<button type="button" class="today-tile" data-today-open="${key}" aria-expanded="false" aria-controls="today-detail-${key}">
+        <span class="today-tile-head"><span class="today-tile-title">${title}</span>${todayChevron}</span>
+        <span class="today-tile-body"><span class="today-tile-metric"></span><span class="today-tile-status"></span></span>
+      </button>`).join('')}
+    </div>
+    <section class="today-detail-pane" aria-labelledby="today-detail-title" hidden>
+      <button type="button" class="btn btn-sand today-detail-back">← 返回今日</button>
+      <h3 id="today-detail-title" tabindex="-1"></h3>
+      ${Object.entries(details).map(([key,html])=>`<div class="today-detail-content" id="today-detail-${key}" hidden>${html}</div>`).join('')}
+    </section>
+  </div>`;
+}
+function updateTodaySummary(key,metric,status,attention){
+  const shell=$id('today-modular');
+  if(!shell)return;
+  const tiles=[...shell.querySelectorAll('[data-today-open]')];
+  const tile=tiles.find(button=>button.dataset.todayOpen===key);
+  tile.querySelector('.today-tile-metric').textContent=metric;
+  tile.querySelector('.today-tile-status').textContent=status;
+  tile.toggleAttribute('data-attention',Boolean(attention));
+  const featured=tiles.find(button=>button.hasAttribute('data-attention'));
+  for(const button of tiles){
+    button.toggleAttribute('data-featured',button===featured);
+    button.toggleAttribute('data-lead',button===(featured||tiles[0]));
+  }
+}
+function syncTodayDetail(){
+  const shell=$id('today-modular');
+  if(!shell)return;
+  shell.toggleAttribute('data-detail',Boolean(todayDetail));
+  shell.querySelector('.today-detail-pane').hidden=!todayDetail;
+  $id('today-detail-title').textContent=todayModules[todayDetail]||'';
+  for(const button of shell.querySelectorAll('[data-today-open]')){
+    const shown=button.dataset.todayOpen===todayDetail;
+    button.setAttribute('aria-expanded',String(shown));
+    $id(button.getAttribute('aria-controls')).hidden=!shown;
+  }
+}
+function openTodayDetail(key){
+  const previous=todayDetail;
+  todayDetail=key;
+  syncTodayDetail();
+  const target=key?$id('today-detail-title'):$id('today-modular').querySelector(`[data-today-open="${previous}"]`);
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:'nearest'});
+}
+$id('day-events').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&isTodayPage()&&todayDetail){
+    event.preventDefault();
+    openTodayDetail('');
+  }
+});
 function renderDayPanel(){
   if(dayScheduleDate)refreshDayScheduleCourses();
   const label=document.getElementById('day-label');
@@ -10645,6 +10797,19 @@ function renderDayPanel(){
   $id('global-search-day-return').hidden=onToday||!globalSearch?.fromLessonDate(date);
   $id('panel-r').dataset.dayContext=onToday?'today':'calendar';
   const schedule=$id('day-schedule-open'),mode=dayScheduleMode(date||localDateKey());
+  const active=document.activeElement;
+  const replacedFocus=el.contains(active)||active===schedule||active===todayMakeupOpen;
+  const oldToday=$id('today-modular');
+  if(oldToday&&el.dataset.renderedDate===todayDetailDate){
+    const folded=oldToday.querySelector('.day-completed');
+    if(folded)todayCompletedExpanded=folded.open;
+  }
+  if(onToday&&date!==todayDetailDate){
+    todayDetail='';
+    todayDetailDate=date;
+    todayCompletedExpanded=false;
+  }
+  if(el.contains(schedule))$id('global-search-day-return').after(schedule,todayMakeupOpen);
   schedule.textContent={manual:'新增課程',schedule:'安排課程',courses:'前往我的課程'}[mode];
   if(mode==='courses'){
     schedule.removeAttribute('aria-haspopup');
@@ -10693,9 +10858,7 @@ function renderDayPanel(){
     const subject=subjects.get(lesson.courseId);
     if(subject)(lesson.done?completed:pending).push(renderDayLesson(lesson,subject,numbers.get(lesson),onToday&&!lesson.done));
   }
-  const keepExpanded=el.dataset.renderedDate===date&&el.querySelector('.day-completed')?.open;
-  const weekly=$id('today-weekly-review');
-  if(weekly)weeklyReviewExpanded=weekly.open;
+  const keepExpanded=onToday?todayCompletedExpanded:!oldToday&&el.dataset.renderedDate===date&&el.querySelector('.day-completed')?.open;
   el.dataset.renderedDate=date;
   const doneSection=completed.length?`<details class="day-completed" ${keepExpanded?'open':''}>
     <summary>已完成（${completed.length}）</summary>
@@ -10703,11 +10866,11 @@ function renderDayPanel(){
   </details>`:'';
 
   const taskFocus=todayTaskView?.root.contains(document.activeElement)?document.activeElement:null;
-  const lessonHeading=`<h3 class="day-panel-title">${onToday?'今日課程':'當日課程'}</h3>
+  const lessonHeading=`${onToday?'':'<h3 class="day-panel-title">當日課程</h3>'}
       ${dayTotal?`<div class="lesson-progress">
         <p class="lesson-progress-caption" role="status">已完成 ${dayDone}／${dayTotal} 堂</p>
         <progress class="lesson-progress-bar" aria-label="${onToday?'今日':'當日'}課堂進度" max="${dayTotal}" value="${dayDone}"></progress>
-      </div>`:'<p class="lesson-progress-caption">這天還沒有課堂。</p>'}`;
+      </div>`:`<p class="lesson-progress-caption">${onToday?'今天沒有排課。':'這天還沒有課堂。'}</p>`}`;
   const lessons=`<section class="day-panel-section day-panel-main">
       ${onToday&&pending.length?'':lessonHeading}
       ${pending.length?`<div class="day-course-list day-lesson-list">
@@ -10721,30 +10884,30 @@ function renderDayPanel(){
       <h3 class="day-panel-title">提醒事項</h3>
       <div id="day-course-memos"></div>
     </section>`;
-  const agenda=onToday?`
-    ${pending.length?lessons:''}
-    <section id="today-tasks-slot" class="day-panel-section" aria-labelledby="today-tasks-title"><h3 class="day-panel-title" id="today-tasks-title">任務清單</h3></section>
-    <div class="study-brief-slot" id="study-brief-slot"></div>
-    ${!pending.length&&dayTotal?lessons:''}
-    ${dayTotal?notes:''}
-    <section class="day-panel-section today-week">
-        <details class="study-due-list" id="today-weekly-review" ${weeklyReviewExpanded?'open':''}>
-          <summary id="today-weekly-summary"><span class="today-weekly-heading"><strong class="day-panel-title">本週回顧</strong><span class="study-brief-meta" id="today-weekly-range"></span></span></summary>
-          <div class="today-weekly-content" id="today-weekly-content"></div>
-        </details>
-    </section>`:lessons+notes;
-  el.innerHTML=`<div class="day-panel-shell">${agenda}</div>`;
-  if(onToday&&!pending.length){
-    const status=document.createElement('span');
-    status.className='today-status';
-    status.textContent=dayTotal?'今天的課程已完成。':'今天沒有排課。';
-    label.appendChild(status);
+  if(onToday){
+    el.innerHTML=todayModularHTML({
+      lessons:'<div class="today-detail-tools"></div>'+lessons+(dayTotal?notes:''),
+      study:'<div class="study-brief-slot" id="study-brief-slot"></div>',
+      tasks:'<div id="today-tasks-slot" class="day-panel-section"></div>',
+      weekly:'<div class="today-weekly-content" id="today-weekly-content"></div>'
+    },pending.length);
+    el.querySelector('.today-detail-tools').append(schedule,todayMakeupOpen);
+    updateTodaySummary('lessons',dayTotal?`${dayDone}／${dayTotal} 堂`:'今天無課',
+      pending.length?`${pending.length} 堂待上課`:dayTotal?'全部完成':schedule.textContent,pending.length);
+    syncTodayDetail();
+  }else{
+    el.innerHTML=`<div class="day-panel-shell">${lessons}${notes}</div>`;
   }
   renderDayMemo();
   refreshDayReviewPlans();
   refreshStudyBrief();
   refreshWeeklyReview();
   todayTaskView?.mount(taskFocus);
+  if(onToday&&replacedFocus&&document.activeElement===document.body){
+    const equivalent=active.id&&$id(active.id);
+    const tile=active.dataset.todayOpen&&el.querySelector(`[data-today-open="${active.dataset.todayOpen}"]`);
+    (equivalent||tile||$id('today-detail-title')).focus({preventScroll:true});
+  }
 }
 
 const ghost=document.getElementById('drag-ghost');
@@ -16609,6 +16772,7 @@ todayTaskView=(()=>{
     clearTimeout(timer);
     if(!root.isConnected||!isTodayPage())return;
     const now=Date.now(),today=localDateKey(new Date(now)),deadlines=[];
+    let remaining=0,hasAnyTasks=false;
     for(const section of sections){
       const type=section.dataset.todayTaskType,items=activeTasks(type,now);
       const completing=item=>completionHolds.has(completionKey(item));
@@ -16617,6 +16781,8 @@ todayTaskView=(()=>{
       for(const item of completed)deadlines.push(item.completedAt+todayTaskLifetime);
       const displayedCompleted=completed.filter(item=>!completing(item));
       const hasTasks=type==='daily'?studyRoom.todayTasks().some(item=>item.type===type):items.length>0;
+      remaining+=items.filter(item=>item.completedAt===null).length;
+      hasAnyTasks||=hasTasks;
       section.dataset.taskEmpty=String(!hasTasks);
       syncAddControls(section);
       const list=section.querySelector('.today-task-items');
@@ -16642,6 +16808,8 @@ todayTaskView=(()=>{
         }
       }
     }
+    updateTodaySummary('tasks',remaining?`${remaining} 項待完成`:hasAnyTasks?'全部完成':'尚無任務',
+      '每日作業與待辦',remaining>0||!hasAnyTasks);
     if(deadlines.length)timer=setTimeout(refresh,Math.max(0,Math.min(...deadlines)-now));
   }
   function getTask(section,id,date,now){
