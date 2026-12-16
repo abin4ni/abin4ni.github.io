@@ -1084,7 +1084,7 @@ body{
 #today-task-lists .memo-row.is-done .memo-item-text{text-decoration:none;}
 .today-task-item.is-done .today-task-name{text-decoration:line-through;text-decoration-color:var(--text-3);}
 .today-task-tick{display:block;font-weight:inherit;}
-.today-task-section{min-width:0;padding:var(--sp-3);background:var(--card);border:1px solid var(--border-lt);border-radius:var(--r-sm);}
+#today-tasks-slot{min-width:0;padding:var(--sp-3);background:var(--card);border:1px solid var(--border-lt);border-radius:var(--r-sm);}
 .today-task-section .memo-checklist{margin-block:0;}
 .today-task-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:start;}
 .today-task-form .btn{min-height:44px;}
@@ -1594,7 +1594,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 /* 今日備考 */
 .study-brief-summary{margin:0 0 10px;}
 .study-brief-slot{display:contents;}
-.today-review-column{display:grid;align-content:start;gap:var(--sp-4);min-width:0;}
 .today-weekly-heading{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);}
 .today-weekly-content{display:grid;gap:var(--sp-2);}
 .today-weekly-content :is(p,ul){margin:0;}
@@ -4389,10 +4388,12 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r :is(.study-due-list,.study-exam-row){
   min-width:0;overflow-wrap:anywhere;
 }
-#panel-r :is(#today-tasks-title,#study-brief-title){padding-inline:var(--card-inset);}
-#today-tasks-slot:has([data-today-task-type]:not([hidden]) .today-task-item) > #today-tasks-title{
-  padding-inline-start:calc(var(--card-inset) + var(--check-leading));
+/* Keep the tab rail stationary when only one list has rows. */
+#today-tasks-slot:has(.today-task-item){
+  --task-text-inset:var(--check-leading);
 }
+#panel-r #today-tasks-slot #today-tasks-title,
+#today-task-lists .today-task-toolbar{padding-inline-start:var(--task-text-inset,0px);}
 #panel-r .study-brief-card{
   background:var(--surface);border-color:var(--border-lt);gap:var(--sp-3);
 }
@@ -4451,13 +4452,10 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   #wide-today:not([hidden]){width:min(100%,1120px);}
   #wide-today .day-panel-shell{
     display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    grid-template-areas:"lessons tasks" "review notes";
     align-items:start;
   }
-  #wide-today .day-panel-main{grid-area:lessons;min-width:0;}
-  #wide-today #today-tasks-slot{grid-area:tasks;min-width:0;}
-  #wide-today .today-review-column{grid-area:review;}
-  #wide-today .day-panel-notes{grid-area:notes;}
+  #wide-today .day-panel-section{min-width:0;}
+  #wide-today .today-week{grid-column:1/-1;}
 }
 @media (min-width:1024px){
   body[data-wide-page=calendar] .layout:has(#calendar-day-slot:not([hidden])){
@@ -5290,13 +5288,13 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --nav-glass-edge: rgba(60,78,89,.14);
   --nav-pill-fill: color-mix(in srgb,var(--nav-sel) calc(100% - var(--nav-material)*38%),transparent);
 }
-:root[data-theme=light] :is(#panel-r .day-course-list,.today-task-section,#panel-r .study-brief-card,
+:root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,#panel-r .study-brief-card,
     .wide-course-list,#course-list,.study-surface,.study-paper-card,.paper-archive-toolbar,
     #study-room .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card) {
   border-radius: var(--card-radius);
   box-shadow: var(--card-light);
 }
-:root[data-theme=light] :is(#panel-r .day-course-list,.today-task-section,.study-brief-card,
+:root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,.study-brief-card,
     .wide-course-list,#course-list,.study-surface,.study-paper-card,.paper-archive-toolbar,
     .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card):not(.memo-card:hover,.memo-card:active) {
   background-color: var(--card-glass);
@@ -5310,7 +5308,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 :root[data-theme=light] #panel-r[data-day-context=today] :is(
   .day-course-list,
-  .day-panel-shell:not(:has(.day-course-list)) #study-brief-primary:has(> .btn-primary)
+  .day-panel-shell:not(:has(.day-course-list)) #study-brief-primary:has(.btn-primary,[data-review-start])
 ) {
   background-color: var(--today-primary-fill);
   box-shadow: var(--today-primary-shadow);
@@ -5322,7 +5320,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
     --today-primary-edge: var(--field-border);
   }
 }
-:root[data-theme=light] :is(#panel-r[data-day-context=today] .day-panel-shell,.today-review-column,
+:root[data-theme=light] :is(#panel-r[data-day-context=today] .day-panel-shell,
     #study-room .study-subject-grid,.paper-year .study-paper-list,#wide-memo-grid,#day-course-memos) {
   gap: var(--card-gap);
 }
@@ -5353,6 +5351,140 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
     border-radius: var(--card-radius);
     background: var(--card-glass);
   }
+}
+/* Today: date and tools, one current action, then supporting lists. */
+.day-topline{display:contents;}
+#panel-r[data-day-context=today] .day-topline{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--sp-2);margin-block-end:var(--sp-4);
+}
+#panel-r[data-day-context=today] .day-topline :is(.day-heading,.day-schedule-entry){margin:0;}
+#panel-r[data-day-context=today] .day-schedule-entry{
+  display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;
+}
+#panel-r .today-status{
+  display:block;margin-block-start:var(--sp-1);color:var(--text-2);
+  font-size:var(--ui-label);font-weight:500;line-height:var(--ui-card-leading);letter-spacing:normal;
+}
+#panel-r[data-day-context=today] .day-panel-section{gap:var(--sp-2);}
+#panel-r[data-day-context=today] {
+  --today-heading:clamp(1.5rem,1.3rem + 1vw,1.875rem);
+}
+#panel-r[data-day-context=today] #day-label{
+  font-size:var(--today-heading);line-height:1.25;letter-spacing:-.035em;
+}
+.today-weekday{
+  display:inline-block;margin-inline-start:var(--sp-2);font-size:var(--ui-body);
+  font-weight:var(--ui-medium);color:var(--text-2);letter-spacing:normal;
+}
+#panel-r[data-day-context=today] .day-course-list{
+  padding-block:var(--sp-4) var(--sp-2);
+}
+.today-course-heading{
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;
+  margin-inline-start:var(--check-leading);gap:var(--sp-2);
+}
+#panel-r .today-course-heading .lesson-progress{
+  margin:0;inline-size:clamp(6.5rem,25vw,10rem);text-align:end;
+}
+#panel-r :is(.today-course-heading .day-panel-title,#today-tasks-title,#study-brief-title){
+  font-size:var(--ui-list);font-weight:var(--ui-medium);color:var(--text-2);line-height:1.4;
+}
+#panel-r[data-day-context=today] .day-course-list .day-card-head{
+  grid-template-columns:var(--check-column) minmax(0,1fr) 44px;
+}
+#panel-r[data-day-context=today] .day-course-list .day-lesson{
+  padding-block:var(--sp-1);
+}
+#panel-r[data-day-context=today] .today-course-heading + .day-lesson{
+  border-top:0;padding-block-end:var(--sp-3);
+}
+/* The pencil only needs space beside the name. Give the time the full next line. */
+#panel-r .day-course-list .day-lesson-details{grid-template-columns:minmax(0,1fr);}
+#panel-r .day-course-list .day-lesson-pencil{grid-area:1/1;place-self:start end;}
+#panel-r .day-course-list .day-lesson-copy{
+  grid-area:1/1;padding-inline-start:var(--check-inset);gap:var(--sp-1) var(--sp-3);
+}
+#panel-r[data-day-context=today] .day-course-list .day-name{display:contents;}
+#panel-r[data-day-context=today] .day-course-list .day-name-text{
+  flex-basis:100%;padding-inline-end:calc(44px + var(--sp-1));text-wrap:pretty;
+}
+#panel-r .today-course-heading + .day-lesson .day-name-text,
+#panel-r #study-brief-slot:first-child #study-brief-primary .study-brief-subject{
+  font-size:var(--today-heading);line-height:var(--ui-title-leading);letter-spacing:-.025em;
+  font-weight:var(--ui-bold);
+}
+#panel-r[data-day-context=today] .day-course-list .day-lesson-number{
+  display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--ui-label);
+}
+#panel-r[data-day-context=today] .day-course-list .day-lesson-time{
+  line-height:1.4;flex-basis:auto;
+}
+#panel-r[data-day-context=today] #day-events .today-course-heading + .day-lesson .done-check::before{
+  border-color:var(--selection-indicator);
+}
+#panel-r #study-brief-primary{padding:var(--sp-4);}
+#panel-r #study-brief-slot:first-child #study-brief-primary{
+  padding:var(--sp-5);gap:var(--sp-4);align-items:center;
+}
+#study-brief-slot:first-child #study-brief-primary .study-brief-text{gap:var(--sp-2);}
+#study-brief-slot:first-child #study-brief-primary .study-brief-meta{font-size:var(--ui-list);}
+#panel-r #study-brief-primary .study-brief-go{border-radius:var(--r-pill);padding-inline:var(--sp-4);}
+#panel-r #study-brief-more>summary{padding-inline:var(--sp-3);color:var(--text-2);}
+@media(max-width:767px){
+  #panel-r #study-brief-slot:first-child #study-brief-primary>.study-brief-go{width:100%;min-height:48px;}
+}
+:root[data-theme=light] #today-task-tabs{
+  --seg-pill-bg:var(--surface);--seg-pill-edge:var(--border);--segment-text:var(--text-2);
+}
+#panel-r #today-tasks-slot{padding-block-start:var(--sp-4);}
+#today-task-lists .memo-row:last-child{border-block-end:0;}
+#today-task-lists .today-task-name{text-wrap:pretty;}
+#today-task-lists .today-task-first{
+  margin-inline-start:var(--task-text-inset,0px);border-radius:var(--r-pill);padding-inline:var(--sp-4);
+}
+#panel-r #today-task-add{border-radius:var(--r-pill);}
+#today-tasks-slot:first-child .today-task-first{width:calc(100% - var(--task-text-inset,0px));min-height:48px;}
+/* Unused memo shortcuts stay reachable without a stack of empty cards. */
+#panel-r[data-day-context=today] #day-course-memos:not(:has(.has-note)){gap:0;}
+#panel-r[data-day-context=today] #day-course-memos .memo-card:not(.has-note){
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  min-height:48px;padding-block:var(--sp-2);
+}
+#panel-r[data-day-context=today] #day-course-memos:not(:has(.has-note)) .memo-card:not(:hover,:active){
+  background:transparent;box-shadow:none;border-color:transparent;
+}
+#panel-r[data-day-context=today] .memo-card .memo-empty{flex:none;margin:0;}
+#panel-r[data-day-context=today] .day-panel-notes>.day-panel-title{
+  color:var(--text-2);font-size:var(--ui-list);
+}
+#panel-r #study-brief-primary .study-brief-subject{overflow-wrap:anywhere;}
+#study-brief-primary .study-brief-text{flex-basis:min(100%,7.5rem);}
+#panel-r[data-day-context=today] .lesson-progress-bar{background:var(--border);}
+#panel-r[data-day-context=today] .lesson-progress-bar::-webkit-progress-bar{background:var(--border);}
+#panel-r #study-brief-primary [data-review-start]{background:var(--selection-fill);color:var(--text);}
+#panel-r .day-panel-shell:has(.day-course-list) #study-brief-primary .btn-primary,
+#panel-r #today-task-add,
+#panel-r #today-tasks-slot:not(:first-child) .today-task-first{
+  --primary-fill:var(--sunken);--primary-text:var(--text);--primary-hover:var(--sunken-h);
+}
+#panel-r .day-panel-shell:has(#today-tasks-slot:first-child):not(:has(.day-completed,[data-task-empty=false]))
+  #study-brief:has(#study-brief-library):not(:has(details)){display:none;}
+@media(min-width:800px){
+  #wide-today #panel-r:has(#today-tasks-slot:first-child):not(:has(.day-completed,#study-brief-more)){
+    max-inline-size:40rem;margin-inline:auto;
+  }
+  #wide-today .day-panel-shell:has(#today-tasks-slot:first-child):not(:has(.day-completed,#study-brief-more)){
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+#panel-r .today-week{
+  border-block-start:1px solid var(--border-lt);padding-block-start:var(--sp-2);
+}
+#panel-r #today-weekly-summary .day-panel-title{font-size:var(--ui-list);color:var(--text-2);}
+@media(max-width:359px){
+  #panel-r[data-day-context=today] #day-label{font-size:var(--ui-dialog-title);}
+  #panel-r[data-day-context=today] #day-schedule-open{padding-inline:var(--sp-3);}
 }
 </style>
 <!-- Firebase SDK -->
@@ -5825,16 +5957,17 @@ onAuthStateChanged(auth,user=>{
 
     <section id="calendar-day-slot" aria-labelledby="day-label" hidden></section>
     <aside class="panel panel-r" id="panel-r">
-      <div class="day-heading">
-        <h2 id="day-label">選擇日期</h2>
-        <button type="button" class="btn popup-close" aria-label="關閉日期詳情" id="day-panel-close" onclick="closeDayPanel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
-      </div>
-      <div class="day-schedule-entry">
-        <p id="day-calendar-filter" role="status" hidden></p>
-        <button type="button" class="btn btn-sand" id="global-search-day-return" hidden>返回搜尋</button>
-        <button type="button" class="btn btn-primary" id="day-schedule-open" onclick="openDaySchedule()" aria-haspopup="dialog" aria-controls="phone-course-dialog">安排課程</button>
-        <button type="button" class="btn btn-sand" id="today-makeup-open" aria-haspopup="dialog" aria-controls="makeup-dialog" hidden></button>
-
+      <div class="day-topline">
+        <div class="day-heading">
+          <h2 id="day-label">選擇日期</h2>
+          <button type="button" class="btn popup-close" aria-label="關閉日期詳情" id="day-panel-close" onclick="closeDayPanel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </div>
+        <div class="day-schedule-entry">
+          <p id="day-calendar-filter" role="status" hidden></p>
+          <button type="button" class="btn btn-sand" id="global-search-day-return" hidden>返回搜尋</button>
+          <button type="button" class="btn btn-primary" id="day-schedule-open" onclick="openDaySchedule()" aria-haspopup="dialog" aria-controls="phone-course-dialog">安排課程</button>
+          <button type="button" class="btn btn-sand" id="today-makeup-open" aria-haspopup="dialog" aria-controls="makeup-dialog" hidden></button>
+        </div>
       </div>
       <div id="day-events"></div>
     </aside>
@@ -10249,7 +10382,8 @@ function refreshLessonChapterActions(){
       slot.closest('.day-lesson').querySelector('[data-day-edit]')).focus({preventScroll:true});
   }
 }
-function renderDayLesson(ev,subject,lessonNumber){
+function renderDayLesson(ev,subject,lessonNumber,upcoming=false){
+  const dot=`<span class="dot" style="background:${subject.color}"></span>`;
   const name=esc(subject.name);
   const id=esc(ev.id);
   const number='第 '+lessonNumber+' 堂';
@@ -10259,11 +10393,11 @@ function renderDayLesson(ev,subject,lessonNumber){
   return `<div class="day-card day-lesson ${ev.done?'is-done':''} ${ev.time?'':'is-untimed'}">
     <div class="day-card-head">
       <button type="button" class="done-check ${ev.done?'checked':''}" data-day-toggle="${id}" aria-label="完成課堂，${name}，${number}" aria-pressed="${Boolean(ev.done)}">${ev.done?'✓':''}</button>
-      <span class="dot" style="background:${subject.color}"></span>
+      ${upcoming?'':dot}
       <button type="button" class="day-lesson-details" data-day-edit="${id}" aria-haspopup="dialog" aria-label="編輯課堂，${name}，${number}${time?'，'+esc(time):''}">
         <span class="day-lesson-copy">
           <span class="day-name${ev.done?' is-done':''}">
-            <span class="day-name-text">${name}</span><span class="day-lesson-number">${number}</span>
+            <span class="day-name-text">${name}</span><span class="day-lesson-number">${upcoming?dot:''}${number}</span>
           </span>
           ${time?`<span class="day-lesson-time">${esc(time)}</span>`:''}
           ${summary?`<span class="day-lesson-content-summary">${summary}</span>`:''}
@@ -10376,7 +10510,27 @@ function refreshStudyBrief(){
   const focusedExam=focus?.closest('[data-study-exam]')?.dataset.studyExam;
   slot.innerHTML=wanted;
   slot.studyBriefMarkup=wanted;
-  const more=$id('study-brief-more');
+  // Keep reading and tab order in sync when practice data arrives after the calendar.
+  const shell=slot.parentElement,tasks=$id('today-tasks-slot');
+  const primary=$id('study-brief-primary'),more=$id('study-brief-more');
+  if(primary&&!shell.querySelector('.day-course-list')){
+    // A scheduled review can be the only available action. Reuse its live controls.
+    if(!primary.querySelector('.btn-primary')){
+      const plan=more?.querySelector('[data-review-start]')?.closest('.planned-review-row');
+      if(plan){
+        const list=plan.parentElement;
+        primary.replaceChildren(...plan.childNodes);
+        plan.remove();
+        if(!list.querySelector('.planned-review-row'))list.remove();
+        if(!more.querySelector('.day-study-options').childElementCount)more.remove();
+      }
+    }
+    const featured=primary.querySelector('.btn-primary,[data-review-start]');
+    if(featured)tasks.before(slot);
+    else tasks.after(slot);
+  }
+  // Keep the subject, its status and the main action together on the same surface.
+  primary?.querySelector('.study-brief-text')?.prepend($id('study-brief-title'));
   if(more)more.open=studyMoreExpanded;
   const details=$id('study-due-list');
   if(details)details.open=studyDueExpanded;
@@ -10515,8 +10669,14 @@ function renderDayPanel(){
     return;
   }
 
-  label.textContent=fmtDate(date);
-  if(date===localDateKey()){
+  if(onToday){
+    const [year,month,day]=date.split('-').map(Number);
+    const weekday=document.createElement('span');
+    weekday.className='today-weekday';
+    weekday.textContent='週'+WDAYS[new Date(year,month-1,day).getDay()];
+    label.replaceChildren(month+'月'+day+'日',weekday);
+  }else label.textContent=fmtDate(date);
+  if(!onToday&&date===localDateKey()){
     const badge=document.createElement('span');
     badge.className='day-label-today-badge';
     badge.textContent='今天';
@@ -10531,7 +10691,7 @@ function renderDayPanel(){
   const numbers=scheduledLessonNumbers([...subjects.values()]);
   for(const lesson of [...allEvts].sort(compareDayLessons)){
     const subject=subjects.get(lesson.courseId);
-    if(subject)(lesson.done?completed:pending).push(renderDayLesson(lesson,subject,numbers.get(lesson)));
+    if(subject)(lesson.done?completed:pending).push(renderDayLesson(lesson,subject,numbers.get(lesson),onToday&&!lesson.done));
   }
   const keepExpanded=el.dataset.renderedDate===date&&el.querySelector('.day-completed')?.open;
   const weekly=$id('today-weekly-review');
@@ -10543,30 +10703,43 @@ function renderDayPanel(){
   </details>`:'';
 
   const taskFocus=todayTaskView?.root.contains(document.activeElement)?document.activeElement:null;
-  el.innerHTML=`  <div class="day-panel-shell">
-    <section class="day-panel-section day-panel-main">
-      <h3 class="day-panel-title">${onToday?'今日課程':'當日課程'}</h3>
+  const lessonHeading=`<h3 class="day-panel-title">${onToday?'今日課程':'當日課程'}</h3>
       ${dayTotal?`<div class="lesson-progress">
         <p class="lesson-progress-caption" role="status">已完成 ${dayDone}／${dayTotal} 堂</p>
         <progress class="lesson-progress-bar" aria-label="${onToday?'今日':'當日'}課堂進度" max="${dayTotal}" value="${dayDone}"></progress>
-      </div>`:`<p class="lesson-progress-caption">${onToday?'今天還沒有課堂。':'這天還沒有課堂。'}</p>`}
-      ${pending.length?`<div class="day-course-list day-lesson-list">${pending.join('')}</div>`:''}${doneSection}
+      </div>`:'<p class="lesson-progress-caption">這天還沒有課堂。</p>'}`;
+  const lessons=`<section class="day-panel-section day-panel-main">
+      ${onToday&&pending.length?'':lessonHeading}
+      ${pending.length?`<div class="day-course-list day-lesson-list">
+        ${onToday?`<header class="today-course-heading">${lessonHeading}</header>`:''}
+        ${pending.join('')}
+      </div>`:''}
+      ${doneSection}
       <div id="day-planned-reviews"></div>
-    </section>${onToday?`<section id="today-tasks-slot" class="day-panel-section" aria-labelledby="today-tasks-title"><h3 class="day-panel-title" id="today-tasks-title">任務清單</h3></section>
-    <div class="today-review-column">
-      <div class="study-brief-slot" id="study-brief-slot"></div>
-      <section class="day-panel-section">
+    </section>`;
+  const notes=`<section class="day-panel-section day-panel-notes">
+      <h3 class="day-panel-title">提醒事項</h3>
+      <div id="day-course-memos"></div>
+    </section>`;
+  const agenda=onToday?`
+    ${pending.length?lessons:''}
+    <section id="today-tasks-slot" class="day-panel-section" aria-labelledby="today-tasks-title"><h3 class="day-panel-title" id="today-tasks-title">任務清單</h3></section>
+    <div class="study-brief-slot" id="study-brief-slot"></div>
+    ${!pending.length&&dayTotal?lessons:''}
+    ${dayTotal?notes:''}
+    <section class="day-panel-section today-week">
         <details class="study-due-list" id="today-weekly-review" ${weeklyReviewExpanded?'open':''}>
           <summary id="today-weekly-summary"><span class="today-weekly-heading"><strong class="day-panel-title">本週回顧</strong><span class="study-brief-meta" id="today-weekly-range"></span></span></summary>
           <div class="today-weekly-content" id="today-weekly-content"></div>
         </details>
-      </section>
-    </div>`:''}
-    <section class="day-panel-section day-panel-notes">
-      <h3 class="day-panel-title">提醒事項</h3>
-      <div id="day-course-memos"></div>
-    </section>
-  </div>`;
+    </section>`:lessons+notes;
+  el.innerHTML=`<div class="day-panel-shell">${agenda}</div>`;
+  if(onToday&&!pending.length){
+    const status=document.createElement('span');
+    status.className='today-status';
+    status.textContent=dayTotal?'今天的課程已完成。':'今天沒有排課。';
+    label.appendChild(status);
+  }
   renderDayMemo();
   refreshDayReviewPlans();
   refreshStudyBrief();
