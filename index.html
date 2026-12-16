@@ -5731,45 +5731,122 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 @media (max-width:767px){
   #panel-cal .cal-grid .date-num{margin-inline:auto;}
 }
-dialog[data-calendar-glass]{
+dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-dialog-fill:var(--elevated);
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog)[data-calendar-glass][data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
   -webkit-backdrop-filter:initial;backdrop-filter:initial;
 }
-:root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{
+:root[data-theme=dark] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   --calendar-scrim:rgba(8,12,18,.28);
   --calendar-dialog-highlight:rgba(255,255,255,.10);
 }
-dialog[data-calendar-glass][data-app-dialog]::backdrop{
+dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
   background:var(--calendar-scrim);
 }
-#phone-course-dialog[data-calendar-glass] :is(#day-schedule-form,#new-course-form){
+#phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){
   background:transparent;background:color-mix(in srgb,var(--card-2) 16%,transparent);
   border-color:transparent;box-shadow:none;
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(251,252,253,.70);}
-  :root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(43,45,49,.82);}
-  dialog[data-calendar-glass][data-app-dialog]::backdrop{
+  dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:rgba(251,252,253,.70);}
+  :root[data-theme=dark] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:rgba(43,45,49,.82);}
+  dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
     -webkit-backdrop-filter:blur(4px) saturate(1.12);backdrop-filter:blur(4px) saturate(1.12);
   }
 }
-body:has(#lesson-time-dialog[data-calendar-glass][open]) :is(#wide-day,#day-edit-dialog,#phone-course-dialog)[data-calendar-glass][open]::backdrop{
+body:has(#lesson-time-dialog:is([data-calendar-glass],[data-course-glass])[open]) :is(#wide-day,#day-edit-dialog,#phone-course-dialog)[data-calendar-glass][open]::backdrop,
+dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   background:transparent;-webkit-backdrop-filter:initial;backdrop-filter:initial;
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active){
-  :root[data-theme] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:var(--elevated);}
-  dialog[data-calendar-glass][data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
+  :root[data-theme] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:var(--elevated);}
+  dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog)[data-calendar-glass][data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
-  #phone-course-dialog[data-calendar-glass] :is(#day-schedule-form,#new-course-form){background:transparent;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
+}
+/* My Courses shares one detail pane across the inline and native dialog layouts. */
+#wide-courses #wide-course-list,.course-overview{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:var(--card-gap,14px);
+  margin:0;padding:0;list-style:none;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
+}
+#wide-course-list li+li{border:0;}
+.course-overview li,.wide-course-list li{min-width:0;}
+.course-list-footer,.course-list-empty{grid-column:1/-1;}
+#panel-l .course-list-section{margin-bottom:var(--sp-4);}
+.course-overview-card.wide-course-row{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(1.65lh,auto) auto auto 1fr auto;
+  gap:var(--sp-2);width:100%;height:100%;min-width:0;padding:var(--sp-4);
+  border:1px solid var(--border-lt);border-radius:var(--card-radius,28px);
+  background:var(--card-glass,var(--surface));color:var(--text);text-align:start;
+}
+.course-overview-card.wide-course-row > :is(strong,span){grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere;}
+.course-overview-card .wide-course-progress{margin:0;}
+.course-overview-card:hover,.course-overview-card:focus-visible{background:var(--card-2);}
+.course-overview-name{line-height:var(--ui-title-leading);}
+.course-progress-count,.course-progress-states{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:var(--ui-label);}
+.course-progress-states{display:flex;flex-wrap:wrap;align-content:start;gap:var(--sp-1) var(--sp-3);min-block-size:1lh;overflow-wrap:anywhere;}
+.course-progress-states .course-all-complete{color:var(--text);font-weight:var(--ui-bold);}
+.course-overview-entry{display:flex;justify-content:space-between;gap:var(--sp-2);color:var(--text-2);}
+.course-overview-entry span{font-size:1rem;line-height:1;}
+#course-detail-pane #course-list{background:none;border:0;box-shadow:none;}
+.course-detail-summary{
+  display:grid;gap:var(--sp-2);min-width:0;padding:var(--sp-4);
+  border:1px solid var(--border-lt);border-radius:var(--card-radius,28px);background:var(--card-glass,var(--surface));
+}
+#wide-course-dialog[data-mode=course] #wide-course-title::before,#course-detail-title::before{
+  content:'';display:inline-block;width:.55rem;height:.55rem;margin-inline-end:var(--sp-2);
+  border-radius:50%;background:var(--course-mark);vertical-align:middle;
+}
+.course-detail-summary .exam-progress{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:44px;
+  padding:var(--sp-2) var(--sp-3);border:0;border-radius:var(--r-pill);
+  background:var(--sunken);color:var(--text);text-align:start;
+}
+.course-detail-summary dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--sp-2);margin:var(--sp-2) 0;}
+.course-detail-summary dt{font-size:var(--ui-caption);color:var(--text-2);}
+.course-detail-summary dd{margin:0;overflow-wrap:anywhere;}
+#wide-card-slot > #wide-memo-open{margin:var(--sp-3) 0;}
+#course-management{border-top:1px solid var(--border-lt);padding-block:var(--sp-3);}
+#course-management > summary{width:fit-content;list-style:none;}
+#course-management > summary::-webkit-details-marker{display:none;}
+#course-management-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-block:var(--sp-3);}
+#course-detail-pane #repeat-schedule-form > .fold-head{display:none;}
+#course-detail-pane #repeat-schedule-form > .fold-body{display:block;}
+#course-delete-open{color:var(--danger-c);}
+#course-detail-pane #exam-popover{position:static;width:100%;max-width:none;margin-block:var(--sp-3);box-shadow:none;}
+#mobile-course-memo-area{margin-block:var(--sp-4);}
+#mobile-course-memo-area h3{font-size:var(--ui-section);margin-block:0 var(--sp-2);}
+.course-memo-links,#wide-memo-grid:has(.course-memo-link){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--sp-2);overflow:visible;}
+.course-memo-link.btn{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-2);min-height:44px;border-radius:var(--r-pill);text-align:start;white-space:normal;overflow-wrap:anywhere;}
+.course-detail-mobile-heading{display:none;}
+dialog:is(#wide-course-dialog,#wide-legacy-modal,#wide-legacy-confirm)[data-course-glass]{
+  position:fixed;inset:0;margin:auto;max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);
+  overflow:auto;overscroll-behavior:contain;color:var(--text);
+}
+.wide-dialog[data-course-glass][open]{display:block;}
+dialog:is(#wide-legacy-modal,#wide-legacy-confirm)[data-course-glass]{width:min(440px,calc(100% - 32px));}
+dialog[data-course-glass] > :is(#modal,#confirm-backdrop),
+dialog[data-course-glass] :is(#modal-inner,#confirm-dialog){
+  position:static;width:auto;max-width:none;max-height:none;padding:0;margin:0;background:transparent;
+  box-shadow:none;border:0;animation:none;transform:none;transition:none;backdrop-filter:initial;-webkit-backdrop-filter:initial;
+}
+html:has(dialog[data-course-glass][open]){overflow:hidden;}
+body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important;}
+@media(max-width:767px){
+  #mobile-course-list,.course-memo-links{grid-template-columns:minmax(0,1fr);}
+  .course-overview-card.wide-course-row{grid-template-rows:auto;gap:var(--sp-1);padding:var(--sp-3);}
+  #panel-l[data-course-detail] > :not(#mobile-course-detail){display:none!important;}
+  #mobile-course-detail:not([hidden]) .course-detail-mobile-heading{display:grid;justify-items:start;gap:var(--sp-2);margin-bottom:var(--sp-3);}
+  #course-detail-title{font-size:var(--ui-heading);overflow-wrap:anywhere;}
+  #wide-course-dialog[data-course-glass]{width:min(620px,calc(100% - 32px));}
 }
 </style>
 <!-- Firebase SDK -->
@@ -6067,8 +6144,10 @@ onAuthStateChanged(auth,user=>{
           </button>
           <div class="eo-body" id="exam-overview-body" hidden></div>
         </section>
-        <div id="course-list"></div>
+        <ul class="course-overview" id="mobile-course-list"></ul>
       </div>
+      <section id="mobile-course-detail" aria-labelledby="course-detail-title" hidden></section>
+      <section id="mobile-course-memo-area" aria-labelledby="mobile-course-memo-title"><h3 id="mobile-course-memo-title">課程備忘錄</h3><div id="mobile-course-memos" class="course-memo-links"></div></section>
       <div class="section quick-course-section">
         <div class="section-label">快速輸入</div>
         <div class="quick-input-wrap">
@@ -6434,10 +6513,24 @@ onAuthStateChanged(auth,user=>{
     <h2 id="wide-course-title">課程明細</h2>
     <button type="button" class="btn popup-close" aria-label="關閉課程視窗" id="wide-course-close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
   </div>
-  <div id="wide-card-slot" hidden>
-    <button type="button" class="btn btn-sand" id="wide-memo-open" aria-haspopup="dialog">課程備忘錄</button>
+  <div id="course-detail-pane" hidden>
+    <div class="course-detail-mobile-heading"><button type="button" class="btn btn-sand" id="course-detail-back">返回課程</button><h2 id="course-detail-title" tabindex="-1">課程詳情</h2></div>
+    <div id="wide-card-slot">
+      <div id="course-list"></div>
+      <button type="button" class="btn btn-sand" id="wide-memo-open" aria-haspopup="dialog">課程備忘錄</button>
+      <details id="course-management">
+        <summary class="btn btn-sand">課程管理</summary>
+        <div id="course-management-actions">
+          <button type="button" class="btn btn-primary" id="course-plan-open" aria-haspopup="dialog">安排課程</button>
+          <button type="button" class="btn btn-sand" id="course-repeat-open" aria-controls="wide-repeat-slot" aria-expanded="false">重複排課</button>
+          <button type="button" class="btn btn-sand" id="course-edit-open" aria-haspopup="dialog">編輯課程</button>
+          <button type="button" class="btn btn-sand" id="course-exam-open" aria-controls="exam-popover">設定考試日期</button>
+          <button type="button" class="btn btn-sand" id="course-delete-open" aria-haspopup="dialog">刪除課程</button>
+        </div>
+        <div id="wide-repeat-slot" hidden></div>
+      </details>
+    </div>
   </div>
-  <div id="wide-repeat-slot" hidden></div>
   <div id="wide-add-slot" hidden></div>
 </dialog>
 <dialog class="wide-dialog wide-legacy" id="wide-legacy-modal" aria-labelledby="modal-title"></dialog>
@@ -6930,9 +7023,10 @@ function showConfirm(title,msg,onYes,yesLabel='確定刪除',yesClass='btn-prima
   yesBtn.onclick=()=>{hideConfirm();onYes();};
   btns.appendChild(cancelBtn);btns.appendChild(yesBtn);
   document.getElementById('confirm-backdrop').classList.add('open');
-  if(!isMobile()&&!$id('wide-legacy-confirm').open)showAppDialog($id('wide-legacy-confirm'),hideConfirm);
+  if(wideCourseId&&title==='刪除課程')openCourseAction('wide-legacy-confirm','confirm-backdrop',hideConfirm);
+  else if(!isMobile()&&!$id('wide-legacy-confirm').open)showAppDialog($id('wide-legacy-confirm'),hideConfirm);
 }
-function hideConfirm(){document.getElementById('confirm-backdrop').classList.remove('open');$id('wide-legacy-confirm').close();}
+function hideConfirm(){document.getElementById('confirm-backdrop').classList.remove('open');closeCourseAction('wide-legacy-confirm','confirm-backdrop');}
 document.getElementById('confirm-backdrop').addEventListener('click',e=>{
   if(e.target===document.getElementById('confirm-backdrop'))hideConfirm();
 });
@@ -7215,11 +7309,12 @@ function openModal(title,desc,btns,taVal,htmlBody,extraHtml){
     document.getElementById('modal-btns').appendChild(el);
   });
   document.getElementById('modal').style.display='flex';
-  if(!isMobile()&&!$id('wide-legacy-modal').open)showAppDialog($id('wide-legacy-modal'),closeModal);
+  if(wideCourseId&&title==='編輯課程')openCourseAction('wide-legacy-modal','modal',closeModal);
+  else if(!isMobile()&&!$id('wide-legacy-modal').open)showAppDialog($id('wide-legacy-modal'),closeModal);
 }
 function closeModal(){
   document.getElementById('modal').style.display='none';
-  $id('wide-legacy-modal').close();
+  closeCourseAction('wide-legacy-modal','modal');
   document.getElementById('modal-inner').className='modal';
 }
 
@@ -7337,7 +7432,12 @@ function renderMemo(){
   document.getElementById('wide-memo-area').hidden=!S.courses.length;
   const cards=S.courses.map(c=>memoCard(c,true)).join('');
   document.getElementById('memo-grid').innerHTML=cards;
-  document.getElementById('wide-memo-grid').innerHTML=cards;
+  const links=S.courses.map(c=>`<button type="button" class="btn btn-sand course-memo-link" data-memo-course="${esc(c.id)}" aria-haspopup="dialog" aria-label="開啟 ${esc(c.name)} 的備忘錄"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</button>`).join('');
+  for(const id of ['mobile-course-memos','wide-memo-grid']){
+    const list=$id(id);
+    if(list.memoMarkup!==links){list.memoMarkup=links;list.innerHTML=links;}
+  }
+  $id('mobile-course-memo-area').hidden=!S.courses.length;
   if(memoDialog.open)renderMemoEditor();
 }
 function renderDayMemo(){
@@ -7383,7 +7483,7 @@ function openMemoModal(cid,opener){
   if(!course(cid)){toast('請先新增課程','warn');return;}
   memoCourseId=cid;
   memoOpener=opener;
-  memoOpenerScope=opener?.closest('#day-events,#wide-memo-grid,#memo-grid');
+  memoOpenerScope=opener?.closest('#day-events,#wide-memo-grid,#memo-grid,#mobile-course-memos');
   resetMemoDraft();
   renderMemoEditor();
   showAppDialog(memoDialog,closeMemoModal);
@@ -7447,7 +7547,7 @@ function submitMemoDraft(event){
   focusMemoItem(id,'edit');
 }
 
-for(const container of ['memo-grid','wide-memo-grid','day-events']){
+for(const container of ['memo-grid','wide-memo-grid','day-events','mobile-course-memos']){
   document.getElementById(container).addEventListener('click',event=>{
     const opener=event.target.closest('button[data-memo-course]');
     if(opener)openMemoModal(opener.dataset.memoCourse,opener);
@@ -7623,7 +7723,7 @@ function openExamPicker(id, btnEl){
   const pop=document.getElementById('exam-popover');
   document.getElementById('exam-pop-input').value=c.examDate||'';
   pop.style.display='block';
-  if(!isMobile()&&wideCourse.open)document.getElementById('exam-pop-input').focus();
+  if(pop.closest('#course-detail-pane'))document.getElementById('exam-pop-input').focus();
   else positionExamPicker();
   setTimeout(()=>document.addEventListener('click',_examOutside),0);
 }
@@ -8440,17 +8540,21 @@ const wideToday=$id('wide-today');
 const wideCourse=$id('wide-course-dialog');
 const wideExam=$id('wide-exam-dialog');
 const wideCourses=$id('wide-course-list');
+const mobileCourses=$id('mobile-course-list');
+const courseDetailPane=$id('course-detail-pane');
+$id('course-management').append($id('exam-popover'));
 const accountToggle=$id('account-toggle');
 const accountPanel=$id('account-panel');
 const wideMedia=matchMedia('(min-width:768px)');
 const calendarSplitMedia=matchMedia('(min-width:1024px)');
 const calendarDaySlot=$id('calendar-day-slot');
 let wideCourseId=null;
+let courseOverviewScroll=null;
 let dayPanelReturnFocus=null;
 
 const wideMounts=[
-  ['panel-r','wide-day'],['course-list','wide-card-slot'],['exam-overview','wide-exam-dialog'],
-  ['exam-popover','wide-card-slot'],['repeat-schedule-form','wide-repeat-slot'],
+  ['panel-r','wide-day'],['exam-overview','wide-exam-dialog'],
+  ['repeat-schedule-form','wide-repeat-slot'],
   ['new-course-form','wide-add-slot'],['todo-list','wide-drag'],
   ['modal','wide-legacy-modal'],['confirm-backdrop','wide-legacy-confirm'],
 ].map(([id,target])=>{
@@ -8492,6 +8596,7 @@ function setWidePage(page,{preserveSchedule=false}={}){
   const scroller=document.scrollingElement;
   if(wide&&!onCalendar&&!calendar.hidden)wideCalendarScroll=scroller.scrollTop;
   if(!onCalendar&&wideDay.open)closeDayPanel();
+  if(wide&&page!=='courses'&&wideCourseId)closeWideCourse();
   if(wasToday&&!onToday&&!preserveSchedule)cancelDaySchedule(false);
   if(wasToday&&!onToday)closeTodayDetailDialog();
   document.body.dataset.widePage=page;
@@ -8521,6 +8626,8 @@ function mountWideLayout(event){
   if(event)closeTodayDetailDialog();
   const mobileDay=panel.dataset.mobileDay;
   const preserveSchedule=phoneCourseDialog.open&&calendarCourseFormsMoved;
+  const preserveCourseForm=phoneCourseDialog.open&&phoneCourseDialog.hasAttribute('data-course-glass');
+  const keepCourseAdd=wideCourse.open&&wideCourse.dataset.mode==='add';
   const keepDetail=wide?mobileDay==='detail':wideDay.open||preserveSchedule&&scheduleOriginDay;
   if(preserveSchedule&&keepDetail)scheduleOriginDay=true;
   let page=document.body.dataset.widePage;
@@ -8532,29 +8639,32 @@ function mountWideLayout(event){
   }
   if(!preserveSchedule){
     if(lessonTimeDialog.open)closeLessonTime();
-    if(phoneCourseDialog.open)closePhoneCourse();
+    if(phoneCourseDialog.open&&!preserveCourseForm)closePhoneCourse();
   }
   if($id('day-edit-dialog').open)finishDayEdit(false);
   if(!wide){
     if(!preserveSchedule)closeDayPanel();
-    closeWideCourse();
+    if(!wideCourseId&&!keepCourseAdd)closeWideCourse();
     closeWideExam();
     closeExamPicker();
     closeAccountPanel();
-    closeModal();
-    hideConfirm();
+    if(!$id('wide-legacy-modal').hasAttribute('data-course-glass'))closeModal();
+    if(!$id('wide-legacy-confirm').hasAttribute('data-course-glass'))hideConfirm();
   }
   for(const {el,home,target} of wideMounts){
-    if(preserveSchedule&&phoneCourseDialog.contains(el))continue;
+    if((preserveSchedule||preserveCourseForm)&&phoneCourseDialog.contains(el))continue;
+    if(keepCourseAdd&&wideCourse.contains(el))continue;
+    if(wideCourseId&&el===repeatForm&&$id('wide-repeat-slot').contains(el))continue;
+    if((el.id==='modal'||el.id==='confirm-backdrop')&&el.closest('dialog[data-course-glass][open]'))continue;
     if(wide)target.append(el);
     else home.after(el);
   }
-  if(!preserveSchedule){
+  if(!preserveSchedule&&!preserveCourseForm&&!keepCourseAdd){
     if(wide)$id('wide-add-slot').prepend(quickSection);
     else{
       $id('phone-quick-slot').append(quickSection);
       $id('phone-manual-slot').append($id('new-course-form'));
-      $id('phone-repeat-slot').append($id('repeat-schedule-form'));
+      if(!wideCourseId||!$id('wide-repeat-slot').contains(repeatForm))$id('phone-repeat-slot').append(repeatForm);
     }
   }
   if(S.view==='week')S.weekStart=weekStartOf(addDays(S.weekStart,3));
@@ -8565,6 +8675,7 @@ function mountWideLayout(event){
     else if(tab)mobileTab(tab,'today',{preserveSchedule});
   }
   render();
+  syncCourseDetailLayout();
   if(wide&&page==='calendar'){
     document.scrollingElement.scrollTop=wideCalendarScroll;
     if(keepDetail&&!preserveSchedule&&usesDayDialog())openDayPanel();
@@ -8585,8 +8696,32 @@ function showAppDialog(dialog,dismiss){
     const calendar=isMobile()?$id('bn-cal').hasAttribute('aria-current'):document.body.dataset.widePage==='calendar';
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
+  const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
+  const courseGlass=dialog.matches('#wide-course-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  dialog.toggleAttribute('data-course-glass',courseGlass);
+  if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
   appDialogStack.push({dialog,dismiss});
+  syncCourseBackdrops();
+}
+function syncCourseBackdrops(){
+  const top=topAppDialog()?.dialog;
+  for(const layer of document.querySelectorAll('dialog[data-course-glass]'))layer.toggleAttribute('data-course-covered',layer.open&&layer!==top);
+}
+function openCourseAction(dialogId,contentId,dismiss){
+  const dialog=$id(dialogId);
+  if(dialog.open)return;
+  dialog.dataset.courseAction='';
+  dialog.append($id(contentId));
+  showAppDialog(dialog,dismiss);
+  if(dialogId==='wide-legacy-confirm')$id('confirm-btns').querySelector('button').focus();
+}
+function closeCourseAction(dialogId,contentId){
+  const dialog=$id(dialogId);
+  dialog.close();
+  if(!dialog.hasAttribute('data-course-action'))return;
+  delete dialog.dataset.courseAction;
+  if(isMobile())wideMounts.find(mount=>mount.el.id===contentId)?.home.after($id(contentId));
 }
 function outsideDialog(dialog,event){
   const {left,right,top,bottom}=dialog.getBoundingClientRect();
@@ -8712,29 +8847,47 @@ function courseLessonRange(c){
   const start=c.lessonStart??1;
   return '第 '+start+'–'+(c.lessonEnd??(start+c.total-1))+' 堂';
 }
+function courseProgressMarkup(c){
+  const done=completed(c),unfinished=Math.max(0,c.total-done),unplanned=remaining(c);
+  const progress=c.total>0?Math.min(100,Math.round(done/c.total*100)):0;
+  return `<span class="course-progress-count">完成 ${done}／${c.total} 堂</span>
+    <span class="wide-course-progress" aria-hidden="true" style="--course-progress:${progress}%"></span>
+    <span class="course-progress-states">${unfinished?
+      `<span>尚未完成 ${unfinished} 堂</span><span>${unplanned?`未排 ${unplanned} 堂`:'已排滿'}</span>`:
+      '<span class="course-all-complete">全部完成</span>'}</span>`;
+}
 function renderWideCourses(){
-  if(!wideMedia.matches)return;
-  const rows=S.courses.map(c=>{
-    const done=completed(c),unplanned=remaining(c);
-    const progress=c.total>0?Math.min(100,Math.round(done/c.total*100)):0;
-    return '<li><button class="wide-course-row" type="button" data-wide-course="'+esc(c.id)+'" aria-haspopup="dialog"'+
-      ' style="--course-mark:'+esc(c.color)+';--course-progress:'+progress+'%">'+
-      '<strong>'+esc(c.name)+'</strong><span>完成 '+done+'／'+c.total+' 堂</span>'+
-      '<span class="course-lesson-range">'+courseLessonRange(c)+'</span>'+
-      (unplanned>=1?'<span class="course-remaining">'+remainingCourseText(unplanned)+'</span>':'')+
-      '<span class="wide-course-progress" aria-hidden="true"></span></button></li>';
-  }).join('');
-  if(wideCourses.innerHTML!==rows && rows){
-    const focused=wideCourses.contains(document.activeElement)&&document.activeElement.dataset.wideCourse;
-    wideCourses.innerHTML=rows;
-    if(focused)focusWideCourse(focused);
-  }else if(!rows && !$id('wide-first-course')){
-    wideCourses.innerHTML='<li class="course-list-empty"><button type="button" class="btn btn-primary" id="wide-first-course" aria-haspopup="dialog">新增第一門課程</button></li>';
-  }
+  const mobile=isMobile(),list=mobile?mobileCourses:wideCourses;
+  const courses=mobile&&!S.courseListExpanded?S.courses.slice(0,COURSE_PREVIEW):S.courses;
+  const rows=courses.map(c=>`<li><button class="wide-course-row course-overview-card" type="button" data-wide-course="${esc(c.id)}" ${mobile?'aria-controls="mobile-course-detail"':'aria-haspopup="dialog"'} ${mobile&&remaining(c)>0?`draggable="true" ondragstart="dragStart(event,'${esc(c.id)}')" ondragend="dragEnd(event)"`:''} style="--course-mark:${esc(c.color)}">
+    <strong class="course-overview-name">${esc(c.name)}</strong>${courseProgressMarkup(c)}
+    <span class="course-overview-entry">課程詳情 <span aria-hidden="true">›</span></span></button></li>`).join('');
+  const footer=mobile&&S.courses.length>COURSE_PREVIEW?`<li class="course-list-footer"><button class="course-expand-btn" onclick="toggleCourseList()">${S.courseListExpanded?'收起':'查看全部（共 '+S.courses.length+' 門）'}</button></li>`:'';
+  const empty=`<li class="course-list-empty"><button type="button" class="btn btn-primary" id="${mobile?'phone':'wide'}-first-course" aria-haspopup="dialog">新增第一門課程</button></li>`;
+  const markup=rows?rows+footer:empty;
+  if(list.courseMarkup===markup)return;
+  const focused=list.contains(document.activeElement)&&document.activeElement.dataset.wideCourse;
+  list.courseMarkup=markup;list.innerHTML=markup;
+  if(focused)focusWideCourse(focused);
 }
 function focusWideCourse(id){
-  const row=[...wideCourses.querySelectorAll('[data-wide-course]')].find(button=>button.dataset.wideCourse===id);
-  (row||$id('wide-first-course')||$id('wide-add-open')).focus({preventScroll:true});
+  const list=isMobile()?mobileCourses:wideCourses;
+  const row=[...list.querySelectorAll('[data-wide-course]')].find(button=>button.dataset.wideCourse===id);
+  (row||list.querySelector('.course-list-empty button')||$id(isMobile()?'phone-course-open':'wide-add-open')).focus({preventScroll:true});
+}
+function syncCourseDetailLayout(){
+  if(!wideCourseId||repeatHost===wideCourse)return;
+  const mobile=isMobile(),host=$id('mobile-course-detail');
+  if(!mobile&&topAppDialog()?.dialog!==wideCourse&&topAppDialog())return;
+  host.hidden=!mobile;
+  $id('panel-l').toggleAttribute('data-course-detail',mobile);
+  if(mobile){
+    if(wideCourse.open)wideCourse.close();
+    if(!host.contains(courseDetailPane))host.append(courseDetailPane);
+  }else{
+    if(!wideCourse.contains(courseDetailPane))wideCourse.append(courseDetailPane);
+    if(!wideCourse.open)showAppDialog(wideCourse,dismissWideCourse);
+  }
 }
 function openWideCourse(id,mode='course'){
   const c=course(id);
@@ -8742,37 +8895,95 @@ function openWideCourse(id,mode='course'){
   wideCourseId=c?.id??null;
   wideCourse.dataset.mode=mode;
   $id('wide-course-title').textContent=mode==='add'?'新增課程':c.name;
-  $id('wide-card-slot').hidden=mode!=='course';
-  $id('wide-repeat-slot').hidden=mode!=='course';
+  courseDetailPane.hidden=mode!=='course';
+  $id('course-management').open=false;
+  $id('wide-repeat-slot').hidden=true;
+  $id('course-repeat-open').setAttribute('aria-expanded','false');
   $id('wide-add-slot').hidden=mode!=='add';
   if(mode==='course'){
-    repeatForm.elements['rep-course'].value=id;
-    updateRepeatScheduleForm(repeatForm);
-  }
-  if(!wideCourse.open){
+    if(isMobile())courseOverviewScroll=[$id('panel-l').scrollTop,$id('panel-l').closest('.app-shell').scrollTop,document.scrollingElement.scrollTop];
+    syncCourseDetailLayout();
+  }else if(!wideCourse.open){
+    $id('wide-add-slot').prepend(quickSection);
+    $id('wide-add-slot').append($id('new-course-form'));
     showAppDialog(wideCourse,dismissWideCourse);
-    wideCourse.scrollTop=0;
   }
   renderCourses();
+  if(isMobile()&&c){
+    $id('panel-l').scrollTop=0;
+    $id('panel-l').closest('.app-shell').scrollTop=0;
+    $id('course-detail-title').focus({preventScroll:true});
+  }else wideCourse.scrollTop=0;
 }
-function dismissWideCourse(){dismissRepeatHost(wideCourse,closeWideCourse);}
+function dismissWideCourse(){
+  if(_examPickerCid){closeExamPicker();$id('course-exam-open').focus();}
+  else dismissRepeatHost(wideCourse,closeWideCourse);
+}
 function closeWideCourse(){
-  if(!wideCourse.open)return;
+  if(!wideCourse.open&&!wideCourseId)return;
   if(repeatHost===wideCourse)closeRepeatPreview(false);
   const id=wideCourseId;
   closeExamPicker();
   wideCourseId=null;
   wideCourse.close();
+  courseDetailPane.hidden=true;
+  $id('mobile-course-detail').hidden=true;
+  $id('panel-l').removeAttribute('data-course-detail');
+  if(courseOverviewScroll&&isMobile()){
+    const [panelTop,shellTop,pageTop]=courseOverviewScroll;
+    $id('panel-l').scrollTop=panelTop;
+    $id('panel-l').closest('.app-shell').scrollTop=shellTop;
+    document.scrollingElement.scrollTop=pageTop;
+  }
+  courseOverviewScroll=null;
+  if(isMobile()&&!calendarCourseFormsMoved&&!phoneCourseDialog.open){
+    $id('phone-quick-slot').append(quickSection);
+    $id('phone-manual-slot').append($id('new-course-form'));
+    $id('phone-repeat-slot').append(repeatForm);
+  }
   focusWideCourse(id);
 }
 bindWideDialog(wideCourse,dismissWideCourse);
-wideCourses.addEventListener('click',event=>{
+function openCourseFromOverview(event){
   const row=event.target.closest('[data-wide-course]');
   if(row)openWideCourse(row.dataset.wideCourse);
   else if(event.target.closest('#wide-first-course'))openWideCourse(null,'add');
-});
+}
+wideCourses.addEventListener('click',openCourseFromOverview);
+mobileCourses.addEventListener('click',openCourseFromOverview);
 $id('wide-course-close').addEventListener('click',closeWideCourse);
+$id('course-detail-back').addEventListener('click',closeWideCourse);
+$id('mobile-course-detail').addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing)return;
+  event.preventDefault();
+  if(_examPickerCid){closeExamPicker();$id('course-exam-open').focus();}
+  else closeWideCourse();
+});
 $id('wide-memo-open').addEventListener('click',event=>openMemoModal(wideCourseId,event.currentTarget));
+$id('course-edit-open').addEventListener('click',()=>editCourse(wideCourseId));
+$id('course-exam-open').addEventListener('click',event=>openExamPicker(wideCourseId,event.currentTarget));
+$id('course-delete-open').addEventListener('click',()=>deleteCourse(wideCourseId));
+$id('course-plan-open').addEventListener('click',event=>{
+  const selected=course(wideCourseId);
+  if(!selected||!remaining(selected))return;
+  beginCalendarSchedule(localDateKey(),event.currentTarget,false);
+  $id('day-schedule-course').value=selected.id;
+  syncScheduleFields();
+});
+$id('course-repeat-open').addEventListener('click',event=>{
+  const slot=$id('wide-repeat-slot');
+  slot.hidden=!slot.hidden;
+  event.currentTarget.setAttribute('aria-expanded',String(!slot.hidden));
+  if(!slot.hidden){
+    slot.append(repeatForm);
+    if(slot.dataset.courseId!==wideCourseId){
+      slot.dataset.courseId=wideCourseId;
+      repeatForm.elements['rep-course'].value=wideCourseId;
+    }
+    updateRepeatScheduleForm(repeatForm);
+    $id('rep-course').focus();
+  }
+});
 $id('wide-add-open').addEventListener('click',()=>openWideCourse(null,'add'));
 $id('wide-makeup-open').addEventListener('click',()=>openMakeupList(()=>$id('wide-makeup-open').focus()));
 const calendarMore=$id('calendar-more');
@@ -8866,6 +9077,8 @@ $id('account-photo').addEventListener('error',event=>{event.currentTarget.hidden
 document.addEventListener('close',event=>{
   const toasts=$id('toast-container');
   if(toasts.parentElement===event.target)document.body.append(toasts);
+  syncCourseBackdrops();
+  if(event.target.hasAttribute('data-course-glass'))syncCourseDetailLayout();
 },true);
 for(const [layer,dismiss] of [
   ['wide-legacy-modal',closeModal],['wide-legacy-confirm',hideConfirm],
@@ -8905,6 +9118,7 @@ window.addEventListener('resize',()=>{
 });
 function mobileTab(tab,dayMode='today',{preserveSchedule=false}={}){
   if(!isMobile())return;
+  if(tab!=='course'&&wideCourseId)closeWideCourse();
   if(tab!=='study'&&!$id('study-room').hidden)$id('study-room').dispatchEvent(new Event('study-review-pause'));
   if(tab!=='cal'){
     closeCalendarMore();
@@ -9068,59 +9282,34 @@ function renderCourses(){
   renderCourseSummary();
   renderExamOverview();
   renderWideCourses();
-  const el=document.getElementById('course-list');
+  const el=$id('course-list');
+  const selected=course(wideCourseId);
   const localToday=localDateKey();
   const plans=getExamPlans(localToday);
   renderExamProgressDetail(plans.get(examProgressCourseId));
-  const selected=course(wideCourseId);
-  if(!isMobile()&&wideCourse.open&&wideCourse.dataset.mode==='course'){
-    if(!selected){closeWideCourse();return;}
-    $id('wide-course-title').textContent=selected.name;
-  }
-  if(!S.courses.length){
-    if(!$id('phone-first-course'))el.innerHTML='<div class="course-list-empty"><button type="button" class="btn btn-primary" id="phone-first-course" aria-haspopup="dialog">新增第一門課程</button></div>';
+  if(!selected){
+    if(wideCourseId)closeWideCourse();
+    el.courseMarkup='';
+    el.replaceChildren();
     return;
   }
-  const show=isMobile()?(S.courseListExpanded?S.courses:S.courses.slice(0,COURSE_PREVIEW)):(selected?[selected]:[]);
-  const focusedExamId=document.activeElement?.dataset.examProgress;
-
-  const cards=show.map(c=>{
-    const done=completed(c),arr=allEntries(c.id).length,rem=remaining(c),pct=Math.min(100,Math.round(done/c.total*100));
-    const lessonChip=`<span class="lesson-chip">${courseLessonRange(c)}</span>`;
-    const dragAttrs=isMobile()&&rem>0?`draggable="true" ondragstart="dragStart(event,'${c.id}')" ondragend="dragEnd(event)" title="拖曳到行事曆排課"`:'';
-    const badge=examBadge(c,localToday,plans.get(c.id));
-    return`<div class="course-card ${rem>0?'is-draggable':''}" ${dragAttrs}>
-      <div class="course-head">
-        <span class="dot" style="background:${c.color}"></span>
-        <span class="course-name">${esc(c.name)}</span>
-        ${isMobile()?badge:""}
-      </div>
-      ${lessonChip}${isMobile()?"":badge}
-      <div class="course-progress-row">
-        <div class="course-stat"><span class="course-meta">完成 ${done}／${c.total}</span><span class="course-meta">${pct}%</span></div>
-        <div class="progress-wrap" role="progressbar" aria-label="課程完成進度" aria-valuenow="${pct}">
-          <div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div>
-        </div>
-        ${isMobile()?(rem>=1?`<span class="course-meta">${remainingCourseText(rem)}</span>`:""):`<span class="course-meta">已排 ${arr}${rem>=1?" · "+remainingCourseText(rem):""}</span>`}
-      </div>
-      <div class="course-actions">
-        <button class="exam-pen-btn" onclick="editCourse('${c.id}')" title="編輯課程" aria-label="編輯課程"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m13.5 6.5 4 4M5 19l4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L5 19Z"/></svg></button>
-        <button class="exam-pen-btn" onclick="openExamPicker('${c.id}',this)" title="設定考試日期" aria-label="設定考試日期"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.2h16M8.5 3.5v3.6M15.5 3.5v3.6"/></svg></button>
-        <button class="del-btn" onclick="deleteCourse('${c.id}')" title="刪除課程" aria-label="刪除課程"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M9 7V4h6v3m2 0-1 13H8L7 7m3 3v7m4-7v7"/></svg></button>
-      </div>
-    </div>`;
-  }).join('');
-
-  let footer='';
-  if(isMobile()&&S.courses.length>COURSE_PREVIEW){
-    footer=`<div class="course-list-footer">
-      <button class="course-expand-btn" onclick="toggleCourseList()">
-        ${S.courseListExpanded?'收起':'查看全部（共 '+S.courses.length+' 門）'}
-      </button>
-    </div>`;
+  $id('wide-course-title').textContent=selected.name;
+  $id('course-detail-title').textContent=selected.name;
+  wideCourse.style.setProperty('--course-mark',selected.color);
+  courseDetailPane.style.setProperty('--course-mark',selected.color);
+  const badge=examBadge(selected,localToday,plans.get(selected.id));
+  const markup=`<section class="course-detail-summary">
+    ${courseProgressMarkup(selected)}
+    <dl><div><dt>堂號區間</dt><dd>${courseLessonRange(selected)}</dd></div><div><dt>已排課堂</dt><dd>${allEntries(selected.id).length} 堂</dd></div>
+    <div><dt>考試日期</dt><dd>${selected.examDate?esc(selected.examDate):'尚未設定'}</dd></div></dl>
+    ${badge}
+  </section>`;
+  if(el.courseMarkup!==markup){
+    const focusedExamId=document.activeElement?.dataset.examProgress;
+    el.courseMarkup=markup;el.innerHTML=markup;
+    if(focusedExamId)focusExamProgress(focusedExamId);
   }
-  el.innerHTML=cards+footer;
-  if(focusedExamId)focusExamProgress(focusedExamId);
+  $id('course-plan-open').disabled=remaining(selected)===0;
 }
 function renderRepeatSelect(){
   const sel=document.getElementById('rep-course'),prev=sel.value;
@@ -10104,6 +10293,9 @@ function openDaySchedule(){
 }
 function beginCalendarSchedule(date,opener,fromDay,mode='schedule'){
   if(dayScheduleDate)return;
+  const repeatSlot=$id('wide-repeat-slot');
+  courseRepeatReturn=opener===$id('course-plan-open')&&repeatSlot.contains(repeatForm)&&!repeatSlot.hidden?
+    [...repeatForm.querySelectorAll('input,select')].map(field=>({field,value:field.value,checked:field.checked})):null;
   cancelCalendarSchedule();
   dayScheduleDate=date;
   pausedRepeatPreview=null;
@@ -10128,7 +10320,13 @@ function beginCalendarSchedule(date,opener,fromDay,mode='schedule'){
 }
 function finishCalendarSchedule(date){
   const onToday=isTodayPage();
+  const fromCourse=courseDialogOpener===$id('course-plan-open');
   closePhoneCourse({restoreFocus:false,returnDay:false});
+  if(fromCourse){
+    render();
+    ($id('course-plan-open').disabled?$id('course-repeat-open'):$id('course-plan-open')).focus({preventScroll:true});
+    return;
+  }
   if(onToday&&date===dayPanelDate()){
     render();
     $id('day-schedule-open').focus({preventScroll:true});
@@ -11571,6 +11769,7 @@ $id('calendar-jump-form').addEventListener('submit',event=>{
 const phoneCourseDialog=$id('phone-course-dialog');
 let courseDialogOpener=null;
 let calendarCourseFormsMoved=false;
+let courseRepeatReturn=null;
 function dismissPhoneCourse(){dismissRepeatHost(phoneCourseDialog,closePhoneCourse);}
 function closePhoneCourse({restoreFocus=true,returnDay=true}={}){
   if(repeatHost===phoneCourseDialog)closeRepeatPreview(false);
@@ -11589,7 +11788,16 @@ function closePhoneCourse({restoreFocus=true,returnDay=true}={}){
   if(calendarCourseFormsMoved){
     $id(isMobile()?'phone-quick-slot':'wide-add-slot').prepend(quickSection);
     $id(isMobile()?'phone-manual-slot':'wide-add-slot').append($id('new-course-form'));
-    $id(isMobile()?'phone-repeat-slot':'wide-repeat-slot').append(repeatForm);
+    const repeatSlot=isMobile()&&(!wideCourseId||$id('wide-repeat-slot').hidden)?'phone-repeat-slot':'wide-repeat-slot';
+    $id(repeatSlot).append(repeatForm);
+    if(courseRepeatReturn){
+      for(const {field,value,checked} of courseRepeatReturn){
+        field.value=value;
+        if(field.type==='checkbox')field.checked=checked;
+      }
+      updateRepeatScheduleForm(repeatForm);
+      courseRepeatReturn=null;
+    }
     calendarCourseFormsMoved=false;
   }
   if(reopenDay){
@@ -11627,7 +11835,7 @@ phoneCourseDialog.querySelector('[data-local-close]').addEventListener('click',c
 for(const [id,mode] of [['phone-course-open','menu'],['phone-manual-open','manual'],['phone-quick-open','quick'],['phone-existing-repeat','repeat']]){
   $id(id).addEventListener('click',()=>openPhoneCourse(mode));
 }
-$id('course-list').addEventListener('click',event=>{
+$id('mobile-course-list').addEventListener('click',event=>{
   const opener=event.target.closest('#phone-first-course');
   if(!opener)return;
   courseDialogOpener=opener;
