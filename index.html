@@ -678,10 +678,6 @@ body{
   transition-duration:80ms !important;
 }
 .cal-cell.empty{background:transparent;border-color:transparent;box-shadow:none;cursor:default;}
-.cal-cell.selected{
-  border-color:var(--accent);background:var(--accent-tint);
-  box-shadow:0 0 0 2px rgba(var(--accent-rgb),.2), var(--shadow);
-}
 .cal-cell.drag-over{
   border-color:var(--accent);
   background:rgba(var(--accent-rgb),.13);
@@ -721,12 +717,6 @@ body{
 }
 .cal-grid.slide-next{animation:slideInFromRight .28s var(--ease) both;}
 .cal-grid.slide-prev{animation:slideInFromLeft .28s var(--ease) both;}
-
-/* ── Today cell: glow ring ── */
-:root:not([data-theme=light]) .cal-cell.today{
-  border-color:rgba(var(--accent-rgb),.5) !important;
-  box-shadow:0 0 0 2px rgba(var(--accent-rgb),.15), var(--shadow-sm) !important;
-}
 
 /* ── Empty cell: + hint on hover ── */
 .cal-cell.empty-day{
@@ -1778,7 +1768,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
   .cal-lbl{padding-bottom:4px;}
   .cal-cell{min-width:0;min-height:58px;padding:4px 3px;box-shadow:none;border-radius:8px;}
   .cal-cell.empty-day:hover::after{display:none;}
-  .cal-cell.selected{border-color:var(--calendar-selected-edge,var(--selection-edge));box-shadow:inset 0 0 0 1px var(--calendar-selected-edge,var(--selection-edge));}
   .cal-cell .cal-tag{padding:1px 3px;gap:3px;min-width:0;line-height:1.35;}
   .cal-tag-name,.week-ev{min-width:0;text-overflow:ellipsis;}
   .cal-cell .cal-tag.is-done{opacity:.8!important;}
@@ -2197,7 +2186,7 @@ button:active:not(:disabled){filter:brightness(.91);}
 .cal-cell:nth-child(7n){border-inline-end:0;}
 .cal-cell:hover:not(.empty){background:var(--card-2);box-shadow:none;}
 .cal-cell:active:not(.empty){transform:none!important;}
-.cal-cell.selected,.cal-cell.selected:hover{background:var(--calendar-selected-fill,var(--selection-fill));box-shadow:inset 0 0 0 1px var(--calendar-selected-edge,var(--selection-edge));border-radius:var(--r-sm);}
+.cal-cell.selected,.cal-cell.selected:hover{background:var(--calendar-selected-fill);border-radius:var(--r-sm);}
 .cal-cell.drag-over,.cal-cell.tap-target-ready:active{background:var(--nav-sel);box-shadow:inset 0 0 0 2px var(--accent);transform:none!important;}
 .cal-cell:focus-visible{outline-offset:-2px;border-radius:var(--r-sm);}
 .cal-cell.empty-day::after{display:none;}
@@ -2222,7 +2211,7 @@ button:active:not(:disabled){filter:brightness(.91);}
   background:none;color:var(--text-2);font:inherit;cursor:pointer;border-radius:var(--r-sm);
   font-size:var(--ui-caption);line-height:var(--ui-caption-leading);
 }
-.week-day-button[aria-pressed="true"]{background:var(--calendar-selected-fill,var(--selection-fill));box-shadow:inset 0 0 0 1px var(--calendar-selected-edge,var(--selection-edge));}
+.week-day-button[aria-pressed="true"]{background:var(--calendar-selected-fill);}
 .week-day-button:focus-visible{outline-offset:-2px;}
 .wch-date{font-size:var(--ui-body);font-variant-numeric:tabular-nums;}
 .wch-day.today-col .wch-date{
@@ -5262,11 +5251,15 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --field: rgba(255,255,255,.86);
   --seg-dock-bg: rgba(232,237,240,.82);
 }
-:root[data-theme=light] #panel-cal {
+#panel-cal {
   --calendar-selected-fill: var(--sunken-h);
-  --calendar-selected-edge: #647382;
+}
+:root[data-theme=light] #panel-cal {
   --calendar-today-fill: #dee9ca;
   --calendar-today-text: var(--text);
+}
+@supports (color:color-mix(in srgb,black,white)) {
+  :root[data-theme=light] #panel-cal {--calendar-selected-fill:color-mix(in srgb,var(--sunken-h),var(--bg) 52%);}
 }
 :root[data-theme=light] .btn-primary:focus-visible {outline-color:currentColor;}
 :root[data-theme=light] #global-search-open {background-color:var(--sunken);}
@@ -5680,29 +5673,52 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 }
 
 /* Calendar — keep the grid, date actions and dialog stack shared. */
-#panel-cal .view-toggle{min-block-size:50px;}
-:root[data-theme=light] #panel-cal .view-toggle{--seg-pill-edge:#647382;}
-:root[data-theme=dark] #panel-cal .view-toggle{--seg-pill-edge:#a5aebb;}
+#panel-cal .view-toggle{min-block-size:50px;--seg-dock-edge:transparent;--seg-pill-edge:transparent;}
 #panel-cal .view-toggle > .vt-btn{min-inline-size:44px;min-block-size:44px;}
-#panel-cal[data-cal-view=month] .cal-head{padding-block:8px;gap:6px 12px;}
-#panel-cal[data-cal-view=month] #cal-title{font-weight:var(--ui-bold);line-height:1.15;}
+#panel-cal :is(.cal-cell.selected .date-num,.week-day-button[aria-pressed=true] .wch-date){position:relative;}
+#panel-cal :is(.cal-cell.selected .date-num,.week-day-button[aria-pressed=true] .wch-date,.view-toggle .vt-btn[aria-pressed=true])::after{
+  content:'';position:absolute;inset-inline:0;inset-block-end:0;margin-inline:auto;
+  inline-size:9px;block-size:2px;border-radius:var(--r-pill);background:currentColor;pointer-events:none;
+}
+#panel-cal :is(.cal-cell.today.selected .date-num,.today-col .week-day-button[aria-pressed=true] .wch-date)::after{inset-block-end:2px;}
+#panel-cal .view-toggle .vt-btn[aria-pressed=true]::after{inset-block-end:8px;}
+@media (hover:hover) and (pointer:fine){
+  #panel-cal :is(.cal-cell.selected:not(.drag-over),.week-day-button[aria-pressed=true]):hover{
+    background:color-mix(in srgb,var(--calendar-selected-fill),var(--text) 5%);
+  }
+}
+#panel-cal :is(.cal-cell.selected:not(.drag-over):not(.tap-target-ready),.week-day-button[aria-pressed=true]):active{
+  background:color-mix(in srgb,var(--calendar-selected-fill),var(--text) 9%);
+}
+@media (forced-colors:active){
+  #panel-cal :is(.cal-cell.selected .date-num,.week-day-button[aria-pressed=true] .wch-date,.view-toggle .vt-btn[aria-pressed=true])::after{
+    background:CanvasText;forced-color-adjust:none;
+  }
+}
+#panel-cal .cal-head{padding-block:var(--calendar-head-pad,var(--sp-2));}
+#panel-cal .cal-title{min-block-size:var(--ui-control);line-height:var(--ui-title-leading);}
+#panel-cal #cal-title{font-variant-numeric:tabular-nums;}
 #panel-cal .cal-grid :is(.cal-lbl,.date-num){font-weight:var(--ui-bold);}
 #panel-cal .cal-grid .cal-cell{border-inline-end:0;}
 #panel-cal .cal-grid .cal-tag:not(.cal-lesson-summary){border-radius:var(--r-pill);}
-:root[data-theme=light] #panel-cal .cal-nav .jump-today{
-  background:var(--calendar-today-fill);color:var(--calendar-today-text);
+#panel-cal .cal-nav{background:transparent;}
+:root[data-theme] #panel-cal .cal-nav .jump-today{
+  min-block-size:44px;align-self:center;border-radius:var(--r-pill);
+  background:var(--calendar-today-fill,var(--sunken-h));color:var(--text);
+}
+@media (hover:hover) and (pointer:fine){
+  :root[data-theme] #panel-cal .cal-nav .jump-today:hover{
+    background:color-mix(in srgb,var(--calendar-today-fill,var(--sunken-h)),var(--text) 6%);
+  }
 }
 @media (min-width:768px){
   #panel-cal .cal-grid .cal-tag:not(.cal-lesson-summary){padding-inline:8px;}
 }
 @media (min-width:1024px){
-  #panel-cal[data-cal-view=month] .cal-head{padding-block:4px;}
+  #panel-cal .cal-head{--calendar-head-pad:var(--sp-1);}
 }
 :root[data-theme=light] #panel-cal .cal-grid .cal-tag:not(.cal-lesson-summary){
   background:color-mix(in srgb,var(--lesson-color) 8%,transparent)!important;
-}
-:root[data-theme=light] #panel-cal :is(.cal-cell.today .date-num,.wch-day.today-col .wch-date){
-  box-shadow:inset 0 0 0 1px var(--accent);
 }
 #panel-cal .cal-grid .cal-lesson-summary{
   display:inline-flex;align-self:center;align-items:center;gap:3px;
@@ -5717,30 +5733,38 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 }
 dialog[data-calendar-glass]{
   --calendar-dialog-fill:var(--elevated);
-  --calendar-scrim:rgba(37,49,62,.13);
+  --calendar-scrim:rgba(37,49,62,.10);
+  --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
 :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog)[data-calendar-glass][data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 12px 36px rgba(21,27,32,.14);
-  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
+  -webkit-backdrop-filter:var(--calendar-dialog-filter,none);backdrop-filter:var(--calendar-dialog-filter,none);
 }
-:root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{--calendar-scrim:rgba(8,12,18,.28);}
+:root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{
+  --calendar-scrim:rgba(8,12,18,.18);
+  --calendar-dialog-highlight:rgba(255,255,255,.10);
+}
 dialog[data-calendar-glass][data-app-dialog]::backdrop{
-  background:var(--calendar-scrim);
-  -webkit-backdrop-filter:var(--calendar-backdrop,none);backdrop-filter:var(--calendar-backdrop,none);
+  background:var(--calendar-scrim);-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#phone-course-dialog[data-calendar-glass] :is(#day-schedule-form,#new-course-form){
+  background:transparent;background:color-mix(in srgb,var(--card-2) 16%,transparent);
+  border-color:transparent;box-shadow:none;
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(251,252,253,.92);--calendar-backdrop:blur(4px) saturate(1.12);}
-  :root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(43,45,49,.95);}
+  dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(251,252,253,.78);--calendar-dialog-filter:blur(12px) saturate(1.16);}
+  :root[data-theme=dark] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:rgba(43,45,49,.86);}
 }
-body:has(#lesson-time-dialog[data-calendar-glass][open]) :is(#wide-day,#day-edit-dialog,#phone-course-dialog)[data-calendar-glass][open]::backdrop{
-  background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+body:has(#lesson-time-dialog[data-calendar-glass][open]) :is(#wide-day,#day-edit-dialog,#phone-course-dialog)[data-calendar-glass][open]{
+  --calendar-scrim:transparent;--calendar-dialog-filter:none;
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more){
-  :root[data-theme] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:var(--elevated);--calendar-backdrop:none;}
+  :root[data-theme] dialog[data-calendar-glass][data-app-dialog]{--calendar-dialog-fill:var(--elevated);--calendar-dialog-filter:none;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog)[data-calendar-glass][data-app-dialog]{--calendar-backdrop:none;background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog)[data-calendar-glass][data-app-dialog]{--calendar-dialog-filter:none;background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  #phone-course-dialog[data-calendar-glass] :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 </style>
 <!-- Firebase SDK -->
