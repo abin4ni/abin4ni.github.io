@@ -5275,8 +5275,8 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   font-weight: 500;
 }
 :root[data-theme=light] #study-brief-primary .btn-primary {
-  --primary-fill: var(--selection-fill);
-  --primary-hover: #bedb37;
+  --primary-fill: var(--today-accent);
+  --primary-hover: #d4e1bd;
   --primary-text: var(--text);
 }
 /* Scope the neutral selection to moving pills, not calendar or answer states. */
@@ -5312,20 +5312,17 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
     .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card):not(.memo-card:hover,.memo-card:active) {
   background-color: var(--card-glass);
 }
-/* Today has one raised surface. Completed lessons live in a separate disclosure. */
+/* Today's accent is independent of calendar and answer selection. */
 :root[data-theme=light] #panel-r[data-day-context=today] {
+  --today-accent: #dee9ca;
   --today-primary-fill: rgba(251,252,253,.80);
   --today-primary-shadow: inset 0 1px 0 rgba(255,255,255,.86),
     0 2px 4px rgba(21,27,32,.055),
     0 8px 22px rgba(21,27,32,.035);
 }
-:root[data-theme=light] #panel-r[data-day-context=today] :is(
-  .day-course-list,
-  .today-modular:not([data-pending-lessons]) #study-brief-primary:has(.btn-primary,[data-review-start])
-) {
-  background-color: var(--today-primary-fill);
-  box-shadow: var(--today-primary-shadow);
-  border-color: var(--today-primary-edge, var(--border-lt));
+:root[data-theme=light] :is(body[data-wide-page=today] .wide-tabs,
+    .bottom-nav:has(#bn-day[aria-current=page]),#today-modular .study-mode-options) {
+  --seg-pill-bg: #cdd7e0;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   :root[data-theme=light] #panel-r[data-day-context=today] {
@@ -5416,9 +5413,9 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 #panel-r[data-day-context=today] .day-course-list .day-name{display:contents;}
 #panel-r[data-day-context=today] .day-course-list .day-name-text{
-  flex-basis:100%;padding-inline-end:calc(44px + var(--sp-1));text-wrap:pretty;
+  font-size:var(--ui-list);font-weight:var(--ui-bold);text-wrap:pretty;
 }
-#panel-r .today-course-heading + .day-lesson .day-name-text,
+#panel-r[data-day-context=today] .day-lesson:has(.day-lesson-content-summary) .day-name-text{flex-basis:100%;}
 #panel-r #study-brief-slot:first-child #study-brief-primary .study-brief-subject{
   font-size:var(--today-heading);line-height:var(--ui-title-leading);letter-spacing:-.025em;
   font-weight:var(--ui-bold);
@@ -5461,14 +5458,11 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   background:transparent;box-shadow:none;border-color:transparent;
 }
 #panel-r[data-day-context=today] .memo-card .memo-empty{flex:none;margin:0;}
-#panel-r[data-day-context=today] .day-panel-notes>.day-panel-title{
-  color:var(--text-2);font-size:var(--ui-list);
-}
 #panel-r #study-brief-primary .study-brief-subject{overflow-wrap:anywhere;}
 #study-brief-primary .study-brief-text{flex-basis:min(100%,7.5rem);}
 #panel-r[data-day-context=today] .lesson-progress-bar{background:var(--border);}
 #panel-r[data-day-context=today] .lesson-progress-bar::-webkit-progress-bar{background:var(--border);}
-#panel-r #study-brief-primary [data-review-start]{background:var(--selection-fill);color:var(--text);}
+#panel-r #study-brief-primary [data-review-start]{background:var(--today-accent,var(--selection-fill));color:var(--text);}
 #panel-r #today-task-add{
   --primary-fill:var(--sunken);--primary-text:var(--text);--primary-hover:var(--sunken-h);
 }
@@ -5487,17 +5481,31 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .today-modular{
   --today-gap:var(--card-gap,14px);
   --today-radius:var(--card-radius,28px);
-  --today-glass:var(--card-glass,var(--surface));
-  --today-glass-edge:var(--border-lt);
-  --today-glass-shadow:var(--card-light,inset 0 1px 0 rgba(255,255,255,.06));
+  --today-summary-fill:var(--surface);
+  --today-summary-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  --today-detail-fill:var(--surface);
+  --today-detail-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  --today-detail-edge:var(--border-lt);
+  --today-detail-blur:none;
+  --today-row-fill:var(--sunken);
   display:grid;gap:var(--today-gap);align-items:start;min-inline-size:0;
 }
-.today-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--today-gap);}
-.today-tile,.today-detail-pane{
-  min-inline-size:0;border:1px solid var(--today-glass-edge);border-radius:var(--today-radius);
-  background:var(--today-glass);box-shadow:var(--today-glass-shadow);
+:root[data-theme=light] .today-modular{
+  --today-summary-fill:var(--card-glass);
+  --today-summary-shadow:0 1px 3px rgba(21,27,32,.04);
+  --today-detail-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 6px 20px rgba(21,27,32,.075);
+  --today-row-fill:rgba(251,252,253,.65);
 }
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-theme=light] .today-modular{
+    --today-detail-fill:rgba(251,252,253,.70);
+    --today-detail-blur:blur(8px);
+  }
+}
+.today-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--today-gap);}
 .today-tile{
+  min-inline-size:0;border:1px solid var(--border-lt);border-radius:var(--today-radius);
+  background:var(--today-summary-fill);box-shadow:var(--today-summary-shadow);
   position:relative;display:grid;align-content:space-between;gap:var(--sp-2);
   min-block-size:9rem;padding:clamp(12px,2.4vw,24px);text-align:start;
   font:inherit;color:var(--text);cursor:pointer;overflow-wrap:anywhere;
@@ -5511,16 +5519,27 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .today-tile-status{display:block;margin-block-start:4px;color:var(--text-2);font-size:var(--ui-label);}
 :root[data-theme=light] [data-today-due] .today-tile-metric{font-family:"Pixelify Sans",var(--sans);}
 .today-tile[data-featured]{
-  background:var(--today-primary-fill,var(--today-glass));
-  box-shadow:var(--today-primary-shadow,var(--today-glass-shadow));
-  border-color:var(--today-primary-edge,var(--today-glass-edge));
+  background:var(--today-primary-fill,var(--today-summary-fill));
+  box-shadow:var(--today-primary-shadow,var(--today-summary-shadow));
+  border-color:var(--today-primary-edge,var(--border-lt));
 }
 .today-tile[data-featured] .today-tile-head svg{
-  border-radius:50%;background:var(--selection-fill);color:var(--text);width:23px;height:23px;padding:3px;
+  border-radius:50%;background:var(--today-accent,var(--selection-fill));color:var(--text);width:23px;height:23px;padding:3px;
 }
 .today-tile[aria-expanded=true]{background:var(--sunken-h);border-color:var(--field-border);}
-.today-tile:focus-visible,.today-detail-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
-.today-detail-pane{padding:clamp(14px,2.7vw,28px);}
+:is(.today-tile,.today-reminders-open,.today-detail-back):focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+#panel-r .today-reminders-open{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);
+  min-height:48px;min-width:0;width:min(100%,22rem);padding-inline:var(--sp-4);
+  border:1px solid var(--border-lt);border-radius:var(--r-pill);background:var(--today-summary-fill);color:var(--text);
+}
+#panel-r .today-reminders-open[aria-expanded=true]{background:var(--sunken-h);border-color:var(--field-border);}
+.today-reminders-open svg{width:16px;height:16px;flex:none;color:var(--text-2);}
+.today-detail-pane{
+  min-inline-size:0;padding:clamp(14px,2.7vw,28px);border-radius:var(--today-radius);
+  border:1px solid var(--today-detail-edge);background:var(--today-detail-fill);box-shadow:var(--today-detail-shadow);
+  -webkit-backdrop-filter:var(--today-detail-blur);backdrop-filter:var(--today-detail-blur);
+}
 .today-detail-pane[hidden],.today-detail-content[hidden]{display:none;}
 .today-detail-pane h3{margin:0 0 var(--sp-3);font-size:var(--ui-dialog-title);}
 #panel-r .today-detail-back{
@@ -5530,15 +5549,35 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .today-detail-content{display:grid;gap:var(--today-gap);min-inline-size:0;}
 .today-detail-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);}
 #panel-r .today-detail-tools #day-schedule-open{width:auto;}
+#panel-r .today-detail-pane :is(#today-makeup-open,.today-weekly-actions > .btn){border-radius:var(--r-pill);}
 .today-detail-tools #today-makeup-open{margin:0;}
 #panel-r[data-day-context=today] .day-topline .day-schedule-entry{display:none;}
 #panel-r .today-detail-content #today-tasks-slot{padding:0;border:0;background:none;box-shadow:none;}
 #panel-r .today-detail-content .day-panel-main{display:grid;}
+:root[data-theme=light] #panel-r .today-detail-pane :is(.day-course-list,.study-brief-card,#day-course-memos .memo-card){
+  box-shadow:none;
+}
+#panel-r #today-detail-lessons .day-course-list{gap:var(--sp-2);padding:0;border:0;background:none;}
+#panel-r .today-detail-pane .today-course-heading{margin-inline-start:0;}
+/* Rows up to 56px keep semicircular ends. Wrapped rows keep the same 28px corner radius. */
+#panel-r .today-detail-pane :is(.day-course-list .day-lesson,.today-task-item){
+  min-block-size:48px;padding:0 4px;border:0;border-radius:var(--today-radius);background:var(--today-row-fill);
+}
+#panel-r .today-detail-pane .day-course-list .day-lesson:has(.day-lesson-details:is(:hover,:active)){
+  background:var(--segment-press);
+}
+#panel-r .today-detail-pane .day-course-list .day-card-head{min-block-size:48px;}
+#panel-r .today-detail-pane .day-course-list .day-lesson-copy{padding-inline-end:48px;}
+#panel-r .today-detail-pane .day-lesson-content-summary{white-space:normal;overflow-wrap:anywhere;}
+#panel-r .today-detail-pane .today-task-items .memo-checklist{display:grid;gap:var(--sp-1);}
+#panel-r #today-detail-reminders .memo-card:not(.has-note){border-radius:var(--today-radius);}
+:root[data-theme=light] #panel-r #today-modular .study-brief-card{background:var(--today-row-fill);}
 @media (hover:hover) and (pointer:fine){
   .today-tile:hover{border-color:var(--field-border);}
 }
-@media (max-width:759px), (min-width:1260px){
-  .today-modular[data-detail] .today-summary-grid{display:none;}
+@media (max-width:759px){
+  #panel-r .today-reminders-open{width:100%;}
+  #panel-r .today-modular[data-detail] :is(.today-summary-grid,.today-reminders-open){display:none;}
 }
 @media (min-width:760px) and (max-width:1259px){
   .today-summary-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
@@ -5556,9 +5595,11 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   .today-summary-grid .today-tile:not([data-lead]) .today-tile-metric,
   .today-modular[data-detail] .today-tile[data-lead] .today-tile-metric{font-size:var(--ui-label);}
   .today-summary-grid .today-tile:not([data-lead]) .today-tile-status,.today-modular[data-detail] .today-tile-status{display:none;}
-  .today-modular[data-detail]{grid-template-columns:minmax(13rem,1fr) minmax(0,2.4fr);}
-  .today-modular[data-detail] .today-summary-grid{grid-template-columns:minmax(0,1fr);}
+  .today-modular[data-detail]{grid-template-columns:minmax(13rem,1fr) minmax(0,2.4fr);grid-template-rows:auto 1fr;}
+  .today-modular[data-detail] .today-summary-grid{grid-area:1/1;grid-template-columns:minmax(0,1fr);}
   .today-modular[data-detail] .today-tile{grid-area:auto;}
+  .today-modular[data-detail] .today-reminders-open{grid-area:2/1;}
+  .today-modular[data-detail] .today-detail-pane{grid-area:1/2/span 2;}
 }
 @media (min-width:1260px){
   .today-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
@@ -5567,7 +5608,13 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 @media (prefers-reduced-motion:reduce){.today-tile{transition:none;}.today-tile:active{transform:none;}}
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active){
-  .today-modular{--today-glass:var(--surface);--today-glass-edge:var(--field-border);}
+  :root[data-theme] .today-modular{
+    --today-summary-fill:var(--surface);
+    --today-detail-fill:var(--surface);
+    --today-detail-edge:var(--field-border);
+    --today-detail-blur:none;
+    --today-row-fill:var(--surface);
+  }
 }
 </style>
 <!-- Firebase SDK -->
@@ -10731,6 +10778,7 @@ $id('day-events').addEventListener('click',event=>{
 const todayTaskLifetime=24*60*60*1000;
 let todayTaskView=null;
 const todayModules={lessons:'今日課程',study:'今日備考',tasks:'任務清單',weekly:'本週回顧'};
+const todayRemindersTitle='提醒事項';
 const todayChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 let todayDetail='',todayDetailDate='',todayCompletedExpanded=false;
 function todayModularHTML(details,pending){
@@ -10741,6 +10789,9 @@ function todayModularHTML(details,pending){
         <span class="today-tile-body"><span class="today-tile-metric"></span><span class="today-tile-status"></span></span>
       </button>`).join('')}
     </div>
+    <button type="button" class="btn today-reminders-open" data-today-open="reminders" aria-expanded="false" aria-controls="today-detail-reminders">
+      <span>${todayRemindersTitle}</span>${todayChevron}
+    </button>
     <section class="today-detail-pane" aria-labelledby="today-detail-title" hidden>
       <button type="button" class="btn btn-sand today-detail-back">← 返回今日</button>
       <h3 id="today-detail-title" tabindex="-1"></h3>
@@ -10751,7 +10802,7 @@ function todayModularHTML(details,pending){
 function updateTodaySummary(key,metric,status,attention){
   const shell=$id('today-modular');
   if(!shell)return;
-  const tiles=[...shell.querySelectorAll('[data-today-open]')];
+  const tiles=[...shell.querySelectorAll('.today-tile')];
   const tile=tiles.find(button=>button.dataset.todayOpen===key);
   tile.querySelector('.today-tile-metric').textContent=metric;
   tile.querySelector('.today-tile-status').textContent=status;
@@ -10767,7 +10818,7 @@ function syncTodayDetail(){
   if(!shell)return;
   shell.toggleAttribute('data-detail',Boolean(todayDetail));
   shell.querySelector('.today-detail-pane').hidden=!todayDetail;
-  $id('today-detail-title').textContent=todayModules[todayDetail]||'';
+  $id('today-detail-title').textContent=todayDetail==='reminders'?todayRemindersTitle:todayModules[todayDetail]||'';
   for(const button of shell.querySelectorAll('[data-today-open]')){
     const shown=button.dataset.todayOpen===todayDetail;
     button.setAttribute('aria-expanded',String(shown));
@@ -10881,15 +10932,16 @@ function renderDayPanel(){
       <div id="day-planned-reviews"></div>
     </section>`;
   const notes=`<section class="day-panel-section day-panel-notes">
-      <h3 class="day-panel-title">提醒事項</h3>
+      ${onToday?'':`<h3 class="day-panel-title">${todayRemindersTitle}</h3>`}
       <div id="day-course-memos"></div>
     </section>`;
   if(onToday){
     el.innerHTML=todayModularHTML({
-      lessons:'<div class="today-detail-tools"></div>'+lessons+(dayTotal?notes:''),
+      lessons:'<div class="today-detail-tools"></div>'+lessons,
       study:'<div class="study-brief-slot" id="study-brief-slot"></div>',
       tasks:'<div id="today-tasks-slot" class="day-panel-section"></div>',
-      weekly:'<div class="today-weekly-content" id="today-weekly-content"></div>'
+      weekly:'<div class="today-weekly-content" id="today-weekly-content"></div>',
+      reminders:notes
     },pending.length);
     el.querySelector('.today-detail-tools').append(schedule,todayMakeupOpen);
     updateTodaySummary('lessons',dayTotal?`${dayDone}／${dayTotal} 堂`:'今天無課',
