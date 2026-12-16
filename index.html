@@ -2667,7 +2667,7 @@ button.cal-exam:focus-visible{outline:2px solid var(--accent);outline-offset:-2p
     color:var(--text);font:inherit;cursor:pointer;
   }
   .wide-course-row:hover,.wide-course-row:active{background:var(--accent-tint);}
-  .wide-course-row span:first-of-type{grid-column:2;grid-row:1;}
+  .wide-course-row > span:first-of-type{grid-column:2;grid-row:1;}
   .wide-course-row .course-remaining{grid-column:1;}
   .wide-course-row strong{overflow-wrap:anywhere;}
   .wide-course-row span{color:var(--text-2);font-size:var(--ui-caption);}
@@ -3468,8 +3468,8 @@ body { font-size: var(--ui-body); line-height: var(--ui-body-leading); }
   margin-inline-start: calc(.55rem + var(--sp-2));
 }
 .wide-course-row:focus-visible { outline-offset: -2px; }
-.wide-course-row strong { display:flex; align-items:baseline; }
-.wide-course-row strong::before {
+.course-overview-name { display:flex; align-items:center; }
+.course-overview-name::before {
   flex:none;
   display: inline-block;
   content: "";
@@ -5782,20 +5782,32 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
 .course-list-footer,.course-list-empty{grid-column:1/-1;}
 #panel-l .course-list-section{margin-bottom:var(--sp-4);}
 .course-overview-card.wide-course-row{
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(1.65lh,auto) auto auto 1fr auto;
-  gap:var(--sp-2);width:100%;height:100%;min-width:0;padding:var(--sp-4);
+  --course-title-gap:var(--sp-3);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;
+  width:100%;height:100%;min-width:0;padding:var(--sp-4);
   border:1px solid var(--border-lt);border-radius:var(--card-radius,28px);
   background:var(--card-glass,var(--surface));color:var(--text);text-align:start;
 }
-.course-overview-card.wide-course-row > :is(strong,span){grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere;}
-.course-overview-card .wide-course-progress{margin:0;}
+.course-overview-card.wide-course-row > span{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere;}
+.course-overview-card .wide-course-progress{margin:var(--sp-1) 0 0;}
 .course-overview-card:hover,.course-overview-card:focus-visible{background:var(--card-2);}
-.course-overview-name{line-height:var(--ui-title-leading);}
+.course-overview-card.wide-course-row:active{background:var(--sunken);}
+.course-overview-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);}
+.course-overview-name{min-width:0;line-height:var(--ui-title-leading);color:var(--text);}
+.course-entry-arrow{flex:none;width:1rem;height:1rem;color:var(--text-2);}
 .course-progress-count,.course-progress-states{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:var(--ui-label);}
 .course-progress-states{display:flex;flex-wrap:wrap;align-content:start;gap:var(--sp-1) var(--sp-3);min-block-size:1lh;overflow-wrap:anywhere;}
 .course-progress-states .course-all-complete{color:var(--text);font-weight:var(--ui-bold);}
-.course-overview-entry{display:flex;justify-content:space-between;gap:var(--sp-2);color:var(--text-2);}
-.course-overview-entry span{font-size:1rem;line-height:1;}
+.course-overview-card .course-progress-count{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-1);margin-block-start:var(--course-title-gap);
+}
+.course-overview-card .course-progress-count span{font-size:var(--ui-label);}
+.course-progress-number{font-size:1.375rem;font-weight:var(--ui-bold);line-height:1.15;color:var(--text);}
+.course-overview-card .course-progress-states{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block-start:calc(var(--sp-2) + var(--sp-1) / 2);
+}
+.course-overview-card .course-progress-states > span{font-size:var(--ui-label);line-height:var(--ui-body-leading);}
+.course-overview-card .course-progress-states > span:nth-child(2){text-align:end;}
 #course-detail-pane #course-list{background:none;border:0;box-shadow:none;}
 .course-detail-summary{
   display:grid;gap:var(--sp-2);min-width:0;padding:var(--sp-4);
@@ -5822,10 +5834,20 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
 #course-detail-pane #repeat-schedule-form > .fold-body{display:block;}
 #course-delete-open{color:var(--danger-c);}
 #course-detail-pane #exam-popover{position:static;width:100%;max-width:none;margin-block:var(--sp-3);box-shadow:none;}
-#mobile-course-memo-area{margin-block:var(--sp-4);}
+#mobile-course-memo-area{margin-block:var(--sp-6);}
 #mobile-course-memo-area h3{font-size:var(--ui-section);margin-block:0 var(--sp-2);}
-.course-memo-links,#wide-memo-grid:has(.course-memo-link){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--sp-2);overflow:visible;}
-.course-memo-link.btn{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-2);min-height:44px;border-radius:var(--r-pill);text-align:start;white-space:normal;overflow-wrap:anywhere;}
+.course-memo-links,#wide-memo-grid:has(.course-memo-link){
+  --course-memo-column:min(100%,max(9rem,22%));
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--course-memo-column),1fr));gap:var(--sp-3);overflow:visible;
+}
+.course-memo-link.btn{
+  display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-2);min-width:0;
+  block-size:max(44px,2.75rem);padding-inline:var(--sp-3);border:0;border-radius:var(--r-pill);
+  background:var(--card-2);color:var(--text-2);box-shadow:none;text-align:start;
+}
+.course-memo-link.btn:is(:hover,:active){background:var(--sunken);}
+.course-memo-link .dot{flex:none;}
+.course-memo-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .course-detail-mobile-heading{display:none;}
 dialog:is(#wide-course-dialog,#wide-legacy-modal,#wide-legacy-confirm)[data-course-glass]{
   position:fixed;inset:0;margin:auto;max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);
@@ -5841,8 +5863,9 @@ dialog[data-course-glass] :is(#modal-inner,#confirm-dialog){
 html:has(dialog[data-course-glass][open]){overflow:hidden;}
 body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important;}
 @media(max-width:767px){
-  #mobile-course-list,.course-memo-links{grid-template-columns:minmax(0,1fr);}
-  .course-overview-card.wide-course-row{grid-template-rows:auto;gap:var(--sp-1);padding:var(--sp-3);}
+  #mobile-course-list{grid-template-columns:minmax(0,1fr);gap:var(--sp-4);}
+  .course-memo-links{--course-memo-column:min(100%,max(9rem,calc((100% - var(--sp-3)) / 2)));}
+  .course-overview-card.wide-course-row{--course-title-gap:var(--sp-4);}
   #panel-l[data-course-detail] > :not(#mobile-course-detail){display:none!important;}
   #mobile-course-detail:not([hidden]) .course-detail-mobile-heading{display:grid;justify-items:start;gap:var(--sp-2);margin-bottom:var(--sp-3);}
   #course-detail-title{font-size:var(--ui-heading);overflow-wrap:anywhere;}
@@ -7427,12 +7450,13 @@ function memoCard(c,showSummary){
     ${showSummary&&items.length?`<span class="memo-card-summary">完成 ${done}/${items.length}</span>`:''}
   </button>`;
 }
+const courseEntryArrow='<svg class="course-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderMemo(){
   document.getElementById('memo-area').style.display=S.courses.length?'block':'none';
   document.getElementById('wide-memo-area').hidden=!S.courses.length;
   const cards=S.courses.map(c=>memoCard(c,true)).join('');
   document.getElementById('memo-grid').innerHTML=cards;
-  const links=S.courses.map(c=>`<button type="button" class="btn btn-sand course-memo-link" data-memo-course="${esc(c.id)}" aria-haspopup="dialog" aria-label="開啟 ${esc(c.name)} 的備忘錄"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</button>`).join('');
+  const links=S.courses.map(c=>`<button type="button" class="btn btn-sand course-memo-link" data-memo-course="${esc(c.id)}" aria-haspopup="dialog" aria-label="開啟 ${esc(c.name)} 的備忘錄"><span class="dot" style="background:${esc(c.color)}"></span><span class="course-memo-name">${esc(c.name)}</span>${courseEntryArrow}</button>`).join('');
   for(const id of ['mobile-course-memos','wide-memo-grid']){
     const list=$id(id);
     if(list.memoMarkup!==links){list.memoMarkup=links;list.innerHTML=links;}
@@ -8847,10 +8871,11 @@ function courseLessonRange(c){
   const start=c.lessonStart??1;
   return '第 '+start+'–'+(c.lessonEnd??(start+c.total-1))+' 堂';
 }
-function courseProgressMarkup(c){
+function courseProgressMarkup(c,overview=false){
   const done=completed(c),unfinished=Math.max(0,c.total-done),unplanned=remaining(c);
   const progress=c.total>0?Math.min(100,Math.round(done/c.total*100)):0;
-  return `<span class="course-progress-count">完成 ${done}／${c.total} 堂</span>
+  const count=overview?`<b class="course-progress-number">${done} / ${c.total}</b> <span>堂完成</span>`:`完成 ${done}／${c.total} 堂`;
+  return `<span class="course-progress-count">${count}</span>
     <span class="wide-course-progress" aria-hidden="true" style="--course-progress:${progress}%"></span>
     <span class="course-progress-states">${unfinished?
       `<span>尚未完成 ${unfinished} 堂</span><span>${unplanned?`未排 ${unplanned} 堂`:'已排滿'}</span>`:
@@ -8860,8 +8885,8 @@ function renderWideCourses(){
   const mobile=isMobile(),list=mobile?mobileCourses:wideCourses;
   const courses=mobile&&!S.courseListExpanded?S.courses.slice(0,COURSE_PREVIEW):S.courses;
   const rows=courses.map(c=>`<li><button class="wide-course-row course-overview-card" type="button" data-wide-course="${esc(c.id)}" ${mobile?'aria-controls="mobile-course-detail"':'aria-haspopup="dialog"'} ${mobile&&remaining(c)>0?`draggable="true" ondragstart="dragStart(event,'${esc(c.id)}')" ondragend="dragEnd(event)"`:''} style="--course-mark:${esc(c.color)}">
-    <strong class="course-overview-name">${esc(c.name)}</strong>${courseProgressMarkup(c)}
-    <span class="course-overview-entry">課程詳情 <span aria-hidden="true">›</span></span></button></li>`).join('');
+    <span class="course-overview-head"><strong class="course-overview-name">${esc(c.name)}</strong>${courseEntryArrow}</span>
+    ${courseProgressMarkup(c,true)}</button></li>`).join('');
   const footer=mobile&&S.courses.length>COURSE_PREVIEW?`<li class="course-list-footer"><button class="course-expand-btn" onclick="toggleCourseList()">${S.courseListExpanded?'收起':'查看全部（共 '+S.courses.length+' 門）'}</button></li>`:'';
   const empty=`<li class="course-list-empty"><button type="button" class="btn btn-primary" id="${mobile?'phone':'wide'}-first-course" aria-haspopup="dialog">新增第一門課程</button></li>`;
   const markup=rows?rows+footer:empty;
