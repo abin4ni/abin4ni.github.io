@@ -293,6 +293,17 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **原地升級單一搜尋系統**：沿用 `#global-search-open`、`#global-search-dialog`、`#global-search-query` 與 `globalSearch`，整合單列 `.cmd-bar` 搜尋欄（保留無障礙 `.sr-only` 標題與狀態），桌面／iPad 置中（`min(36rem, calc(100vw - 32px))`）並顯示依平台自動切換之 `⌘K`／`Ctrl+K` 提示列，手機頂部對齊並以「取消」取代 `Esc` 避讓軟鍵盤；沿用 V1.4.3 霧面玻璃材質與淺色 Mist Teal subtle／深色冷灰＋`2px` 細條選取態。
 - **範圍、排序與鍵盤**：整合 10 項安全快捷操作（空搜尋立即呈現，支援中英文別名）及課程（含未排課）、課堂、知識庫、考古題搜尋；每類預設 8 筆＋命中總數＋「顯示更多」逐批展開（每次 `+20` 筆，V1.8-C.3）；採 `combobox`／`listbox`／`option`／`aria-activedescendant` 保持輸入框聚焦，`60ms` 節流搭配 `Enter` 同步 flush 防過期結果，保留 IME composition 防護、限時模擬考封鎖與既有「返回搜尋」流程。
 
+### V1.8-D.2 Import Queue（方案 A：單一匯入流程升級與狀態卡）
+
+- **原地升級 `#study-batch` 與 V1.4.3 霧面玻璃**：將 `#study-batch` 與 `#paper-answer-key` 接入 `data-course-glass` 霧面玻璃材質（`28px` 圓角、單一主捲動區 `#study-batch-body` 與固定底部操作列 `#study-batch-footer`）；考古題整卷匯入與知識庫 AI 快速匯入共用單一 `.json` 選檔（支援自動去除 UTF-8 BOM、Markdown 圍欄、`5 MB` 題庫檔案上限、多檔與非 JSON 明確拒絕）；桌面／iPad 提供局部拖放區（`#study-batch-dropzone`），手機收斂為 `44px` Capsule 選檔鈕。
+- **真實匯入狀態卡與大量資料效能**：預覽頂部整合 `#study-batch-status-card` 顯示檔名／來源、目標試卷或科目章節、真實語意狀態徽章（`驗證通過`／`部分需修正`／`需先修正`／`尚無可匯入題目`／`寫入失敗`）、真實題數與分類重疊說明（不阻擋待補正解或需核對題目匯入，不使用模擬進度百分比）；知識庫與考古題統一採 `.batch-row-shell`＋延遲建立編輯欄位的 `<details>` 收合列（預設僅展開前 5 筆需修正項目）與 `80ms` 節流搭配確認前同步 flush。
+- **草稿與寫入安全**：預覽或已有輸入草稿時點擊遮罩不關閉，按 `X`／`Escape` 或已編輯預覽後返回／重選觸發內嵌確認條（`#study-batch-guard`）；`saveLearning()` 失敗時保留所有編輯與勾選、於狀態卡提供「`重試寫入`」並發送持續錯誤 Status Toaster，僅實際寫入成功後才發送本機成功通知。
+
+### V1.8-D.3 Import & Backup Data Safety（備份安全還原與 D.2 局部精修）
+
+- **備份還原安全邊界（`#backup-import-dialog`）**：接入 V1.4.3 `data-course-glass` 霧面玻璃（`28px` 圓角、不套用 5 MB 題庫限制、維持單檔還原），於預覽區顯示還原資料摘要與「`先匯出目前資料`」提醒；確認還原改採「前置檢查 → 寫入課表 → 延後同步寫入學習資料（失敗自動復原原課表並驗證）→ 雙重成功後才提交記憶體與雲端同步」流程，若復原本身亦失敗則鎖定盲目重試並露出安全匯出入口。
+- **D.2 局部視覺與邊界修正**：不更動全站 V1.4.3 材質 Token，僅微調 `#study-batch` 狀態卡／清單襯底與淺色手機 `#study-batch-body` 閱讀層提升可讀性；於 `#study-batch` 與 `#backup-import-dialog` 內將 `#toast-container` 上移至 `bottom: calc(108px + env(safe-area-inset-bottom, 0px))` 徹底避讓底部操作列；補齊知識庫目標章節刪除檢查與背景資料異動暫停確認。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

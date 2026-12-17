@@ -3173,7 +3173,7 @@ html[data-ipad]::-webkit-scrollbar,html[data-ipad] *::-webkit-scrollbar{display:
 #backup-review{margin:0 0 12px;color:var(--text-2);}
 #backup-filename{font-weight:600;overflow-wrap:anywhere;}
 #backup-import-dialog .day-schedule-actions{justify-content:flex-end;}
-#backup-confirm[hidden]{display:none;}
+#backup-confirm[hidden],#backup-partial-actions[hidden]{display:none!important;}
 
 .phone-only{display:none;}
 @media(max-width:767px){
@@ -3790,7 +3790,63 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 :is(.bottom-nav,.wide-tabs,#panel-cal .view-toggle,.account-theme,.study-mode-options)[data-pill-ready][data-pill-moving]::before{
   transition:transform 250ms cubic-bezier(.2,.7,.25,1),width 250ms cubic-bezier(.2,.7,.25,1),height 250ms cubic-bezier(.2,.7,.25,1);
 }
-#study-batch{width:min(650px,calc(100% - 24px));} #study-batch-list{list-style:none;padding:0;margin:8px 0;max-height:46dvh;overflow:auto;overscroll-behavior:contain;} #study-batch-list fieldset{min-width:0;border:1px solid var(--border-lt);border-radius:var(--r);padding:10px;margin:8px 2px;} #study-batch-list input{accent-color:var(--accent);} #study-batch-summary,.study-batch-status{color:var(--text-2);} #study-batch .study-error{margin-top:8px;} #study-batch .study-error:empty{margin:0;}
+#study-batch{width:min(660px,calc(100% - 24px));max-height:min(88dvh,780px);overflow:hidden;padding:0;}
+#study-batch[open]{display:flex;flex-direction:column;}
+.study-batch-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:clamp(16px,2.5vw,20px) clamp(18px,3vw,24px) var(--sp-2);flex:none;}
+.study-batch-head h2{margin:0;}
+#study-batch-body{flex:1 1 auto;min-block-size:0;overflow-y:auto;overscroll-behavior:contain;padding:0 clamp(18px,3vw,24px) var(--sp-4);scroll-padding-block-end:5.5rem;}
+#study-batch-list{list-style:none;padding:0;margin:var(--sp-2) 0 0;overflow:visible;}
+#study-batch-list fieldset{min-width:0;border:0;border-top:1px solid var(--border-lt);border-radius:0;padding:var(--sp-2) var(--sp-3) var(--sp-3);margin:0;}
+#study-batch-list input{accent-color:var(--brand-accent);}
+#study-batch-summary,.study-batch-status{color:var(--text-2);}
+#study-batch .study-error{margin-top:8px;}
+#study-batch .study-error:empty{margin:0;}
+#study-batch-guard{margin:0 clamp(18px,3vw,24px) var(--sp-2);padding:10px 12px;border-radius:16px;border:1px solid var(--warn-bd,var(--border));background:var(--warn-bg);color:var(--warn-c);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;flex:none;}
+#study-batch-guard[hidden]{display:none!important;}
+#study-batch-guard p{margin:0;font-size:var(--ui-caption);font-weight:600;flex:1 1 12rem;}
+.study-batch-guard-actions{display:flex;gap:6px;flex-wrap:wrap;}
+#study-batch-dropzone{border:1.5px dashed var(--border);border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--card-2) 72%,transparent);display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color 140ms ease,background-color 140ms ease;}
+#study-batch-dropzone.is-dragging{border-color:var(--brand-accent);background:var(--brand-accent-subtle);}
+.study-batch-drop-copy{min-width:0;}
+.study-batch-drop-copy strong{display:block;font-size:.92rem;color:var(--text);}
+.study-batch-drop-copy span{display:block;font-size:var(--ui-caption);color:var(--text-2);margin-top:2px;}
+#paper-batch-choose{min-height:44px;flex:none;}
+@media(max-width:767px){
+  #study-batch{width:calc(100% - 16px);max-height:calc(100dvh - 16px);}
+  :root:not([data-theme=dark]) #study-batch #study-batch-body{background:color-mix(in srgb,var(--surface) 44%,transparent);}
+  #study-batch-dropzone{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+  .study-batch-drop-copy{display:none;}
+  #paper-batch-choose{width:100%;}
+}
+:is(#study-batch[open]:has(#study-batch-footer:not([hidden])),#backup-import-dialog[open]) #toast-container{
+  bottom:calc(108px + env(safe-area-inset-bottom,0px));
+}
+#study-batch-status-card{margin:var(--sp-2) 0;padding:12px 14px;border-radius:18px;border:1px solid var(--border-lt);background:color-mix(in srgb,var(--surface) 88%,transparent);display:grid;gap:6px;}
+:root[data-theme=dark] #study-batch-status-card{background:color-mix(in srgb,var(--card-2) 82%,transparent);}
+#study-batch-status-card[hidden]{display:none!important;}
+.batch-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.batch-card-source{font-weight:700;font-size:.94rem;color:var(--text);overflow-wrap:anywhere;min-width:0;}
+.batch-card-pill{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r-pill);font-size:var(--ui-caption);font-weight:650;white-space:nowrap;}
+.batch-card-pill[data-tone=ok]{background:var(--success-bg);color:var(--success);}
+.batch-card-pill[data-tone=warn]{background:var(--warn-bg);color:var(--warn-c);}
+.batch-card-pill[data-tone=err]{background:var(--danger-bg);color:var(--danger-c);}
+.batch-card-pill[data-tone=info]{background:var(--card-2);color:var(--text-2);border:1px solid var(--border-lt);}
+.batch-card-meta{margin:0;font-size:var(--ui-caption);color:var(--text-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.batch-card-note{margin:0;font-size:var(--ui-caption);color:var(--text-3);}
+.batch-card-err{margin:2px 0 0;padding:8px 10px;border-radius:12px;background:var(--danger-bg);color:var(--danger-c);font-size:var(--ui-caption);line-height:1.45;}
+.batch-card-err[hidden]{display:none!important;}
+.batch-card-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:2px;}
+.batch-card-actions[hidden]{display:none!important;}
+.batch-row-shell{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;border-top:1px solid var(--border-lt);}
+.batch-row-shell:first-child{border-top:0;}
+.batch-row-check{display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;cursor:pointer;flex:none;}
+.batch-row-check input{width:18px;height:18px;margin:0;cursor:pointer;}
+.batch-row-shell .paper-batch-row{border-top:0;min-width:0;}
+#study-batch-list{border:1px solid var(--border-lt);border-radius:16px;background:color-mix(in srgb,var(--surface) 86%,transparent);}
+:root[data-theme=dark] #study-batch-list{background:color-mix(in srgb,var(--surface) 76%,transparent);}
+#study-batch-list:empty{display:none;}
+#study-batch-footer{flex:none;padding:var(--sp-2) clamp(18px,3vw,24px) max(var(--sp-3),env(safe-area-inset-bottom));border-top:1px solid var(--border-lt);background:color-mix(in srgb,var(--elevated) 86%,transparent);margin:0;justify-content:space-between;}
+#study-batch-footer[hidden]{display:none!important;}
 
 .study-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:12px 0;}
 .study-subject-grid .memo-card{min-height:94px;justify-content:center;}
@@ -4620,7 +4676,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #paper-batch-filename{overflow-wrap:anywhere;}
 :is(#study-batch[data-paper-import],#paper-answer-key){scroll-padding-block-end:5rem;}
 #study-batch[data-paper-import] #study-batch-list{max-height:none;overflow:visible;}
-:is(#study-batch[data-paper-import],#paper-answer-key) .paper-import-footer{
+#paper-answer-key .paper-import-footer{
   position:sticky;bottom:0;z-index:1;padding-block:var(--sp-2);margin-top:var(--sp-2);
   background:var(--elevated);border-top:1px solid var(--border-lt);
 }
@@ -6353,7 +6409,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -6386,7 +6442,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -7380,10 +7436,15 @@ onAuthStateChanged(auth,user=>{
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
   </div>
   <p id="backup-error" role="alert"></p>
+  <div id="backup-partial-actions" class="day-schedule-actions" hidden>
+    <button type="button" class="btn btn-sand" id="backup-export-recovery">匯出目前本機資料</button>
+  </div>
   <div id="backup-review" hidden>
     <p id="backup-filename"></p>
-    <p>匯入會覆蓋現有課程、課表和備忘錄，已登入時也會同步到雲端。</p>
+    <p id="backup-scope-summary" class="study-meta"></p>
+    <p>匯入會覆蓋現有課程、課表和備忘錄，已登入時也會同步到雲端。建議還原前先匯出目前資料作為備份。</p>
     <p id="backup-learning-note" hidden>此備份也會覆蓋本機知識庫及練習進度。</p>
+    <div style="margin-top:8px;"><button type="button" class="btn btn-sand" id="backup-export-first">先匯出目前資料</button></div>
   </div>
   <div class="day-schedule-actions dialog-actions">
     <button type="button" class="btn btn-sand" id="backup-cancel">取消</button>
@@ -7601,33 +7662,61 @@ onAuthStateChanged(auth,user=>{
   </section>
 </dialog>
 <dialog id="study-batch" class="local-dialog" aria-labelledby="study-batch-title">
-  <div class="makeup-head"><h2 id="study-batch-title">批次貼上</h2><button type="button" class="btn popup-close" id="study-batch-close" aria-label="關閉批次貼上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
-  <p id="study-batch-target" class="study-meta" hidden></p>
-  <p id="paper-batch-filename" class="study-meta" role="status" hidden></p>
-  <form id="study-batch-input" class="study-editor" novalidate>
-    <div class="study-filters" id="study-batch-scope"><label class="study-field"><span>科目</span><select id="study-batch-subject" required><option value="">請選擇科目</option><option>國文</option><option>英文</option><option>生物</option><option>普通化學</option><option>有機化學</option></select></label>
-    <label class="study-field"><span>章節（選填）</span><select id="study-batch-chapter"></select></label></div>
-    <div id="study-ai-prompt" hidden class="study-editor">
-      <button type="button" class="btn btn-sand" id="study-ai-copy">1. 複製出題指令</button>
-      <p class="study-meta" id="study-ai-help">在 ChatGPT 或 Gemini 貼上指令並附上筆記。</p>
-      <details id="study-ai-instructions"><summary>查看完整指令</summary><textarea id="study-ai-text" rows="5" aria-label="出題指令" readonly></textarea></details>
+  <div class="study-batch-head"><h2 id="study-batch-title">批次貼上</h2><button type="button" class="btn popup-close" id="study-batch-close" aria-label="關閉批次貼上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+  <div id="study-batch-guard" role="alertdialog" aria-labelledby="study-batch-guard-text" hidden>
+    <p id="study-batch-guard-text"></p>
+    <div class="study-batch-guard-actions">
+      <button type="button" class="btn btn-sand" id="study-batch-guard-stay">繼續編輯</button>
+      <button type="button" class="btn btn-primary" id="study-batch-guard-confirm">捨棄</button>
     </div>
-    <div id="paper-batch-file-controls" hidden>
-      <button type="button" class="btn btn-sand" id="paper-batch-choose" aria-describedby="study-batch-error">選擇 JSON 檔</button>
-      <input type="file" id="paper-batch-file" accept=".json,application/json" hidden>
-    </div>
-    <label class="study-field"><span id="study-batch-json-label">JSON 題庫</span><textarea rows="6" id="study-batch-json" required aria-describedby="study-batch-error"></textarea></label>
-    <details><summary>JSON 範例</summary><textarea aria-label="JSON 範例" id="study-batch-example" rows="2" readonly>[{"question":"「明亮的」英文怎麼說？","answer":"bright"}]</textarea><button type="button" class="btn btn-sand" id="study-batch-copy">複製範例</button></details>
-    <div class="study-actions"><button class="btn btn-primary" id="study-batch-preview-open">預覽</button></div>
-  </form>
-  <p id="study-batch-error" class="study-error" role="alert"></p>
-  <section id="study-batch-preview" hidden>
-    <p id="study-batch-summary" role="status" tabindex="-1"></p>
-    <div class="study-mode-options" id="paper-batch-filters" role="group" aria-label="預覽分類" hidden></div>
-    <ol id="study-batch-list"></ol>
-    <p id="paper-batch-empty" class="study-empty" hidden>此分類沒有題目。</p>
-    <div class="study-actions paper-import-footer"><button type="button" class="btn btn-sand" id="study-batch-back">返回修改原文</button><button type="button" class="btn btn-primary" id="study-batch-apply">匯入 0 題</button></div>
-  </section>
+  </div>
+  <div id="study-batch-body">
+    <p id="study-batch-target" class="study-meta" hidden></p>
+    <p id="paper-batch-filename" class="study-meta" role="status" hidden></p>
+    <form id="study-batch-input" class="study-editor" novalidate>
+      <div class="study-filters" id="study-batch-scope"><label class="study-field"><span>科目</span><select id="study-batch-subject" required><option value="">請選擇科目</option><option>國文</option><option>英文</option><option>生物</option><option>普通化學</option><option>有機化學</option></select></label>
+      <label class="study-field"><span>章節（選填）</span><select id="study-batch-chapter"></select></label></div>
+      <div id="study-ai-prompt" hidden class="study-editor">
+        <button type="button" class="btn btn-sand" id="study-ai-copy">1. 複製出題指令</button>
+        <p class="study-meta" id="study-ai-help">在 ChatGPT 或 Gemini 貼上指令並附上筆記。</p>
+        <details id="study-ai-instructions"><summary>查看完整指令</summary><textarea id="study-ai-text" rows="5" aria-label="出題指令" readonly></textarea></details>
+      </div>
+      <div id="paper-batch-file-controls">
+        <div id="study-batch-dropzone">
+          <div class="study-batch-drop-copy">
+            <strong>拖曳 JSON 檔到此處，或選擇本機檔案</strong>
+            <span>支援單一 .json 檔（5 MB 以內，自動去除 BOM）· 選檔僅驗證預覽，不直接寫入</span>
+          </div>
+          <button type="button" class="btn btn-sand" id="paper-batch-choose" aria-describedby="study-batch-error">選擇 JSON 檔</button>
+        </div>
+        <input type="file" id="paper-batch-file" accept=".json,application/json" hidden>
+      </div>
+      <label class="study-field"><span id="study-batch-json-label">JSON 題庫</span><textarea rows="6" id="study-batch-json" required aria-describedby="study-batch-error"></textarea></label>
+      <details><summary>JSON 範例</summary><textarea aria-label="JSON 範例" id="study-batch-example" rows="2" readonly>[{"question":"「明亮的」英文怎麼說？","answer":"bright"}]</textarea><button type="button" class="btn btn-sand" id="study-batch-copy">複製範例</button></details>
+      <div class="study-actions"><button class="btn btn-primary" id="study-batch-preview-open">預覽</button></div>
+    </form>
+    <p id="study-batch-error" class="study-error" role="alert"></p>
+    <section id="study-batch-preview" hidden>
+      <div id="study-batch-status-card">
+        <div class="batch-card-top">
+          <span class="batch-card-source" id="study-batch-source"></span>
+          <span class="batch-card-pill" id="study-batch-pill" data-tone="info"></span>
+        </div>
+        <p id="study-batch-summary" class="batch-card-meta" role="status" tabindex="-1"></p>
+        <p id="study-batch-breakdown" class="batch-card-meta"></p>
+        <p id="study-batch-overlap-note" class="batch-card-note" hidden></p>
+        <p id="study-batch-write-error" class="batch-card-err" role="alert" hidden></p>
+        <div id="study-batch-card-actions" class="batch-card-actions" hidden>
+          <button type="button" class="btn btn-sand" id="study-batch-reselect">重新選檔</button>
+          <button type="button" class="btn btn-primary" id="study-batch-retry">重試寫入</button>
+        </div>
+      </div>
+      <div class="study-mode-options" id="paper-batch-filters" role="group" aria-label="預覽分類" hidden></div>
+      <ol id="study-batch-list"></ol>
+      <p id="paper-batch-empty" class="study-empty" hidden>此分類沒有題目。</p>
+    </section>
+  </div>
+  <div class="study-actions paper-import-footer" id="study-batch-footer" hidden><button type="button" class="btn btn-sand" id="study-batch-back">返回修改原文</button><button type="button" class="btn btn-primary" id="study-batch-apply">確認匯入 0 題</button></div>
 </dialog>
 <nav class="bottom-nav" aria-label="主要導覽">
   <button class="bn-btn active" id="bn-course" aria-current="page" onclick="mobileTab('course')">
@@ -8291,16 +8380,18 @@ function applyPayload(d){
   checkRepeatUndoLessons();
 }
 
-function saveState({requireLocal=false}={}){
+function saveState({requireLocal=false,skipLocal=false}={}){
   checkRepeatUndoLessons();
   // 永遠先存本機
   let localSaved = true;
-  try {
-    localStorage.setItem(LS, JSON.stringify(statePayload()));
-  } catch(e) {
-    localSaved = false;
-    toast({ type: 'error', title: '本機儲存失敗', detail: '請確認瀏覽器儲存空間是否足夠', persist: true, key: 'local-save-error' });
-    if(requireLocal)throw e;
+  if (!skipLocal) {
+    try {
+      localStorage.setItem(LS, JSON.stringify(statePayload()));
+    } catch(e) {
+      localSaved = false;
+      toast({ type: 'error', title: '本機儲存失敗', detail: '請確認瀏覽器儲存空間是否足夠', persist: true, key: 'local-save-error' });
+      if(requireLocal)throw e;
+    }
   }
 
   if (!window._fbUser || !window._fb || _syncPaused) {
@@ -8452,27 +8543,38 @@ const backupDrop=document.getElementById('backup-drop');
 const backupError=document.getElementById('backup-error');
 const backupReview=document.getElementById('backup-review');
 const backupFilename=document.getElementById('backup-filename');
+const backupScopeSummary=document.getElementById('backup-scope-summary');
 const backupConfirm=document.getElementById('backup-confirm');
+const backupPartialActions=document.getElementById('backup-partial-actions');
 let pendingBackup=null;
 let backupReadVersion=0;
+let backupRestoring=false;
+let backupPartialLocked=false;
 
 function clearBackupSelection(){
   backupReadVersion++;
   pendingBackup=null;
+  backupPartialLocked=false;
   backupFile.value='';
   backupDrop.classList.remove('is-dragging');
   backupError.textContent='';
   backupFilename.textContent='';
+  if(backupScopeSummary)backupScopeSummary.textContent='';
   backupReview.hidden=true;
   backupConfirm.hidden=true;
+  backupConfirm.disabled=false;
+  backupConfirm.textContent='確認匯入';
+  if(backupPartialActions)backupPartialActions.hidden=true;
 }
 function showImport(){
   clearBackupSelection();
   showAppDialog(backupDialog,closeBackupImport);
 }
 function closeBackupImport(){
+  if(backupRestoring)return;
   clearBackupSelection();
   backupDialog.close();
+  syncCourseBackdrops();
   document.getElementById('account-toggle').focus({preventScroll:true});
 }
 backupDialog.addEventListener('cancel',event=>{
@@ -8482,13 +8584,16 @@ backupDialog.addEventListener('cancel',event=>{
 backupDialog.addEventListener('keydown',event=>event.stopPropagation());
 document.getElementById('backup-close').addEventListener('click',closeBackupImport);
 document.getElementById('backup-cancel').addEventListener('click',closeBackupImport);
+document.getElementById('backup-export-first')?.addEventListener('click',showExport);
+document.getElementById('backup-export-recovery')?.addEventListener('click',showExport);
 document.getElementById('backup-choose').addEventListener('click',()=>{
+  if(backupRestoring)return;
   backupFile.value='';
   backupFile.click();
 });
 backupFile.addEventListener('change',()=>readBackupFiles([...backupFile.files]));
 document.addEventListener('dragover',event=>{
-  if(!backupDialog.open||!event.dataTransfer?.types.includes('Files'))return;
+  if(!backupDialog.open||backupRestoring||!event.dataTransfer?.types.includes('Files'))return;
   event.preventDefault();
   const inside=backupDrop.contains(event.target);
   event.dataTransfer.dropEffect=inside?'copy':'none';
@@ -8498,7 +8603,7 @@ backupDrop.addEventListener('dragleave',event=>{
   if(!backupDrop.contains(event.relatedTarget))backupDrop.classList.remove('is-dragging');
 });
 document.addEventListener('drop',event=>{
-  if(!backupDialog.open||!event.dataTransfer?.types.includes('Files'))return;
+  if(!backupDialog.open||backupRestoring||!event.dataTransfer?.types.includes('Files'))return;
   event.preventDefault();
   event.stopPropagation();
   backupDrop.classList.remove('is-dragging');
@@ -8506,6 +8611,7 @@ document.addEventListener('drop',event=>{
 },true);
 
 async function readBackupFiles(files){
+  if(backupRestoring)return;
   clearBackupSelection();
   if(files.length!==1){
     backupError.textContent='請一次選擇一個 JSON 備份檔。';
@@ -8521,34 +8627,130 @@ async function readBackupFiles(files){
       (d.calendar!=null&&(!record(d.calendar)||!Object.values(d.calendar).every(list=>Array.isArray(list)&&list.every(record))))||
       (d.notes!=null&&!record(d.notes))||(d.learning!==undefined&&!studyRoom.valid(d.learning)))throw new Error('格式錯誤');
   }catch{
-    if(version===backupReadVersion)backupError.textContent='無法讀取備份，請選擇有效的 Cadenza JSON 檔案。';
+    if(version===backupReadVersion)backupError.textContent='無法讀取備份，請選擇有效的 Cadenza JSON 檔案。尚未修改任何現有資料。';
     return;
   }
   if(version!==backupReadVersion||!backupDialog.open)return;
   pendingBackup=d;
   backupFilename.textContent=file.name;
-  $id('backup-learning-note').hidden=d.learning===undefined;
-  $id('backup-learning-note').textContent=window._fbUser?'此備份也會合併目前帳號的學習資料。':'此備份也會覆蓋本機知識庫及練習進度。';
+  const lessonCount=Object.values(d.calendar||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0);
+  const learningNote=$id('backup-learning-note');
+  if(d.learning!==undefined){
+    const pts=(d.learning.points||[]).length,papers=(d.learning.papers||[]).length;
+    if(backupScopeSummary)backupScopeSummary.textContent='包含 '+d.courses.length+' 門課程、'+lessonCount+' 堂課表、'+pts+' 題知識庫、'+papers+' 份試卷。';
+    learningNote.hidden=false;
+    learningNote.textContent=window._fbUser?'此備份也會合併目前帳號的學習資料（依既有同步紀錄去重）。':'此備份也會覆蓋本機知識庫及練習進度。';
+  }else{
+    if(backupScopeSummary)backupScopeSummary.textContent='舊版備份：包含 '+d.courses.length+' 門課程、'+lessonCount+' 堂課表（不含學習資料，將保留現有題庫）。';
+    learningNote.hidden=true;
+  }
   backupReview.hidden=false;
   backupConfirm.hidden=false;
 }
+function setBackupBusy(busy){
+  backupRestoring=busy;
+  backupConfirm.disabled=busy||backupPartialLocked;
+  backupConfirm.textContent=busy?'還原中…':'確認匯入';
+  $id('backup-choose').disabled=busy;
+  $id('backup-cancel').disabled=busy;
+  $id('backup-close').disabled=busy;
+}
 backupConfirm.addEventListener('click',()=>{
-  if(!pendingBackup||!backupDialog.open)return;
+  if(!pendingBackup||!backupDialog.open||backupRestoring||backupPartialLocked)return;
   const d=pendingBackup;
-  if(d.learning!==undefined&&!studyRoom.restore(d.learning)){
-    backupError.textContent='無法儲存學習資料，請確認儲存空間或登入原帳號後重試。';
+  backupError.textContent='';
+  if(backupPartialActions)backupPartialActions.hidden=true;
+
+  // Phase 0: Pre-check learning restore eligibility BEFORE writing any key.
+  if(d.learning!==undefined){
+    const check=studyRoom.canRestore(d.learning);
+    if(!check.ok){
+      backupError.textContent=check.reason==='claim'
+        ?'目前瀏覽器的學習資料已綁定至其他帳號，請登入原帳號後再還原。尚未修改任何資料。'
+        :'備份中的學習資料格式無效，尚未修改任何資料。';
+      return;
+    }
+  }
+
+  setBackupBusy(true);
+  // Capture exact persisted schedule raw value for rollback.
+  let prevScheduleRaw=null;
+  try{prevScheduleRaw=localStorage.getItem(LS);}catch{prevScheduleRaw=null;}
+  const nextSchedulePayload={
+    courses:d.courses||[],
+    calendar:d.calendar||{},
+    reviewPlans:normalizeReviewPlans(d.reviewPlans),
+    notes:d.notes||{},
+    cid:d.cid||1,
+    eid:d.eid||1,
+    colorCursor:d.colorCursor||0,
+  };
+
+  // Phase 1: Persist schedule key locally (no memory mutation and no cloud sync yet).
+  try{
+    localStorage.setItem(LS,JSON.stringify(nextSchedulePayload));
+  }catch{
+    setBackupBusy(false);
+    backupError.textContent='無法寫入課程與課表至本機儲存空間，已中止還原，原本資料未受影響。請清理空間後重試。';
+    toast({type:'error',title:'備份還原失敗',detail:'本機儲存空間不足，未修改任何資料',persist:true,key:'backup-restore-error'});
     return;
   }
-  closeBackupImport();
+
+  // Phase 2: Persist learning key locally with deferSync=true (no cloud flush until both succeed).
+  if(d.learning!==undefined&&!studyRoom.restore(d.learning,{deferSync:true})){
+    // Attempt deterministic rollback of Phase 1 (LS).
+    let rollbackOk=false;
+    try{
+      if(prevScheduleRaw===null)localStorage.removeItem(LS);
+      else localStorage.setItem(LS,prevScheduleRaw);
+      rollbackOk=(localStorage.getItem(LS)===prevScheduleRaw);
+    }catch{
+      rollbackOk=false;
+    }
+    if(rollbackOk){
+      setBackupBusy(false);
+      backupError.textContent='無法儲存學習資料，已自動復原原本的課程與課表，未修改任何資料。請確認儲存空間後再重試。';
+      toast({type:'error',title:'備份還原失敗（已復原）',detail:'學習資料寫入失敗，已回復原課表設定',persist:true,key:'backup-restore-error'});
+    }else{
+      // Rollback itself failed: NEVER pretend intact, sync memory to persisted LS reality and lock blind retry.
+      backupPartialLocked=true;
+      setBackupBusy(false);
+      try{
+        const actual=JSON.parse(localStorage.getItem(LS)||'null');
+        if(actual)applyPayload(actual);
+        render();
+      }catch{}
+      backupError.textContent='還原中斷（部分寫入）：新課程與課表已寫入本機，但學習資料寫入失敗且自動復原原課表失敗。請勿直接重試；請先匯出目前本機資料並清理瀏覽器空間，再重新還原完整備份。';
+      if(backupPartialActions)backupPartialActions.hidden=false;
+      toast({type:'error',title:'備份還原部分寫入',detail:'課表已變更但學習資料失敗且復原失敗，請先匯出目前資料再處理',persist:true,key:'backup-restore-partial'});
+    }
+    return;
+  }
+
+  // Phase 3: Both local writes succeeded -> commit memory state, UI, and deferred cloud sync.
   lastRepeatBatch=null;
-  S.courses=d.courses||[];S.calendar=d.calendar||{};S.reviewPlans=normalizeReviewPlans(d.reviewPlans);
+  S.courses=nextSchedulePayload.courses;
+  S.calendar=nextSchedulePayload.calendar;
+  S.reviewPlans=nextSchedulePayload.reviewPlans;
+  S.notes=nextSchedulePayload.notes;
+  S.cid=nextSchedulePayload.cid;
+  S.eid=nextSchedulePayload.eid;
+  colorCursor=nextSchedulePayload.colorCursor;
   updateRepeatScheduleForm(repeatForm);
   renderRepeatScheduleResult();
-  S.notes=d.notes||{};
-  S.cid=d.cid||1;S.eid=d.eid||1;colorCursor=d.colorCursor||0;
   invalidateEntriesCache();
-  const saved=saveState();render();
-  if(saved)toast('匯入成功','success');
+  saveState({skipLocal:true});
+  if(d.learning!==undefined)studyRoom.commitRestoreSync();
+  setBackupBusy(false);
+  pendingBackup=null;
+  closeBackupImport();
+  render();
+  toast({
+    type:'success',
+    title:'備份還原完成',
+    detail:window._fbUser?'已寫入本機，雲端將依連線狀態同步':'已還原至本機資料',
+    key:'backup-restore'
+  });
 });
 function openModal(title,desc,btns,taVal,htmlBody,extraHtml){
   document.getElementById('modal-title').textContent=title;
@@ -9955,7 +10157,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -9998,6 +10200,7 @@ document.addEventListener('click',event=>{
     const todayDialog=$id('today-detail-dialog');
     if(todayDialog?.open&&press.dialog!==todayDialog&&[...press.dialog.querySelectorAll('form :is(input,select,textarea):enabled')]
       .some(field=>field.getClientRects().length))return;
+    if(press.dialog===$id('study-batch')&&studyRoom.hasBatchDraft?.())return;
     if(press.dialog===wideCourse&&_examPickerCid)closeExamPicker();
     else press.dismiss();
   }
@@ -15315,7 +15518,8 @@ const studyRoom=(()=>{
     renderKnowledgeResults();
   }
   const newPointId=()=>'k-'+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
-const batchDialog=$id('study-batch');
+  const batchDialog=$id('study-batch');
+  const batchBody=$id('study-batch-body');
   const batchInput=$id('study-batch-input');
   const batchList=$id('study-batch-list');
   const batchText=$id('study-batch-json');
@@ -15323,63 +15527,165 @@ const batchDialog=$id('study-batch');
   const batchChapter=$id('study-batch-chapter');
   const batchError=$id('study-batch-error');
   const batchApply=$id('study-batch-apply');
+  const batchFooter=$id('study-batch-footer');
   const batchFile=$id('paper-batch-file');
   const batchFileButton=$id('paper-batch-choose');
   const batchFileControls=$id('paper-batch-file-controls');
+  const batchDropzone=$id('study-batch-dropzone');
   const batchFileName=$id('paper-batch-filename');
+  const batchGuard=$id('study-batch-guard');
+  const batchGuardText=$id('study-batch-guard-text');
+  const batchGuardStay=$id('study-batch-guard-stay');
+  const batchGuardConfirm=$id('study-batch-guard-confirm');
+  const batchSourceEl=$id('study-batch-source');
+  const batchPillEl=$id('study-batch-pill');
+  const batchBreakdownEl=$id('study-batch-breakdown');
+  const batchOverlapNote=$id('study-batch-overlap-note');
+  const batchWriteErrEl=$id('study-batch-write-error');
+  const batchCardActions=$id('study-batch-card-actions');
+  const batchRetryBtn=$id('study-batch-retry');
+  const batchReselectBtn=$id('study-batch-reselect');
+  const MAX_IMPORT_BYTES=5*1024*1024;
   let batchFileReadVersion=0;
+  let batchSourceName='';
+  let batchRows=[],batchOpener=null,batchSaving=false,batchPaperId=null,batchFilter='all';
+  let batchDirty=false,batchWriteError='',batchCheckTimer=0,batchGuardAction=null,batchGuardReturnFocus=null;
+  const paperBatchFilters={all:'全部',review:'需核對',missing:'待補正解',duplicate:'重複題號',invalid:'需修正'};
   function showBatchFile(name=''){
+    batchSourceName=name;
     batchFileName.hidden=!name;
     batchFileName.textContent=name?'檔名 · '+name:'';
   }
-  let batchRows=[],batchOpener=null,batchSaving=false,batchPaperId=null,batchFilter='all';
-  const paperBatchFilters={all:'全部',review:'需核對',missing:'待補正解',duplicate:'重複題號',invalid:'需修正'};
+  function clearBatchGuard(restoreFocus=false){
+    const target=restoreFocus?batchGuardReturnFocus:null;
+    batchGuard.hidden=true;
+    batchGuardAction=null;
+    batchGuardReturnFocus=null;
+    if(target?.isConnected&&batchDialog.contains(target))target.focus({preventScroll:true});
+  }
+  function showBatchGuard(message,confirmLabel,stayLabel,onConfirm,returnFocus){
+    batchGuardText.textContent=message;
+    batchGuardConfirm.textContent=confirmLabel;
+    batchGuardStay.textContent=stayLabel;
+    batchGuardAction=onConfirm;
+    batchGuardReturnFocus=returnFocus||document.activeElement;
+    batchGuard.hidden=false;
+    batchGuardStay.focus({preventScroll:true});
+  }
+  function hasBatchDraft(){
+    if(!batchDialog.open)return false;
+    const inPreview=!$id('study-batch-preview').hidden&&batchRows.length>0;
+    return inPreview||Boolean(batchText.value.trim())||Boolean(batchSourceName);
+  }
+  function cancelBatchCheckTimer(){
+    if(batchCheckTimer){clearTimeout(batchCheckTimer);batchCheckTimer=0;}
+  }
+  function flushBatchCheck(){
+    if(batchCheckTimer){
+      clearTimeout(batchCheckTimer);
+      batchCheckTimer=0;
+      return checkBatch();
+    }
+    return null;
+  }
+  function scheduleBatchCheck(){
+    if(batchCheckTimer)clearTimeout(batchCheckTimer);
+    batchCheckTimer=setTimeout(()=>{batchCheckTimer=0;if(batchDialog.open&&!$id('study-batch-preview').hidden)checkBatch();},80);
+  }
+  function batchFieldDefs(){
+    return [...(batchPaperId?[['number','原題號']]:[]),['question','題目'],
+      ...(batchPaperId?[['optionText','選項'],['group','共用題組'],['sourcePage','PDF 頁碼'],['reviewNote','核對事項']]:[]),
+      ['answer',batchPaperId?'官方正解（單一字母視為代號，可留空）':'參考答案'],['explanation','詳解'],['acceptedAnswers','其他答案（每行一個）']];
+  }
+  function hydrateBatchRow(row,li){
+    if(row.hydrated)return;
+    const details=li?.querySelector('details.paper-batch-row');
+    if(!details)return;
+    row.hydrated=true;
+    const fields=batchFieldDefs();
+    const fieldsHTML=fields.map(([key,label])=>'<label class="study-field"><span>'+label+
+      (key==='optionText'?(row.optionStructured?'（JSON，保留原卷代號）':'（每行一個）'):'')+
+      '</span><textarea rows="'+(key==='optionText'?4:2)+'" data-batch-field="'+key+'">'+esc(row[key])+'</textarea></label>').join('');
+    const body=document.createElement('div');
+    body.className='batch-row-editor';
+    body.innerHTML=(batchPaperId?'<div class="paper-batch-options">'+choiceList(row)+'</div>':'')+
+      '<fieldset class="study-editor">'+fieldsHTML+'</fieldset>';
+    details.append(body);
+  }
   function filterBatchRows(){
     let shown=0;
     for(const row of batchRows){
       const element=batchList.children[row.index];
-      const visible=batchFilter==='all'||row[batchFilter==='invalid'?'hasIssues':batchFilter]||element.contains(document.activeElement);
+      if(!element)continue;
+      const visible=!batchPaperId||batchFilter==='all'||row[batchFilter==='invalid'?'hasIssues':batchFilter]||element.contains(document.activeElement);
       element.hidden=!visible;
       if(visible)shown++;
     }
-    $id('paper-batch-empty').hidden=!!shown;
+    $id('paper-batch-empty').hidden=!batchPaperId||!!shown;
   }
   const batchFilters=$id('paper-batch-filters');
   batchFilters.addEventListener('click',event=>{
     const button=event.target.closest('[data-batch-filter]');
     if(!button)return;
+    flushBatchCheck();
     batchFilter=button.dataset.batchFilter;
     button.focus({preventScroll:true});
     for(const option of batchFilters.children)option.setAttribute('aria-pressed',String(option===button));
     filterBatchRows();
-    batchList.scrollTop=0;
+    batchBody.scrollTop=0;
   });
   batchList.addEventListener('focusout',()=>{
     if(batchPaperId)queueMicrotask(filterBatchRows);
   });
+  batchList.addEventListener('toggle',event=>{
+    const details=event.target;
+    if(!(details instanceof HTMLDetailsElement)||!details.open)return;
+    const li=details.closest('li');
+    const idx=Number(li?.dataset.batchIndex);
+    const row=batchRows[idx];
+    if(row&&!row.hydrated)hydrateBatchRow(row,li);
+  },true);
   function closeBatch(){
+    cancelBatchCheckTimer();
+    clearBatchGuard(false);
     batchFileReadVersion++;
     showBatchFile();
+    batchDropzone?.classList.remove('is-dragging');
     batchDialog.close();
+    syncCourseBackdrops();
     batchRows=[];
     batchPaperId=null;
+    batchDirty=false;
+    batchWriteError='';
     batchInput.reset();
     batchError.textContent='';
     if(batchOpener?.isConnected&&!batchOpener.closest('dialog:not([open])'))batchOpener.focus({preventScroll:true});
     else(root.querySelector('[data-study-action="paper-manage-open"],[data-study-action="knowledge-manage-open"]')||$id('study-heading'))?.focus({preventScroll:true});
     batchOpener=null;
   }
+  function requestCloseBatch(trigger=null){
+    if(!batchDialog.open)return;
+    if(hasBatchDraft()){
+      showBatchGuard('尚有未匯入的內容，確定要關閉並捨棄嗎？','捨棄並關閉','繼續編輯',closeBatch,trigger||document.activeElement);
+      return;
+    }
+    closeBatch();
+  }
   function batchStage(preview){
     const previewPanel=$id('study-batch-preview');
+    clearBatchGuard(false);
+    cancelBatchCheckTimer();
     batchInput.hidden=preview;
     previewPanel.hidden=!preview;
+    batchFooter.hidden=!preview;
     if(preview)previewPanel.before(batchError);
     else batchText.closest('label').after(batchError);
     batchText.removeAttribute('aria-invalid');
     batchError.textContent='';
-    $id('study-batch-back').textContent=preview&&!batchFileName.hidden?'返回選檔或貼上':'返回修改原文';
+    if(!preview){batchWriteError='';batchDirty=false;}
+    $id('study-batch-back').textContent=preview&&batchSourceName?'返回選檔或貼上':'返回修改原文';
     (preview?$id('study-batch-summary'):batchPaperId?$id('study-ai-copy'):batchText).focus({preventScroll:true});
-    batchDialog.scrollTop=0;
+    batchBody.scrollTop=0;
   }
   const paperImportExample=[
     {number:8,question:'哪一個構造主要進行光合作用？',
@@ -15393,9 +15699,14 @@ const batchDialog=$id('study-batch');
     const p=paper(targetPaper);
     batchPaperId=p?.id??null;
     batchOpener=opener;
+    batchDirty=false;
+    batchWriteError='';
+    cancelBatchCheckTimer();
+    clearBatchGuard(false);
     batchFileReadVersion++;
     showBatchFile();
-    batchFileControls.hidden=!p;
+    batchFileControls.hidden=false;
+    batchDropzone?.classList.remove('is-dragging');
     batchInput.reset();
     const subject=p?.subject||filters.subject;
     batchSubject.replaceChildren(new Option(subject,subject));
@@ -15413,11 +15724,11 @@ const batchDialog=$id('study-batch');
     batchText.setAttribute('aria-describedby',ai||p?'study-ai-help study-batch-error':'study-batch-error');
     $id('study-ai-copy').textContent=p?'複製 ChatGPT 指令':'1. 複製出題指令';
     $id('study-ai-text').setAttribute('aria-label',p?'整卷匯入指令':'出題指令');
-    $id('study-ai-help').textContent=p?'在 ChatGPT 上傳試卷 PDF 並貼上指令，再選擇或貼回取得的 JSON。':'在 ChatGPT 或 Gemini 貼上指令並附上筆記。已有 JSON 可直接貼到下方。';
+    $id('study-ai-help').textContent=p?'在 ChatGPT 上傳試卷 PDF 並貼上指令，再選擇或貼回取得的 JSON。':'在 ChatGPT 或 Gemini 貼上指令並附上筆記。可選擇 JSON 檔或直接貼到下方。';
     $id('study-batch-json-label').textContent=p?'貼回 JSON':ai?'貼上題目（JSON）':'JSON 題庫';
     $id('study-batch-preview-open').textContent=p?'預覽題目':'預覽';
     updateAiPrompt();
-    showAppDialog(batchDialog,closeBatch);
+    showAppDialog(batchDialog,()=>requestCloseBatch());
     batchStage(false);
     if(!p)batchSubject.focus({preventScroll:true});
   }
@@ -15430,6 +15741,7 @@ const batchDialog=$id('study-batch');
   let answerKeyPaperId=null,answerKeyRows=[];
   function closePaperAnswerKey(){
     answerKeyDialog.close();
+    syncCourseBackdrops();
     answerKeyPaperId=null;
     (root.querySelector('[data-study-action="paper-manage-open"]')||$id('study-heading'))?.focus({preventScroll:true});
   }
@@ -15608,21 +15920,43 @@ const batchDialog=$id('study-batch');
       const checked=row.valid&&(row.checked??!row.duplicate);
       if(checked)selected++;
       const element=batchList.children[row.index];
-      element.querySelector('input[type=checkbox]').checked=checked;
-      element.querySelector('input[type=checkbox]').disabled=!row.valid;
+      if(!element)continue;
+      const checkbox=element.querySelector('.batch-row-check input[type=checkbox]');
+      if(checkbox){
+        if(checkbox.checked!==checked)checkbox.checked=checked;
+        if(checkbox.disabled!==!row.valid)checkbox.disabled=!row.valid;
+      }
       const flags=[...issues];
       if(row.duplicate)flags.push(batchPaperId?'重複題號，保留既有題目':'疑似重複');
       if(batchPaperId){
         if(!answer)flags.push('待補答案');
         if(row.review)flags.push('需核對'+(row.sourcePage.trim()?'（原卷第 '+row.sourcePage.trim()+' 頁）':''));
-        element.querySelector('.paper-batch-number').textContent=row.number.trim()?'原題號 '+row.number.trim():'第 '+(row.index+1)+' 筆';
-        element.querySelector('.paper-batch-page').textContent=row.sourcePage.trim()?'PDF 第 '+row.sourcePage.trim()+' 頁':'';
-        element.querySelector('.paper-batch-stem').textContent=row.question.trim().replace(/\s+/g,' ');
-        const choices=element.querySelector('.paper-batch-options'),html=choiceList(row);
-        if(choices.innerHTML!==html)choices.innerHTML=html;
+        const numText=row.number.trim()?'原題號 '+row.number.trim():'第 '+(row.index+1)+' 筆';
+        const pageText=row.sourcePage.trim()?'PDF 第 '+row.sourcePage.trim()+' 頁':'';
+        const stemText=row.question.trim().replace(/\s+/g,' ')||'（未填題目）';
+        const numEl=element.querySelector('.paper-batch-number');
+        const pageEl=element.querySelector('.paper-batch-page');
+        const stemEl=element.querySelector('.paper-batch-stem');
+        if(numEl&&numEl.textContent!==numText)numEl.textContent=numText;
+        if(pageEl&&pageEl.textContent!==pageText)pageEl.textContent=pageText;
+        if(stemEl&&stemEl.textContent!==stemText)stemEl.textContent=stemText;
+        if(row.hydrated){
+          const choices=element.querySelector('.paper-batch-options'),html=choiceList(row);
+          if(choices&&choices.innerHTML!==html)choices.innerHTML=html;
+        }
+      }else{
+        const stemText=row.question.trim().replace(/\s+/g,' ')||'（未填題目）';
+        const stemEl=element.querySelector('.paper-batch-stem');
+        if(stemEl&&stemEl.textContent!==stemText)stemEl.textContent=stemText;
       }
-      element.querySelector('.study-batch-status').textContent=flags.join(' · ');
+      const statusText=flags.join(' · ')||(checked?'可匯入':'未勾選');
+      const statusEl=element.querySelector('.study-batch-status');
+      if(statusEl&&statusEl.textContent!==statusText)statusEl.textContent=statusText;
     }
+    const p=batchPaperId?paper(batchPaperId):null;
+    const targetDesc=batchPaperId?(p?p.subject+' · '+paperTitle(p):'目標試卷不存在'):
+      batchSubject.value+' · '+(chapter||'未分類');
+    batchSourceEl.textContent=(batchSourceName||'貼上文字（JSON）')+' · '+targetDesc;
     if(batchPaperId){
       const uniqueCount=rows=>new Set(rows.map(row=>row.number.trim()?'題:'+learningJournal.numberKey(row.number):'列:'+row.index)).size;
       const total=uniqueCount(batchRows);
@@ -15630,10 +15964,34 @@ const batchDialog=$id('study-batch');
         duplicate:uniqueCount(batchRows.filter(row=>row.duplicate)),invalid:uniqueCount(batchRows.filter(row=>row.hasIssues))};
       for(const button of batchFilters.children)button.textContent=paperBatchFilters[button.dataset.batchFilter]+' '+counts[button.dataset.batchFilter];
       filterBatchRows();
-      $id('study-batch-summary').textContent='辨識 '+total+' 題'+(total!==batchRows.length?'（'+batchRows.length+' 筆）':'')+' · 預計匯入 '+selected+' 題';
-    }else $id('study-batch-summary').textContent=
-      '可匯入 '+valid+' 題 · 需修正 '+invalid+' 題 · 疑似重複 '+duplicates+' 題';
-    batchApply.textContent='匯入 '+selected+' 題';
+      $id('study-batch-summary').textContent='辨識 '+total+' 題'+(total!==batchRows.length?'（'+batchRows.length+' 筆）':'')+' · 預計寫入 '+selected+' 題';
+      batchBreakdownEl.textContent='需修正 '+counts.invalid+' · 重複題號 '+counts.duplicate+' · 待補正解 '+counts.missing+' · 需核對 '+counts.review;
+      const hasOverlap=(counts.review+counts.missing+counts.duplicate+counts.invalid)>0;
+      batchOverlapNote.hidden=!hasOverlap;
+      batchOverlapNote.textContent='各分類可能重疊，實際寫入以「預計寫入 '+selected+' 題」為準；待補正解與需核對題目仍可匯入。';
+    }else{
+      $id('study-batch-summary').textContent='辨識 '+batchRows.length+' 題 · 預計寫入 '+selected+' 題';
+      batchBreakdownEl.textContent='可匯入 '+valid+' · 需修正 '+invalid+' · 疑似重複 '+duplicates;
+      batchOverlapNote.hidden=!duplicates;
+      batchOverlapNote.textContent='疑似重複項目預設未勾選，如需仍匯入可於下方個別勾選。';
+    }
+    if(batchWriteError){
+      batchPillEl.dataset.tone='err';
+      batchPillEl.textContent='寫入失敗';
+      batchWriteErrEl.hidden=false;
+      batchWriteErrEl.textContent=batchWriteError;
+      batchCardActions.hidden=false;
+      batchRetryBtn.disabled=!selected||batchSaving;
+    }else{
+      batchWriteErrEl.hidden=true;
+      batchWriteErrEl.textContent='';
+      batchCardActions.hidden=true;
+      if(selected>0&&invalid===0){batchPillEl.dataset.tone='ok';batchPillEl.textContent='驗證通過';}
+      else if(selected>0&&invalid>0){batchPillEl.dataset.tone='warn';batchPillEl.textContent='部分需修正';}
+      else if(invalid>0){batchPillEl.dataset.tone='err';batchPillEl.textContent='需先修正';}
+      else{batchPillEl.dataset.tone='warn';batchPillEl.textContent='尚無可匯入題目';}
+    }
+    batchApply.textContent='確認匯入 '+selected+' 題';
     batchApply.disabled=!selected||batchSaving;
     return batchRows.filter(row=>row.valid&&(row.checked??!row.duplicate));
   }
@@ -15646,6 +16004,51 @@ const batchDialog=$id('study-batch');
       batchText.focus();
     }
   }
+  async function handleBatchFiles(files){
+    if(!batchDialog.open)return;
+    const list=[...files];
+    if(!list.length)return;
+    if(list.length>1){
+      batchFileReadVersion++;
+      showBatchFile();
+      reportBatchInputError('一次僅支援匯入一個 JSON 檔案（目前已選取 '+list.length+' 個），請單獨選擇或拖曳一個檔案。',true);
+      return;
+    }
+    const [file]=list;
+    const lowerName=(file.name||'').toLowerCase();
+    const blockedExt=/\.(pdf|png|jpe?g|gif|webp|docx?|xlsx?|pptx?|zip|rar|7z|mp[34]|mov)$/i.test(lowerName);
+    if(blockedExt||(file.type&&!/json|text\/plain/i.test(file.type)&&!lowerName.endsWith('.json'))){
+      batchFileReadVersion++;
+      showBatchFile();
+      reportBatchInputError('僅支援 .json 格式檔案（不支援 PDF 或圖片直接解析），請先透過上方指令取得 JSON。',true);
+      return;
+    }
+    if(file.size>MAX_IMPORT_BYTES){
+      batchFileReadVersion++;
+      showBatchFile();
+      reportBatchInputError('檔案大小超過 5 MB 上限（目前 '+(file.size/(1024*1024)).toFixed(1)+' MB），請分批整理後再匯入。',true);
+      return;
+    }
+    const version=++batchFileReadVersion;
+    const targetSnapshot=batchPaperId||('kb:'+batchSubject.value);
+    batchText.removeAttribute('aria-invalid');
+    batchError.textContent='';
+    showBatchFile(file.name);
+    batchFileName.textContent='讀取中 · '+file.name;
+    const stillReading=()=>version===batchFileReadVersion&&batchDialog.open&&(batchPaperId||('kb:'+batchSubject.value))===targetSnapshot;
+    let contents;
+    try{contents=await file.text();}
+    catch{
+      if(stillReading()){
+        showBatchFile();
+        reportBatchInputError('無法讀取檔案。請重新選檔，或改用貼上 JSON。',true);
+      }
+      return;
+    }
+    if(!stillReading())return;
+    showBatchFile(file.name);
+    previewBatch(contents,true);
+  }
   batchText.addEventListener('input',()=>{
     batchFileReadVersion++;
     showBatchFile();
@@ -15657,22 +16060,24 @@ const batchDialog=$id('study-batch');
     batchFile.click();
   });
   batchFile.addEventListener('cancel',event=>event.stopPropagation());
-  batchFile.addEventListener('change',async()=>{
-    const file=batchFile.files[0];
-    if(!file||!batchPaperId||!batchDialog.open)return;
-    const version=++batchFileReadVersion;
-    batchText.removeAttribute('aria-invalid');
-    batchError.textContent='';
-    showBatchFile(file.name);
-    const stillReading=()=>version===batchFileReadVersion&&batchDialog.open;
-    let contents;
-    try{contents=await file.text();}
-    catch{
-      if(stillReading())reportBatchInputError('無法讀取檔案。請重新選檔，或改用貼上 JSON。',true);
-      return;
-    }
-    if(stillReading())previewBatch(contents,true);
+  batchFile.addEventListener('change',()=>handleBatchFiles(batchFile.files));
+  document.addEventListener('dragover',event=>{
+    if(!batchDialog.open||batchInput.hidden||!event.dataTransfer?.types.includes('Files'))return;
+    event.preventDefault();
+    const inside=batchDropzone&&batchDropzone.contains(event.target);
+    event.dataTransfer.dropEffect=inside?'copy':'none';
+    batchDropzone?.classList.toggle('is-dragging',Boolean(inside));
+  },true);
+  batchDropzone?.addEventListener('dragleave',event=>{
+    if(!batchDropzone.contains(event.relatedTarget))batchDropzone.classList.remove('is-dragging');
   });
+  document.addEventListener('drop',event=>{
+    if(!batchDialog.open||batchInput.hidden||!event.dataTransfer?.types.includes('Files'))return;
+    event.preventDefault();
+    event.stopPropagation();
+    batchDropzone?.classList.remove('is-dragging');
+    if(batchDropzone&&batchDropzone.contains(event.target))handleBatchFiles(event.dataTransfer.files);
+  },true);
   batchInput.addEventListener('submit',event=>{
     event.preventDefault();
     batchFileReadVersion++;
@@ -15681,18 +16086,20 @@ const batchDialog=$id('study-batch');
   });
   function previewBatch(contents,fromFile=false){
     let parsed;
-    const raw=contents.trim();
-    const error=message=>reportBatchInputError(message,fromFile);
+    const raw=String(contents||'').replace(/^\uFEFF/,'').trim();
+    const error=message=>{if(fromFile)showBatchFile();reportBatchInputError(message,fromFile);};
     if(!raw){error(fromFile?'檔案內容是空白的。請重新選檔，或改用貼上 JSON。':'請先貼上 JSON，再預覽題目。');return;}
     const wrapped=raw.match(/^(\x60{3,}|~{3,})[ \t]*(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n\1[ \t]*$/i);
-    try{parsed=JSON.parse(wrapped?wrapped[2]:raw);}
-    catch{error('無法解析 JSON。請使用完整的 JSON 陣列，或用一對程式碼圍欄包住。');return;}
+    try{parsed=JSON.parse((wrapped?wrapped[2]:raw).replace(/^\uFEFF/,''));}
+    catch{error('無法解析 JSON。請使用完整的 JSON 陣列 [{…}]，或用一對程式碼圍欄包住。');return;}
     if(!Array.isArray(parsed)){error('最外層必須是 JSON 陣列，例如 [{…}]。');return;}
     if(!parsed.length){error('JSON 陣列沒有題目。請至少提供一題。');return;}
+    batchDirty=false;
+    batchWriteError='';
     batchRows=parsed.map((item,index)=>{
       const value=object(item)?item:{};
       const invalid=new Set();
-      const row={index,invalid,checked:null};
+      const row={index,invalid,checked:null,hydrated:false};
       if(batchPaperId){
         for(const key of ['number',...learningJournal.paperMetadata]){
           const v=value[key];
@@ -15716,33 +16123,41 @@ const batchDialog=$id('study-batch');
       row.acceptedAnswers=row.aliases.join('\n');
       return row;
     });
-    const fields=[...(batchPaperId?[['number','原題號']]:[]),['question','題目'],
-      ...(batchPaperId?[['optionText','選項'],['group','共用題組'],['sourcePage','PDF 頁碼'],['reviewNote','核對事項']]:[]),
-      ['answer',batchPaperId?'官方正解（單一字母視為代號，可留空）':'參考答案'],['explanation','詳解'],['acceptedAnswers','其他答案（每行一個）']];
-
     batchFilter='all';
     batchFilters.hidden=!batchPaperId;
     $id('paper-batch-empty').hidden=true;
     batchFilters.innerHTML=batchPaperId?Object.keys(paperBatchFilters).map(key=>
       '<button type="button" class="btn btn-sand" data-batch-filter="'+key+'" aria-pressed="'+(key==='all')+'"></button>').join(''):'';
     batchList.innerHTML=batchRows.map(row=>{
-      const fieldsHTML=fields.map(([key,label])=>'<label class="study-field"><span>'+label+
-        (key==='optionText'?(row.optionStructured?'（JSON，保留原卷代號）':'（每行一個）'):'')+
-        '</span><textarea rows="'+(key==='optionText'?4:2)+'" data-batch-field="'+key+'">'+esc(row[key])+'</textarea></label>').join('');
-      const checkbox='<label><input type="checkbox" aria-label="匯入第 '+(row.index+1)+' 筆"> 匯入這題</label>';
-      const status=batchPaperId?'<span class="study-batch-status"></span>':'<p class="study-batch-status"></p>';
-      if(!batchPaperId)return '<li><fieldset class="study-editor"><legend>第 '+(row.index+1)+' 題</legend>'+checkbox+status+fieldsHTML+'</fieldset></li>';
-      return '<li><details class="paper-batch-row"><summary><strong class="paper-batch-number"></strong><span class="paper-batch-page"></span>'+
-        '<span class="paper-batch-stem"></span>'+status+'</summary><div class="paper-batch-options"></div><fieldset class="study-editor">'+checkbox+fieldsHTML+'</fieldset></details></li>';
+      const checkbox='<label class="batch-row-check"><input type="checkbox" aria-label="匯入第 '+(row.index+1)+' 筆"></label>';
+      const head=batchPaperId?
+        '<strong class="paper-batch-number"></strong><span class="paper-batch-page"></span>':
+        '<strong class="paper-batch-number">第 '+(row.index+1)+' 題</strong>';
+      return '<li class="batch-row-shell" data-batch-index="'+row.index+'">'+checkbox+
+        '<details class="paper-batch-row"><summary>'+head+'<span class="paper-batch-stem"></span><span class="study-batch-status"></span></summary></details></li>';
     }).join('');
     batchStage(true);
     checkBatch();
+    // Auto-expand up to 5 rows that have validation issues so fixes are immediate without bloating large error sets.
+    let expanded=0;
+    for(const row of batchRows){
+      if(row.hasIssues&&expanded<5){
+        const li=batchList.children[row.index];
+        hydrateBatchRow(row,li);
+        const det=li?.querySelector('details.paper-batch-row');
+        if(det)det.open=true;
+        expanded++;
+      }
+    }
     pillMotion.mount(batchDialog);
   }
   batchList.addEventListener('input',event=>{
     const element=event.target;
-    const row=batchRows[[...batchList.children].indexOf(element.closest('li'))];
+    const li=element.closest('li');
+    const row=batchRows[Number(li?.dataset.batchIndex)];
     if(!row)return;
+    batchDirty=true;
+    batchWriteError='';
     const key=element.dataset.batchField;
     if(key){
       row[key]=element.value;
@@ -15754,34 +16169,82 @@ const batchDialog=$id('study-batch');
       }
       if(key==='acceptedAnswers')row.aliases=element.value.split(/\r?\n/).filter(v=>v.trim());
       if(key==='question'||key==='number')row.checked=null;
-    }else if(element.type==='checkbox')row.checked=element.checked;
-    checkBatch();
+      scheduleBatchCheck();
+    }else if(element.type==='checkbox'){
+      row.checked=element.checked;
+      flushBatchCheck();
+      checkBatch();
+    }
   });
-  $id('study-batch-back').addEventListener('click',()=>{
-    const returningFromFile=!batchFileName.hidden;
+  function returnToBatchInput(focusFile=false){
+    const returningFromFile=focusFile||Boolean(batchSourceName);
     showBatchFile();
     batchStage(false);
     if(returningFromFile)batchFileButton.focus({preventScroll:true});
+  }
+  $id('study-batch-back').addEventListener('click',()=>{
+    if(batchDirty){
+      showBatchGuard('預覽中的修改尚未匯入，確定要返回嗎？','確認返回','留在此頁',()=>returnToBatchInput(false),$id('study-batch-back'));
+      return;
+    }
+    returnToBatchInput(false);
   });
-  $id('study-batch-close').addEventListener('click',closeBatch);
-  bindWideDialog(batchDialog,closeBatch);
+  batchReselectBtn.addEventListener('click',()=>{
+    const goReselect=()=>{returnToBatchInput(true);batchFile.value='';batchFile.click();};
+    if(batchDirty){
+      showBatchGuard('預覽中的修改尚未匯入，確定要重新選檔嗎？','重新選檔','留在此頁',goReselect,batchReselectBtn);
+      return;
+    }
+    goReselect();
+  });
+  batchGuardStay.addEventListener('click',()=>clearBatchGuard(true));
+  batchGuardConfirm.addEventListener('click',()=>{
+    const fn=batchGuardAction;
+    clearBatchGuard(false);
+    fn?.();
+  });
+  $id('study-batch-close').addEventListener('click',()=>requestCloseBatch($id('study-batch-close')));
+  bindWideDialog(batchDialog,()=>requestCloseBatch());
   $id('study-batch-copy').addEventListener('click',async()=>{
     const example=$id('study-batch-example');
     try{await navigator.clipboard.writeText(example.value);toast('已複製範例','success');}
     catch{example.focus();example.select();}
   });
-  batchApply.addEventListener('click',()=>{
-    if(batchSaving||!batchDialog.open)return;
+  function commitBatchImport(){
+    if(batchSaving||!batchDialog.open||$id('study-batch-preview').hidden)return;
+    flushBatchCheck();
+    batchWriteError='';
     if(batchPaperId&&!paper(batchPaperId)){
-      batchError.textContent='這份試卷已刪除。可以返回保留貼上的 JSON。';
+      batchWriteError='這份試卷已刪除，無法寫入。可以返回保留貼上的 JSON。';
+      checkBatch();
       batchApply.disabled=true;
       return;
     }
+    const subject=batchSubject.value,chapter=batchChapter.value.trim();
+    if(!batchPaperId&&(!subject||!subjectNames().includes(subject))){
+      batchWriteError='目標科目已不存在，無法寫入。請重新開啟匯入視窗。';
+      checkBatch();
+      batchApply.disabled=true;
+      return;
+    }
+    if(!batchPaperId&&chapter&&!chapters(subject).includes(chapter)){
+      batchWriteError='目標章節已刪除，請返回重新選擇章節後再匯入。';
+      checkBatch();
+      batchApply.disabled=true;
+      return;
+    }
+    const prevSelectedIds=batchRows.filter(row=>row.valid&&(row.checked??!row.duplicate)).map(r=>r.index).join(',');
     const selected=checkBatch();
+    const nextSelectedIds=selected.map(r=>r.index).join(',');
+    if(prevSelectedIds!==nextSelectedIds){
+      batchWriteError='題庫內容已在背景更新，請核對新版預覽與勾選狀態後再確認匯入。';
+      checkBatch();
+      return;
+    }
     if(!selected.length)return;
     batchSaving=true;
     batchApply.disabled=true;
-    const subject=batchSubject.value,chapter=batchChapter.value.trim();
+    batchRetryBtn.disabled=true;
     const targetPaper=batchPaperId;
     const points=selected.map(row=>{
       const destination=targetPaper?{paperId:targetPaper,number:row.number.trim(),options:row.options,
@@ -15794,11 +16257,14 @@ const batchDialog=$id('study-batch');
     try{saveLearning(next);}
     catch{
       batchSaving=false;
-      batchError.textContent='無法儲存。請檢查瀏覽器儲存空間，再重試匯入。';
+      batchWriteError='無法寫入本機儲存空間，本次未寫入任何資料。您的修改與勾選已保留，清理空間後可點擊「重試寫入」。';
       checkBatch();
+      toast({type:'error',title:'匯入寫入失敗',detail:'請檢查瀏覽器儲存空間後重試',persist:true,key:'study-import-error'});
+      batchRetryBtn.focus({preventScroll:true});
       return;
     }
     batchSaving=false;
+    batchDirty=false;
     closeBatch();
     if(targetPaper){
       go('paper');
@@ -15806,7 +16272,9 @@ const batchDialog=$id('study-batch');
     }
     else{filters={subject,chapter};go('library');}
     toast({type:'success',title:'已匯入 '+points.length+' 題',detail:'已儲存至本機題庫',key:'study-import'});
-  });
+  }
+  batchApply.addEventListener('click',commitBatchImport);
+  batchRetryBtn.addEventListener('click',commitBatchImport);
   function editor(){
     const p=editing?point(editing):null;
     const hasSupplements=p?.explanation.trim()||p?.accepted.some(answer=>answer.trim());
@@ -18797,11 +19265,18 @@ const batchDialog=$id('study-batch');
     openHome:()=>{setHomeMode('overview');examExitSource=null;reviewExitSource=null;go('home');},
     openStudyMode:(mode)=>{if(screen==='session'||screen==='editor')return;setHomeMode(mode);go('home');},
     hasActiveStudyDraft:()=>screen==='editor'||(screen==='session'&&!roundComplete(session)),
+    hasBatchDraft:()=>hasBatchDraft(),
     switchAccount:switchLearning,
     backup:()=>account?{...data,syncJournal:account.operations}:data,
-    restore(newData){
-      leaveFreshPaperResult();
-      session=null;
+    canRestore(newData){
+      if(!valid(newData))return {ok:false,reason:'invalid'};
+      if(!account&&localStorage.getItem(key+'-claim'))return {ok:false,reason:'claim'};
+      return {ok:true};
+    },
+    commitRestoreSync(){
+      if(account)flushLearning();
+    },
+    restore(newData,{deferSync=false}={}){
       if(account){
         try{
           if(newData.syncJournal){
@@ -18820,8 +19295,10 @@ const batchDialog=$id('study-batch');
             appendLearning(account,learningJournal.changes(learningJournal.fresh(),newData,null,null).filter(op=>
               !['point','baseline','paper-question'].includes(op.kind)||!existing.has(op.target)),true);
           }
+          leaveFreshPaperResult();
+          session=null;
           applyLearning(account);
-          flushLearning();
+          if(!deferSync)flushLearning();
         }catch{showLearningSync('無法儲存同步資料',true);return false;}
       }else{
         if(!localStorage.getItem(key+'-claim')){
@@ -18829,6 +19306,8 @@ const batchDialog=$id('study-batch');
             const incoming=Object.fromEntries(Object.entries(newData.syncJournal||{}).filter(([,op])=>todayListOp(op)));
             const restored=withLocalReview(mergeGuestTasks(newData,{...incoming,...guestTaskOps()}));
             localStorage.setItem(key,JSON.stringify({data:restored,session:null}));
+            leaveFreshPaperResult();
+            session=null;
             data=restored;
             lastSaved=structuredClone(restored);
           }catch{return false;}

@@ -1022,3 +1022,17 @@
 
 - **大量結果逐批展開**：將 `globalSearch` 之「顯示更多」由一次展開全部改為每次逐批展開 `20` 筆（`8 → 28 → 48 → …`，`index.html` `+10/-9` 行，零視覺版面更動）；`sw.js` 快取更新至 `course-tracker-v29`。
 - **隔離 Chrome 補查驗收**：`1,051` 堂課首次查詢 `17.8 ms`、第 1／2 次逐批展開分別為 `13.1 ms`／`14.6 ms`；選取第 15 筆課堂後點「返回搜尋」完整還原關鍵字、48 筆展開狀態、`cmd-opt-15` 與捲動位置 `689px`；知識庫章節／考古題返回、新增課程焦點交接、限時模擬考封鎖（`searchBlocked = true`、`#global-search-open` 停用、`Ctrl+K` 阻擋）與手機模擬軟鍵盤視口（`320×380`、`390×420`）全數通過（零 JS 例外、零水平溢出）。報告位於 `D:\Github\Design-QA\Cadenza-V1.8-C.3`。iOS Safari 實機軟鍵盤、實體中文輸入法與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-D.2 Import Queue Implementation（方案 A）
+
+- **原地升級既有匯入引擎與 V1.4.3 玻璃材質**：沿用 `#study-batch`、`openBatch()`、`previewBatch()`、`checkBatch()` 與 `saveLearning()`（未建平行引擎），將 `#study-batch` 與 `#paper-answer-key` 納入 `data-course-glass` 霧面玻璃；補齊知識庫 `.json` 選檔、桌面／iPad 局部拖放區（手機採 `44px` 選檔鈕）、UTF-8 BOM 自動剝除、`5 MB` 題庫上限、多檔與非 JSON 拒絕、匯入狀態卡（真實狀態／題數／分類重疊說明，零模擬百分比）、延遲建立編輯欄位的 `<details>` 收合列、`80ms` 輸入節流＋確認前同步 flush、草稿防誤關保護（`#study-batch-guard` 與遮罩點擊保護）及寫入失敗保留草稿與「`重試寫入`」；`sw.js` 快取更新至 `course-tracker-v30`。
+- **隔離 Chrome 驗收**：通過 `320×720`、`390×844`（淺）、`390×420`（模擬軟鍵盤）、`820×1180`（淺）、`1180×820`（深）與 `1440×900`（淺／深）全數測項：BOM＋圍欄拖曳、多檔／PDF／5.2 MB／空檔／壞 JSON 驗證、重複題號保護與待補正解允許匯入、`QuotaExceededError` 模擬零部分寫入＋草稿保留＋雙擊「重試寫入」僅寫入一次、`200` 題預覽 `66.2 ms`（初期 `0` 個 `<textarea>`）／編輯單鍵 `0.02 ms`／立即確認 `95.0 ms`、非同步讀檔關閉競態、誤點遮罩與 `Escape` 保護、焦點還原，零水平溢出、零 JS 例外。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-D.2`。
+- **P1 待處理事項與 V1.8 Stable 發布阻擋條件（留待 V1.8-D.3）**：D.1 盤點已確認完整備份還原（`#backup-import-dialog`）先執行 `studyRoom.restore(d.learning)` 再執行 `saveState()`，若後者因儲存空間不足失敗會造成學習資料已寫入而課表未寫入的跨儲存局部不一致；本輪依保護範圍未改動完整備份還原，**列為 P1 必修與 V1.8 Stable 發布阻擋條件**，由 V1.8-D.3 資料安全專項統一處理。
+- **未驗證事項**：iPhone／iPad Safari 實機系統選檔、實機軟鍵盤、`-webkit-backdrop-filter` 實機顯色與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-D.3 Import & Backup Data Safety
+
+- **完整備份還原安全機制與玻璃介面**：於 `backupConfirm` 與 `studyRoom` 呼叫邊界實作三階段還原（Phase 0 前置 `canRestore()` 檢查與 `LS` 原始快照 → Phase 1 純本機寫入 `LS` → Phase 2 以 `deferSync: true` 寫入學習資料，失敗立即還原 `LS` 並校驗；若復原本身失敗則同步記憶體對齊實際 `LS`、鎖定盲目重試並露出「匯出目前本機資料」與持續錯誤通知 → Phase 3 雙重成功後才提交記憶體並觸發 `saveState({ skipLocal: true })` 與 `commitRestoreSync()`）；同步將 `#backup-import-dialog` 接入 V1.4.3 玻璃並新增影響摘要與「先匯出目前資料」鈕，`sw.js` 快取更新至 `course-tracker-v31`。
+- **D.2 局部視覺與邊界補查修正**：在不更動全站 V1.4.3 Token 下提升 `#study-batch` 淺色手機內容區可讀性；於 `#study-batch`／`#backup-import-dialog` 內抬升 `#toast-container` 至 `bottom: 108px` 解決深色寫入失敗 Toast 覆蓋底部確認列問題（實測間距 `+16px`、零重疊）；補齊知識庫目標章節已刪除檢查與背景更新暫停保護。
+- **隔離 Chrome 故障注入與視覺驗收**：全數通過無效格式零寫入、Phase 1 失敗零異動、Phase 2 失敗自動復原 `LS`（含重整驗證還原為原始資料）、復原失敗誠實鎖定與匯出入口、正常訪客還原＋雙擊防呆、舊版無 `learning` 備份相容、模擬登入帳號失敗零雲端呼叫＋成功合併、快速重選競態、背景異動防護、寫入失敗記憶體／持久化一致與淺色手機可讀性（零 JS 例外）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-D.3`。
+- **已知邊界與待審查事項**：因 Web Storage（`localStorage`）本身無跨鍵硬體原子交易，進程當機／斷電於 Phase 1→2 毫秒窗口內之極端情境仍為平台固有邊界（已誠實載明於報告）；正式 Firebase 實機同步與 iPhone／iPad Safari 實機待驗；P1 發布阻擋解除與否待 ChatGPT 二次審查確認。未自動 Commit／Push／Deploy。
