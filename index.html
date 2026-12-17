@@ -4264,6 +4264,26 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   .paper-passage-reader{max-block-size:min(58dvh,34rem);}
 }
 .paper-exam-history{margin-block:var(--sp-4);border-block-start:1px solid var(--border-lt);padding-block-start:var(--sp-3);}
+.paper-records-card > .paper-exam-history:first-of-type{margin-block-start:var(--sp-3);border-block-start:0;padding-block-start:0;}
+.paper-records-card > .paper-exam-history:last-child{margin-block-end:0;}
+.paper-record-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--sp-2);margin-block:var(--sp-3);}
+.paper-record-shortcuts .study-focus-icon{inline-size:18px;block-size:18px;}
+.paper-workflow > .study-surface{border-radius:var(--card-radius,28px);}
+.paper-primary-card{display:grid;gap:var(--sp-3);}
+.paper-primary-head{display:grid;gap:var(--sp-1);}
+.paper-primary-status{font-weight:var(--ui-medium);color:var(--text);}
+.paper-primary-card .study-meta{margin:0;}
+.paper-detail-meta{margin:0 0 var(--sp-1);}
+#paper-manage-dialog{
+  position:fixed;inset:0;margin:auto;inline-size:min(28rem,calc(100% - 24px));
+  max-block-size:min(85dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
+  max-inline-size:none;padding:clamp(12px,3vw,24px);overflow:hidden;color:var(--text);
+}
+#paper-manage-dialog[open]{display:flex;flex-direction:column;gap:var(--sp-3);}
+#paper-manage-close{flex:none;inline-size:44px;min-block-size:44px;padding:0;border-radius:var(--r-pill);}
+.paper-manage-body{min-block-size:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:var(--sp-3);}
+#paper-manage-dialog [data-study-action=paper-delete]{color:var(--danger-c);}
+#paper-manage-dialog button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-3px;}
 .paper-exam-history ol{list-style:none;padding:0;margin:var(--sp-2) 0;}
 .paper-exam-history li+li{border-block-start:1px solid var(--border-lt);}
 .paper-exam-history button{display:grid;gap:4px;width:100%;min-height:44px;padding:var(--sp-3);text-align:start;
@@ -5704,7 +5724,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -5737,7 +5757,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -6708,6 +6728,13 @@ onAuthStateChanged(auth,user=>{
     <div id="study-subject-options"></div>
     <div id="study-subject-tools" class="study-picker-tools"></div>
   </div>
+</dialog>
+<dialog id="paper-manage-dialog" class="local-dialog" aria-labelledby="paper-manage-title">
+  <header class="study-picker-head">
+    <h2 id="paper-manage-title">試卷管理</h2>
+    <button type="button" id="paper-manage-close" class="btn popup-close" aria-label="關閉" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </header>
+  <div id="paper-manage-body" class="paper-manage-body"></div>
 </dialog>
 <dialog id="paper-exam-map-dialog" class="local-dialog" aria-labelledby="paper-exam-map-title">
   <div class="paper-overview"><h2 id="paper-exam-map-title">題號表</h2>
@@ -8767,7 +8794,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -13770,32 +13797,72 @@ const studyRoom=(()=>{
     const label=filter?'繼續重練（'+filter+'）':'繼續錯題練習';
     return [label,paperDraftQuestion(round)].filter(Boolean).join(' · ');
   }
+  const manageDialog=$id('paper-manage-dialog');
+  function closePaperManage(restoreFocus=true){
+    if(!manageDialog?.open)return;
+    manageDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)root.querySelector('[data-study-action="paper-manage-open"]')?.focus({preventScroll:true});
+  }
+  function openPaperManage(){
+    const p=paper(paperId);
+    if(!p||!manageDialog||manageDialog.open)return;
+    $id('paper-manage-body').innerHTML='<p class="study-meta">'+esc(paperTitle(p))+'</p>'+
+      '<div class="control-rows">'+
+      action('編輯試卷','paper-edit')+
+      action('整卷匯入','paper-batch')+
+      action('新增單題','paper-question-new')+
+      action('批次補官方答案','paper-official-answers')+
+      '</div><div class="control-rows">'+
+      action('刪除試卷','paper-delete')+
+      '</div>';
+    showAppDialog(manageDialog,closePaperManage);
+    $id('paper-manage-body').scrollTop=0;
+    $id('paper-manage-close').focus({preventScroll:true});
+  }
+  if(manageDialog){
+    bindWideDialog(manageDialog,closePaperManage);
+    $id('paper-manage-close').addEventListener('click',()=>closePaperManage());
+    manageDialog.addEventListener('click',handleStudyClick);
+  }
   function paperPage(){
     const p=paper(paperId);
     if(!p){go('papers');return;}
     const items=paperItems(p.id);
     const practiceDraft=session?.paperId===p.id&&interactiveQuestionMap(session);
-    const {draft:paperDraft,resumeLabel,review,status}=paperEntryState(p,items.length>0);
+    const {draft:paperDraft,resumeLabel,review,status,progress}=paperEntryState(p,items.length>0);
     const roundAttr=paperDraft?'data-round="'+esc(paperDraft.paperResultId)+'"':'';
     const rule=paperDraft?paperDraft.scoring:p.scoring;
     const retry=savedPaperRetry(p.id);
-    const actions=(retry?action(esc(paperRetryResumeLabel(retry)),
-      'paper-retry-resume',!paperDraft,'data-round="'+esc(retry.paperResultId)+'"'):'')+
-      (paperDraft?action(esc(resumeLabel),'paper-exam-resume',true,roundAttr)+action('重新開始','paper-exam-restart',false,roundAttr):
-      (review?action('繼續檢討','paper-review-resume',!retry,'data-round="'+esc(review.round.paperResultId||'legacy')+'"'):'')+
-      (items.length?action('開始整卷作答','paper-start',!review&&!retry)+action('模擬考','paper-exam-start'):''))+
-      (practiceDraft?action('繼續考古題練習','paper-practice-resume'):'');
-    draw(esc(paperTitle(p)),'<div class="paper-workflow"><section class="study-surface">'+
-      '<p class="study-meta">'+esc(p.subject)+' · '+items.length+' 題'+(p.source?' · 來源 '+esc(p.source):'')+'</p>'+
-      '<p class="study-meta" id="paper-scoring-before-start">'+(paperDraft?'本次作答 · ':'')+paperScoringText(rule)+'</p>'+
-      '<p class="study-meta"'+(paperDraft?' id="paper-resume-summary"':'')+'>'+esc(status)+'</p>'+
-      (actions?'<p class="study-meta">整卷作答與模擬考在交卷後判分。</p><div class="study-actions">'+actions+'</div>':'<p>匯入第一批題目後即可開始作答。</p>')+
-      '</section><section class="study-surface paper-management"><div class="paper-workflow-heading"><h3>試卷管理</h3>'+
-      '<details id="paper-actions-menu"><summary aria-label="更多試卷選項" title="更多試卷選項">⋯</summary>'+
-      '<div class="paper-actions-menu-panel control-rows">'+action('編輯試卷','paper-edit')+
-      action('批次補官方答案','paper-official-answers')+action('刪除試卷','paper-delete')+'</div></details></div>'+
-      '<div class="study-actions">'+action('整卷匯入','paper-batch')+action('新增單題','paper-question-new')+'</div></section>'+
-      '<section class="study-surface">'+mockExamHistory(p.id)+paperPracticeHistory(p.id)+'<h3>試卷題目</h3>'+pastQuestionList(items)+'</section></div>','paper-list');
+    const primaryActions=paperDraft?
+      action(esc(resumeLabel),'paper-exam-resume',true,roundAttr)+action('重新開始','paper-exam-restart',false,roundAttr):
+      items.length?
+        (review?action('繼續檢討','paper-review-resume',true,'data-round="'+esc(review.round.paperResultId||'legacy')+'"'):'')+
+        action('開始整卷作答','paper-start',!review)+action('模擬考','paper-exam-start'):
+      action('整卷匯入','paper-batch',true)+action('新增單題','paper-question-new');
+    const bar=items.length>0&&Number.isFinite(progress)?
+      '<span class="wide-course-progress" aria-hidden="true" style="--course-progress:'+Math.max(0,Math.min(100,progress))+'%"></span>':'';
+    const recordLinks=[
+      retry?`<button type="button" class="btn study-focus-link" data-study-action="paper-retry-resume" data-round="${esc(retry.paperResultId)}"><svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zm4 5h6m-6 4h4"/></svg>${esc(paperRetryResumeLabel(retry))} <span class="paper-mode-count" aria-hidden="true">${retry.queue.length}</span>${courseEntryArrow}</button>`:'',
+      practiceDraft?`<button type="button" class="btn study-focus-link" data-study-action="paper-practice-resume"><svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H5V3h2Z"/></svg>繼續考古題練習${courseEntryArrow}</button>`:'',
+    ].filter(Boolean).join('');
+    const mockHtml=mockExamHistory(p.id),practiceHtml=paperPracticeHistory(p.id);
+    draw(esc(paperTitle(p)),'<div class="paper-workflow">'+
+      '<p class="study-meta paper-detail-meta">'+esc(p.subject)+(p.source?' · 來源 '+esc(p.source):'')+
+      ' · <span id="paper-scoring-before-start">'+(paperDraft?'本次作答 · ':'')+paperScoringText(rule)+'</span></p>'+
+      '<section class="study-surface paper-primary-card" aria-label="主要學習操作">'+
+      '<div class="paper-primary-head"><p class="study-meta paper-card-count">'+items.length+' 題</p>'+
+      '<p class="paper-primary-status"'+(paperDraft?' id="paper-resume-summary"':'')+'>'+esc(status)+'</p></div>'+bar+
+      (items.length?'<p class="study-meta">整卷作答與模擬考在交卷後判分。</p>':'<p class="study-meta">匯入第一批題目後即可開始作答。</p>')+
+      '<div class="study-actions">'+primaryActions+'</div></section>'+
+      '<section class="study-surface paper-records-card" aria-labelledby="paper-records-title">'+
+      '<h3 id="paper-records-title">學習紀錄與錯題練習</h3>'+
+      (recordLinks?'<div class="paper-record-shortcuts">'+recordLinks+'</div>':'')+
+      mockHtml+practiceHtml+'</section>'+
+      '<section class="study-surface paper-content-card" aria-labelledby="paper-questions-title">'+
+      '<div class="paper-workflow-heading"><h3 id="paper-questions-title">試卷題目</h3>'+
+      action('試卷管理','paper-manage-open',false,'aria-haspopup="dialog" aria-controls="paper-manage-dialog"')+'</div>'+
+      pastQuestionList(items)+'</section></div>','paper-list');
   }
   function subjectPage(){
     const ids=data.points.filter(p=>p.subject===filters.subject);
@@ -16125,6 +16192,7 @@ const batchDialog=$id('study-batch');
     if(!button)return;
     const act=button.dataset.studyAction;
     if(subjectDialog.contains(button))closeStudySubjects(false);
+    if(manageDialog?.contains(button)&&act!=='paper-delete')closePaperManage(false);
     if(act==='home-subjects')openStudySubjects(button.dataset.mode);
     else if(act==='home-overview'){
       const previous=homeMode;
@@ -16315,10 +16383,11 @@ const batchDialog=$id('study-batch');
       if(screen==='results'&&paper(paperId)){paperSubject=paper(paperId).subject;paperSubjectRef=paperRef(paper(paperId));}
       if(screen==='results'){rememberPaperReview();paperResultRound=null;paperReviewReturn=null;}
       go('paper');
+    }else if(act==='paper-manage-open'){
+      openPaperManage();
     }else if(act==='paper-delete'){
       const menu=$id('paper-actions-menu');
-      menu.open=false;
-      menu.querySelector('summary').focus();
+      if(menu){menu.open=false;menu.querySelector('summary')?.focus();}
       deletePaper(paperId);
     }else if(act==='paper-official-answers')openPaperAnswerKey();
     else if(act==='paper-new'||act==='paper-edit'){
