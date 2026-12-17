@@ -963,3 +963,22 @@
 - 由 Dot C 向量母檔統一產生 `favicon.svg`（含深淺色 `prefers-color-scheme`）、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`（66% 居中落於 80% 安全圓）與 `apple-touch-icon.png`（`180×180` 冷石墨 `#1C1E21` 滿版不透明實底）。
 - 完整保護 V1.7.0 核心功能、色票、V1.4.3 玻璃彈窗、滑動膠囊物理動畫、手機底欄真實透色、Firebase、`localStorage` keys、IndexedDB、`syncJournal` 與全域 `COLOR_DESIGN.md`。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）品牌區、PWA 提示、搜尋與頭像互動冒煙驗收（零水平溢出、零 JS 例外、`iconCenterDiff = 0px`）。總覽對照位於 `D:\Github\Design-QA\StudyOS-V1.7-D.1\brand-contact-sheet.png`。iPhone／iPad／Mac Safari 實機、主畫面版 PWA 升級與正式 Firebase 同步待實機驗證；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-A.1 Status Toaster
+
+- 原地升級 `index.html` 的 `#toast-container` 與 `toast()`（新增 `window.statusToast` 別名並 100% 相容既有的 `toast(msg, type, duration, action)` 呼叫），實作中性霧面卡片（`22px` 圓角、既有語意色圖示徽章）、四種狀態（`success`/`warning`/`info`/`error`）、副標題說明、預設 `4500ms`、最多 3 則且保護持續錯誤不被淘汰、重複合併 `×N`、獨立 `pointerPaused`/`focusPaused` 暫停、手動關閉、`prefers-reduced-motion` 與 `pagehide` 計時清理；`sw.js` 快取版本遞增至 `course-tracker-v20`。
+- 整合既有課程新增／修改／排課、今日任務新增／編輯／移除與失敗、考古題／知識庫批次匯入、本機儲存失敗保護、網路離線／恢復及登入後 `setSyncStatus()` 雲端同步完成／失敗通知（明確區分本機與雲端，未更動 Firebase、`syncJournal` 或確認彈窗）。
+- 隔離 Chrome 通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）全數行為與定位驗證（零水平溢出、零 JS 例外、不遮擋 Header／底部導覽／PWA 橫幅、焦點暫停／去重／持續錯誤保護皆通過）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.1`。Safari 實機、VoiceOver 朗讀與正式 Firebase 實機同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-A.2 Usage Meters
+
+- 補齊兩項 V1.8-A.1 通知邊界：`saveState()` 本機寫入失敗時於同步時窗內抑制後續假性 `success` 通知；既有 3 則皆為持續性錯誤時允許第 4 則重要錯誤正常顯示而不無聲丟棄。
+- 於「我的課程」與「課程詳情」導入原生 Usage Meters：`7px` 低調刻度式進度條（Mist Teal 填充、`100%` 轉為 `--success`、`480ms` 過渡）、`tabular-nums` 等寬數字、明確區分已完成／已排待上／未排／零總數（無 `NaN`）；卡片改為 `<article>` 分離導覽鈕與 `.usage-meter-toggle`（依 `course.id` 純記憶體切換已完成↔剩餘、`240ms` 微動效、不誤開詳情、不改資料、支援 `prefers-reduced-motion`）；`sw.js` 快取更新至 `course-tracker-v21`。
+- 隔離 Chrome 通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）全數驗證（零水平溢出、零 JS 例外、0%／40%／100%／零總數、點擊切換與完成狀態即時更新、兩項通知邊界修正皆通過）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.2`。Safari 實機觸控與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-A.3 Micro-interaction Refinement & Secondary QA
+
+- **Status Toaster 手機避讓與等寬堆疊**：手機改於 `.bottom-nav` 上方單則展開（PWA 橫幅、Top Layer `<dialog>` 與 `data-keyboard-viewport` 自動避讓），不再遮擋行事曆標題／週進度；桌面統一 `344px` 堆疊寬度並收斂淺色陰影約 20%；`sw.js` 快取更新至 `course-tracker-v22`。
+- **儲存結果檢查與錯誤展開摘要**：移除 `_localSaveFailedAt` 120ms 時間式補救，改為 `saveState()` 回傳 `boolean` 並更新呼叫點；連續 10+ 則重要錯誤時透過 `hiddenErrors` 與可展開「`另有 N 則重要錯誤`」清單完整保留錯誤資訊而不溢出畫面。
+- **Usage Meters 語意統一與額外確認**：完成與剩餘模式右側統一顯示「`完成 X%`」並加入雙向切換小圖示；另實測深色 Header `#global-search-open` 較亮灰底為瀏覽器深色 `ButtonFace`（`rgb(107, 107, 107)`）靜止態（非 Hover／Focus），本輪依保護規範未改動 Header。
+- 隔離 Chrome 通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）全數測項（零水平溢出、零 JS 例外、12 則錯誤壓力測試、延遲與恢復儲存驗證皆通過）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.3`。Safari 實機軟鍵盤與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。

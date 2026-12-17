@@ -263,29 +263,254 @@ body{
 #ios-install-tip.show{display:block;}
 
 /* ── App Header ── */
-/* ── Toast notifications ── */
+/* ── Status Toaster (V1.8-A.3 · Cadenza Frosted Modular) ── */
 #toast-container{
-  position:fixed;inset:calc(env(safe-area-inset-top,0px) + 6px) 54px auto;z-index:9000;
-  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
+  position:fixed;
+  top:auto;
+  left:12px;
+  right:12px;
+  bottom:calc(var(--bot-h) + 8px);
+  z-index:9000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  pointer-events:none;
+}
+@media(max-width:767px){
+  body:has(#install-banner.show) #toast-container{
+    bottom:calc(var(--bot-h) + 124px);
+  }
+  dialog[open] #toast-container{
+    bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+  html[data-keyboard-viewport] #toast-container{
+    top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 8px);
+    bottom:auto;
+  }
+}
+@media(min-width:768px){
+  #toast-container{
+    top:auto;
+    left:auto;
+    right:20px;
+    bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    align-items:flex-end;
+  }
+  body:has(#install-banner.show) #toast-container{
+    bottom:calc(120px + env(safe-area-inset-bottom,0px));
+  }
 }
 .toast{
-  background:var(--toast-bg);
-  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  color:#fff;border-radius:var(--r);
-  padding:10px 16px;font-size:13px;font-weight:500;letter-spacing:-.1px;
-  box-shadow:var(--shadow-lg);
-  pointer-events:none;
-  transform:translateY(-6px);opacity:0;
-  transition:transform .32s var(--ease-spring),opacity .25s;
-  max-width:min(360px,100%);line-height:1.4;overflow-wrap:anywhere;
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  width:min(360px,100%);
+  max-width:min(360px,calc(100vw - 24px));
+  padding:11px 12px 11px 13px;
+  border-radius:22px;
+  background:rgba(251,252,253,.92);
+  backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  border:1px solid rgba(21,27,32,.10);
+  color:var(--text);
+  box-shadow:0 8px 22px rgba(21,27,32,.085),0 1px 4px rgba(21,27,32,.045);
+  pointer-events:auto;
+  font-family:var(--sans);
+  font-size:13.5px;
+  line-height:1.4;
+  letter-spacing:-.01em;
+  overflow-wrap:anywhere;
+  opacity:0;
+  transform:translateY(8px) scale(.97);
+  transition:transform 300ms cubic-bezier(.22,1,.36,1),opacity 260ms ease;
 }
-.toast.show{transform:translateY(0);opacity:1;}
-.toast-with-action.show button{pointer-events:auto;}
-#toast-container:has([data-toast-priority]:not([data-toast-leaving])) .toast-success:not(.toast-with-action){display:none;}
-.toast.toast-success{background:var(--toast-success);}
-.toast.toast-warn{background:var(--toast-warn);}
-.toast.toast-error{background:var(--toast-error);}
+@media(min-width:768px){
+  .toast{
+    width:min(344px,calc(100vw - 40px));
+    max-width:360px;
+  }
+}
+:root[data-theme=dark] .toast{
+  background:rgba(41,44,48,.92);
+  border-color:rgba(240,242,244,.12);
+  color:var(--text);
+  box-shadow:0 12px 32px rgba(0,0,0,.44),0 2px 6px rgba(0,0,0,.24);
+}
+.toast.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.toast[data-toast-leaving]{
+  opacity:0;
+  transform:translateY(6px) scale(.98);
+  transition:transform 220ms cubic-bezier(.4,0,1,1),opacity 200ms ease;
+  pointer-events:none;
+}
+.toast-error-summary{
+  margin:6px 0 0;
+  padding:6px 8px;
+  list-style:none;
+  border-radius:12px;
+  background:var(--sunken);
+  display:grid;
+  gap:5px;
+  max-height:128px;
+  overflow-y:auto;
+  font-size:12px;
+  line-height:1.35;
+}
+.toast-error-summary[hidden]{display:none!important;}
+.toast-error-summary li{
+  display:grid;
+  gap:1px;
+  padding-bottom:4px;
+  border-bottom:1px solid var(--border-lt);
+}
+.toast-error-summary li:last-child{
+  padding-bottom:0;
+  border-bottom:0;
+}
+.toast-error-summary strong{
+  font-weight:600;
+  color:var(--text);
+}
+.toast-error-summary span{
+  color:var(--text-2);
+  font-size:11.5px;
+}
+.toast-icon{
+  flex:none;
+  width:24px;
+  height:24px;
+  margin-top:1px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--brand-accent-subtle);
+  color:var(--brand-accent-text);
+}
+.toast-icon svg{
+  width:14px;
+  height:14px;
+  display:block;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.toast.toast-success .toast-icon{background:rgba(var(--success-rgb),.15);color:var(--success);}
+.toast.toast-warn .toast-icon,.toast.toast-warning .toast-icon{background:var(--warn-bg);color:var(--warn-c);}
+.toast.toast-error .toast-icon{background:var(--danger-bg);color:var(--danger-c);}
+.toast.toast-info .toast-icon{background:var(--brand-accent-subtle);color:var(--brand-accent-text);}
+.toast-body{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding-top:2px;
+}
+.toast-title-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.toast-title{
+  margin:0;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.35;
+  color:var(--text);
+}
+.toast-count{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:18px;
+  padding:0 6px;
+  border-radius:999px;
+  background:var(--sunken);
+  color:var(--text-2);
+  font-size:11px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.toast-count[hidden],.toast-detail[hidden]{display:none!important;}
+.toast-detail{
+  margin:0;
+  font-size:12px;
+  font-weight:450;
+  line-height:1.4;
+  color:var(--text-2);
+}
+.toast-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:6px;
+}
+.toast-action-btn{
+  min-height:30px;
+  padding:4px 11px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--sunken);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.toast-action-btn:hover{background:var(--sunken-h);}
+.toast-action-btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+.toast-close{
+  flex:none;
+  width:28px;
+  height:28px;
+  margin:-2px -4px -2px 0;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--text-3);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background 140ms ease,color 140ms ease;
+}
+.toast-close svg{
+  width:14px;
+  height:14px;
+  display:block;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+}
+.toast-close:hover{background:var(--sunken);color:var(--text);}
+.toast-close:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px;color:var(--text);}
+@media(pointer:coarse){
+  .toast-close{width:34px;height:34px;margin:-4px -6px -4px 0;}
+}
+@media(prefers-reduced-motion:reduce){
+  .toast,.toast[data-toast-leaving]{
+    transform:none!important;
+    transition:opacity 120ms ease;
+  }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .toast,:root[data-theme=dark] .toast{
+    background:var(--card);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    border-color:var(--border);
+  }
+}
 
 /* ── Confirm dialog (replace native confirm) ── */
 #confirm-backdrop{
@@ -1519,8 +1744,7 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 .modal,#confirm-dialog,#exam-popover{
   background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-pop);
 }
-.toast,#drag-ghost{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-pop);}
-.toast{border-radius:var(--r);}
+#drag-ghost{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-pop);}
 
 /* ── Desktop floating panels ── */
 @media(min-width:1200px){
@@ -5943,22 +6167,94 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   width:100%;height:100%;min-width:0;padding:var(--sp-4);
   border:1px solid var(--border-lt);border-radius:var(--card-radius,28px);
   background:var(--card-glass,var(--surface));color:var(--text);text-align:start;
+  cursor:pointer;
 }
-.course-overview-card.wide-course-row > span{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere;}
+.course-overview-card.wide-course-row > span,
+.course-overview-card.wide-course-row > .usage-meter{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere;}
+.course-card-open{
+  display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;
+  font:inherit;text-align:start;cursor:pointer;border-radius:var(--r-sm);
+}
+.course-card-open:focus-visible{outline:2px solid var(--ui-focus);outline-offset:4px;}
 .course-overview-card .wide-course-progress{margin:var(--sp-1) 0 0;}
-.course-overview-card:hover,.course-overview-card:focus-visible{background:var(--card-2);}
+.course-overview-card:hover,.course-overview-card:focus-within{background:var(--card-2);}
 .course-overview-card.wide-course-row:active{background:var(--sunken);}
 .course-overview-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);}
 .course-overview-name{min-width:0;line-height:var(--ui-title-leading);color:var(--text);}
 .course-entry-arrow{flex:none;width:1rem;height:1rem;color:var(--text-2);}
 .course-progress-count,.course-progress-states{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:var(--ui-label);}
 .course-progress-states{display:flex;flex-wrap:wrap;align-content:start;gap:var(--sp-1) var(--sp-3);min-block-size:1lh;overflow-wrap:anywhere;}
-.course-progress-states .course-all-complete{color:var(--text);font-weight:var(--ui-bold);}
-.course-overview-card .course-progress-count{
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-1);margin-block-start:var(--course-title-gap);
+.course-progress-states .course-all-complete{color:var(--success);font-weight:var(--ui-bold);}
+/* V1.8-A.2 Usage Meters */
+.usage-meter{display:grid;gap:var(--sp-1);min-width:0;}
+.course-overview-card .usage-meter{margin-block-start:var(--course-title-gap);}
+.usage-meter-toggle{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px var(--sp-2);
+  width:100%;min-height:36px;padding:4px 6px;margin:-4px -6px 0;
+  border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);
+  font:inherit;font-variant-numeric:tabular-nums;text-align:start;cursor:pointer;
+  transition:background 150ms ease;
 }
-.course-overview-card .course-progress-count span{font-size:var(--ui-label);}
+.usage-meter-toggle:hover{background:var(--sunken);}
+.usage-meter-toggle:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+.usage-meter-toggle[disabled]{cursor:default;pointer-events:none;}
+.usage-meter-readout{
+  display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 var(--sp-1);min-width:0;
+}
+.usage-meter-readout.is-flipping{animation:usage-meter-flip 240ms cubic-bezier(.22,1,.36,1);}
+@keyframes usage-meter-flip{
+  0%{opacity:.45;transform:translateY(3px);}
+  100%{opacity:1;transform:translateY(0);}
+}
+.usage-meter-pct{
+  display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;
+  font-size:var(--ui-caption);font-weight:600;color:var(--brand-accent-text);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.usage-meter-switch-ic{
+  width:12px;height:12px;flex:none;opacity:.72;
+  fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+.usage-meter[data-complete=true] .usage-meter-pct{color:var(--success);}
+.usage-meter[data-empty=true] .usage-meter-pct{color:var(--text-3);}
+.usage-meter-mode-hint{
+  font-size:11px;font-weight:500;color:var(--text-3);
+}
+.usage-meter-track{
+  position:relative;display:block;width:100%;height:7px;border-radius:999px;
+  background:var(--sunken);overflow:hidden;
+}
+.usage-meter-track::after{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1px),
+    rgba(21,27,32,.09) calc(10% - 1px),
+    rgba(21,27,32,.09) 10%
+  );
+}
+:root[data-theme=dark] .usage-meter-track::after{
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1px),
+    rgba(240,242,244,.10) calc(10% - 1px),
+    rgba(240,242,244,.10) 10%
+  );
+}
+.usage-meter-fill{
+  display:block;height:100%;width:var(--meter-pct,0%);border-radius:999px;
+  background:var(--brand-accent);
+  transition:width 480ms cubic-bezier(.22,1,.36,1),background-color 240ms ease;
+}
+.usage-meter[data-complete=true] .usage-meter-fill{background:var(--success);}
+@media(prefers-reduced-motion:reduce){
+  .usage-meter-fill{transition:none;}
+  .usage-meter-readout.is-flipping{animation:none;}
+}
 .course-progress-number{font-size:1.375rem;font-weight:var(--ui-bold);line-height:1.15;color:var(--text);}
+.course-detail-summary .course-progress-number{font-size:1.125rem;}
 .course-overview-card .course-progress-states{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block-start:calc(var(--sp-2) + var(--sp-1) / 2);
 }
@@ -6374,7 +6670,7 @@ onAuthStateChanged(auth,user=>{
   <span id="ghost-dot" class="dot"></span>
   <span id="ghost-name"></span>
 </div>
-<div id="toast-container"></div>
+<div id="toast-container" role="region" aria-label="系統通知"></div>
 <div id="confirm-backdrop">
   <div id="confirm-dialog">
     <div class="makeup-head"><h3 id="confirm-title"></h3><button type="button" class="btn popup-close" aria-label="取消確認" onclick="hideConfirm()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
@@ -7219,6 +7515,15 @@ window.addEventListener('online', () => {
   _isOnline = true;
   console.log('[PWA] Back online');
   flushOfflineQueue();
+  if (typeof toast === 'function') {
+    toast({
+      type: 'info',
+      title: '網路連線已恢復',
+      detail: window._fbUser ? '正在檢查待同步的本機變更' : '已恢復網路連線',
+      key: 'network-state',
+      duration: 3500
+    });
+  }
   // 嘗試 Background Sync（部分瀏覽器支援）
   if (_swReg && 'sync' in _swReg) {
     _swReg.sync.register('sync-state').catch(() => {});
@@ -7228,6 +7533,15 @@ window.addEventListener('offline', () => {
   _isOnline = false;
   console.log('[PWA] Went offline');
   setSyncStatus('offline');
+  if (typeof toast === 'function') {
+    toast({
+      type: 'warning',
+      title: '目前為離線模式',
+      detail: window._fbUser ? '變更會先儲存於本機，恢復連線後同步' : '變更將持續儲存在本機瀏覽器',
+      key: 'network-state',
+      duration: 4500
+    });
+  }
 });
 
 // 3. 安裝橫幅邏輯 ─────────────────────────────────────────────────
@@ -7355,38 +7669,333 @@ const WDAYS=['日','一','二','三','四','五','六'];
 const HOURS=Array.from({length:16},(_,i)=>i+7);
 function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return`${m}月${d}日（週${WDAYS[new Date(y,m-1,d).getDay()]}）`;}
 
-// ── Toast notifications ───────────────────────────────────────────
-function toast(msg,type='',duration=2800,action=null){
-  const c=document.getElementById('toast-container');
-  if(!c)return;
-  const passiveSuccess=type==='success'&&!action;
-  if(passiveSuccess&&[...c.children].some(item=>!item.hasAttribute('data-toast-leaving')&&
-    (item.hasAttribute('data-toast-priority')||item.dataset.toastSuccess===msg)))return;
-  const host=topAppDialog()?.dialog||document.body;
-  if(c.parentElement!==host)host.append(c);
-  const el=document.createElement('div');
-  el.setAttribute('role',type==='warn'||type==='error'?'alert':'status');
-  if(action||type==='warn'||type==='error')el.setAttribute('data-toast-priority','');
-  if(passiveSuccess)el.dataset.toastSuccess=msg;
-  el.className='toast'+(type?' toast-'+type:'');
-  const icons={success:'✓',warn:'⚠️',error:'✕'};
-  if(icons[type]){const ic=document.createElement('span');ic.textContent=icons[type];el.appendChild(ic);}
-  el.appendChild(document.createTextNode(msg));
-  if(action){
-    el.classList.add('toast-with-action');
-    const button=document.createElement('button');
-    button.type='button';button.className='btn btn-sand';button.textContent=action.label;
-    button.addEventListener('click',()=>{action.run();el.remove();},{once:true});
-    el.append(button);
+// ── Status Toaster (V1.8-A.3 · unified native notification system) ──
+const _toastState = (() => {
+  const DEFAULT_MS = 4500;
+  const EXIT_MS = 230;
+  const MAX_QUEUE = 8;
+  const MAX_HIDDEN_ERRORS = 40;
+  const active = [];
+  const pendingQueue = [];
+  const hiddenErrors = [];
+  let seq = 0;
+
+  function maxVisible() {
+    return window.matchMedia('(max-width: 767px)').matches ? 1 : 3;
   }
-  c.appendChild(el);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
-  setTimeout(()=>{
-    el.setAttribute('data-toast-leaving','');
-    el.classList.remove('show');
-    setTimeout(()=>el.remove(),350);
-  },duration);
+
+  const ICONS = {
+    success: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.5 11.4 12.5 4.8"/></svg>',
+    warning: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6 13.7 12.6H2.3L8 2.6Z"/><path d="M8 6.4v2.8"/><path d="M8 11.2h.01"/></svg>',
+    error: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4"/></svg>',
+    info: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 7.3v3.5"/><path d="M8 5.2h.01"/></svg>'
+  };
+
+  function normalizeType(raw) {
+    if (raw === 'warn' || raw === 'warning') return 'warning';
+    if (raw === 'success' || raw === 'error' || raw === 'info') return raw;
+    return 'info';
+  }
+
+  function clearTimers(entry) {
+    if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+    if (entry.exitTimer) { clearTimeout(entry.exitTimer); entry.exitTimer = null; }
+  }
+
+  function schedule(entry) {
+    clearTimers(entry);
+    if (entry.persist || entry.leaving || entry.pointerPaused || entry.focusPaused) return;
+    const ms = Math.max(250, entry.remaining);
+    entry.startedAt = Date.now();
+    entry.timer = setTimeout(() => dismiss(entry), ms);
+  }
+
+  function pause(entry) {
+    if (entry.persist || entry.leaving || !entry.timer) return;
+    const elapsed = Date.now() - entry.startedAt;
+    entry.remaining = Math.max(250, entry.remaining - elapsed);
+    clearTimeout(entry.timer);
+    entry.timer = null;
+  }
+
+  function resume(entry) {
+    if (entry.pointerPaused || entry.focusPaused || entry.persist || entry.leaving) return;
+    schedule(entry);
+  }
+
+  function syncErrorSummary() {
+    for (const e of active) {
+      if (e.summaryWrap) e.summaryWrap.hidden = true;
+    }
+    if (!hiddenErrors.length) return;
+    const anchor = [...active].reverse().find(e => e.persist || e.type === 'error');
+    if (!anchor) return;
+    if (!anchor.summaryWrap) {
+      const wrap = document.createElement('div');
+      wrap.className = 'toast-actions';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'toast-action-btn';
+      toggle.setAttribute('aria-expanded', 'false');
+      const list = document.createElement('ul');
+      list.className = 'toast-error-summary';
+      list.hidden = true;
+      toggle.addEventListener('click', () => {
+        const next = list.hidden;
+        list.hidden = !next;
+        toggle.setAttribute('aria-expanded', String(next));
+      });
+      wrap.append(toggle);
+      anchor.bodyEl.append(wrap, list);
+      anchor.summaryWrap = wrap;
+      anchor.summaryToggle = toggle;
+      anchor.summaryList = list;
+    }
+    anchor.summaryWrap.hidden = false;
+    anchor.summaryToggle.textContent = `另有 ${hiddenErrors.length} 則重要錯誤`;
+    anchor.summaryList.innerHTML = '';
+    for (const item of hiddenErrors) {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = item.title;
+      li.append(strong);
+      if (item.detail) {
+        const span = document.createElement('span');
+        span.textContent = item.detail;
+        li.append(span);
+      }
+      anchor.summaryList.append(li);
+    }
+  }
+
+  function dismiss(entry) {
+    if (!entry || entry.leaving) return;
+    entry.leaving = true;
+    clearTimers(entry);
+    const idx = active.indexOf(entry);
+    if (idx !== -1) active.splice(idx, 1);
+    entry.el.setAttribute('data-toast-leaving', '');
+    entry.el.classList.remove('show');
+    entry.exitTimer = setTimeout(() => {
+      entry.exitTimer = null;
+      entry.el.remove();
+      if (hiddenErrors.length && active.length < maxVisible()) {
+        const nextErr = hiddenErrors.shift();
+        show(nextErr);
+      } else if (pendingQueue.length && active.length < maxVisible()) {
+        const next = pendingQueue.shift();
+        show(next);
+      }
+      syncErrorSummary();
+    }, EXIT_MS);
+    syncErrorSummary();
+  }
+
+  function syncHost(c) {
+    const host = (typeof topAppDialog === 'function' && topAppDialog()?.dialog) || document.body;
+    if (c.parentElement !== host) host.append(c);
+  }
+
+  function enforceLimit(incomingImportant, opts) {
+    const cap = maxVisible();
+    while (active.length >= cap) {
+      const victim = active.find(e => !e.persist && e.type !== 'error')
+        || (incomingImportant ? active.find(e => !e.persist) : null);
+      if (!victim) {
+        if (incomingImportant) {
+          if (!hiddenErrors.some(h => h.key === opts.key)) {
+            if (hiddenErrors.length >= MAX_HIDDEN_ERRORS) hiddenErrors.shift();
+            hiddenErrors.push(opts);
+          }
+          syncErrorSummary();
+        } else if (pendingQueue.length < MAX_QUEUE && !pendingQueue.some(q => q.key === opts.key)) {
+          pendingQueue.push(opts);
+        }
+        return false;
+      }
+      dismiss(victim);
+    }
+    return true;
+  }
+
+  function show(input, typeArg = '', durationArg = DEFAULT_MS, actionArg = null) {
+    const c = document.getElementById('toast-container');
+    if (!c) return null;
+    syncHost(c);
+
+    const opts = (input && typeof input === 'object')
+      ? { ...input }
+      : { title: String(input ?? ''), type: typeArg, duration: durationArg, action: actionArg };
+
+    const type = normalizeType(opts.type);
+    const title = String(opts.title ?? opts.msg ?? '').trim();
+    if (!title) return null;
+    const detail = opts.detail ? String(opts.detail).trim() : '';
+    const action = opts.action || null;
+    const persist = opts.persist === true;
+    const duration = typeof opts.duration === 'number' && opts.duration > 0 ? opts.duration : DEFAULT_MS;
+    const key = opts.key ? String(opts.key) : `${type}::${title}::${detail}`;
+    const normalized = { type, title, detail, action, persist, duration, key };
+
+    // Deduplicate / merge identical or same-key active notification
+    const existing = active.find(e => !e.leaving && e.key === key);
+    if (existing) {
+      existing.type = type;
+      existing.persist = persist;
+      existing.remaining = duration;
+      existing.count += 1;
+      existing.el.className = `toast toast-${type} show${action ? ' toast-with-action' : ''}`;
+      existing.el.setAttribute('role', (type === 'error' || type === 'warning') ? 'alert' : 'status');
+      existing.iconEl.innerHTML = ICONS[type];
+      existing.titleEl.textContent = title;
+      if (detail) {
+        existing.detailEl.textContent = detail;
+        existing.detailEl.hidden = false;
+      } else {
+        existing.detailEl.textContent = '';
+        existing.detailEl.hidden = true;
+      }
+      if (existing.count > 1 && !opts.key) {
+        existing.countEl.textContent = `×${existing.count}`;
+        existing.countEl.hidden = false;
+      } else {
+        existing.countEl.hidden = true;
+      }
+      if (persist) {
+        clearTimers(existing);
+      } else {
+        schedule(existing);
+      }
+      return { dismiss: () => dismiss(existing), id: existing.id };
+    }
+
+    const important = persist || type === 'error';
+    if (!enforceLimit(important, normalized)) return null;
+
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}${action ? ' toast-with-action' : ''}`;
+    el.setAttribute('role', (type === 'error' || type === 'warning') ? 'alert' : 'status');
+    el.dataset.toastId = String(++seq);
+    if (important) el.setAttribute('data-toast-priority', '');
+
+    const iconEl = document.createElement('span');
+    iconEl.className = 'toast-icon';
+    iconEl.innerHTML = ICONS[type];
+
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'toast-title-row';
+
+    const titleEl = document.createElement('p');
+    titleEl.className = 'toast-title';
+    titleEl.textContent = title;
+
+    const countEl = document.createElement('span');
+    countEl.className = 'toast-count';
+    countEl.hidden = true;
+
+    titleRow.append(titleEl, countEl);
+    body.append(titleRow);
+
+    const detailEl = document.createElement('p');
+    detailEl.className = 'toast-detail';
+    if (detail) {
+      detailEl.textContent = detail;
+    } else {
+      detailEl.hidden = true;
+    }
+    body.append(detailEl);
+
+    const entry = {
+      id: seq, key, type, persist, remaining: duration, startedAt: 0,
+      timer: null, exitTimer: null, leaving: false, count: 1,
+      pointerPaused: false, focusPaused: false,
+      el, iconEl, bodyEl: body, titleEl, detailEl, countEl,
+      summaryWrap: null, summaryToggle: null, summaryList: null
+    };
+
+    if (action && action.label && typeof action.run === 'function') {
+      const actions = document.createElement('div');
+      actions.className = 'toast-actions';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action-btn';
+      btn.textContent = action.label;
+      btn.addEventListener('click', () => { action.run(); dismiss(entry); }, { once: true });
+      actions.append(btn);
+      body.append(actions);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', '關閉通知');
+    closeBtn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>';
+    closeBtn.addEventListener('click', () => dismiss(entry));
+
+    el.append(iconEl, body, closeBtn);
+
+    el.addEventListener('pointerenter', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      entry.pointerPaused = true;
+      pause(entry);
+    });
+    el.addEventListener('pointerleave', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      entry.pointerPaused = false;
+      resume(entry);
+    });
+    el.addEventListener('focusin', () => {
+      entry.focusPaused = true;
+      pause(entry);
+    });
+    el.addEventListener('focusout', (ev) => {
+      if (!el.contains(ev.relatedTarget)) {
+        entry.focusPaused = false;
+        resume(entry);
+      }
+    });
+
+    active.push(entry);
+    c.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!entry.leaving) el.classList.add('show');
+    }));
+    schedule(entry);
+    syncErrorSummary();
+
+    return { dismiss: () => dismiss(entry), id: entry.id };
+  }
+
+  function clearAll() {
+    hiddenErrors.length = 0;
+    pendingQueue.length = 0;
+    for (const entry of [...active]) dismiss(entry);
+  }
+
+  window.addEventListener('pagehide', () => {
+    for (const entry of active) clearTimers(entry);
+  });
+
+  return {
+    show, clearAll,
+    activeCount: () => active.length,
+    hiddenErrorCount: () => hiddenErrors.length,
+    queuedCount: () => pendingQueue.length
+  };
+})();
+
+function toast(msg, type = '', duration = 4500, action = null) {
+  return _toastState.show(msg, type, duration, action);
 }
+toast.clearAll = _toastState.clearAll;
+toast.activeCount = _toastState.activeCount;
+toast.hiddenErrorCount = _toastState.hiddenErrorCount;
+toast.queuedCount = _toastState.queuedCount;
+window.toast = toast;
+window.statusToast = toast;
 
 // ── Confirm dialog (replaces native confirm) ──────────────────────
 let _confirmOpener=null;
@@ -7443,7 +8052,14 @@ function applyPayload(d){
 function saveState({requireLocal=false}={}){
   checkRepeatUndoLessons();
   // 永遠先存本機
-  try { localStorage.setItem(LS, JSON.stringify(statePayload())); } catch(e) {if(requireLocal)throw e;}
+  let localSaved = true;
+  try {
+    localStorage.setItem(LS, JSON.stringify(statePayload()));
+  } catch(e) {
+    localSaved = false;
+    toast({ type: 'error', title: '本機儲存失敗', detail: '請確認瀏覽器儲存空間是否足夠', persist: true, key: 'local-save-error' });
+    if(requireLocal)throw e;
+  }
 
   if (!window._fbUser || !window._fb || _syncPaused) {
     // 未登入或被暫停：若已登入但離線，存到離線佇列
@@ -7451,14 +8067,14 @@ function saveState({requireLocal=false}={}){
       setOfflineQueue(statePayload());
       setSyncStatus('offline');
     }
-    return;
+    return localSaved;
   }
 
   if (!_isOnline) {
     // 登入了但離線：存佇列，等上線再 flush
     setOfflineQueue(statePayload());
     setSyncStatus('offline');
-    return;
+    return localSaved;
   }
 
   // 在線且已登入：直接同步
@@ -7473,6 +8089,7 @@ function saveState({requireLocal=false}={}){
       setOfflineQueue(statePayload());
       setSyncStatus('error');
     });
+  return localSaved;
 }
 function loadState(){
   try{
@@ -7529,11 +8146,20 @@ window.onFirebaseLogout=function(){
   setSyncStatus('offline');
 };
 
+let _lastSyncToastState=null;
 function setSyncStatus(s){
   const dot=document.getElementById('account-sync-dot');
   const lbl=document.getElementById('account-sync-label');
   dot.className='sync-dot '+s;
   lbl.textContent={synced:'已同步 ✓',syncing:'同步中…',offline:'本機',error:'同步失敗'}[s]||'';
+  if(window._fbUser){
+    if(_lastSyncToastState==='syncing'&&s==='synced'){
+      toast({type:'success',title:'雲端已同步',detail:'最新進度已完成雲端備份',key:'cloud-sync',duration:3500});
+    }else if(s==='error'&&_lastSyncToastState!=='error'){
+      toast({type:'error',title:'雲端同步失敗',detail:'變更已保留在本機，稍後可重試同步',key:'cloud-sync',persist:true});
+    }
+  }
+  _lastSyncToastState=s;
 }
 // ── Firebase Setup Guide ──────────────────────────────────────────
 function showFirebaseSetup(){
@@ -7679,8 +8305,8 @@ backupConfirm.addEventListener('click',()=>{
   S.notes=d.notes||{};
   S.cid=d.cid||1;S.eid=d.eid||1;colorCursor=d.colorCursor||0;
   invalidateEntriesCache();
-  saveState();render();
-  toast('匯入成功','success');
+  const saved=saveState();render();
+  if(saved)toast('匯入成功','success');
 });
 function openModal(title,desc,btns,taVal,htmlBody,extraHtml){
   document.getElementById('modal-title').textContent=title;
@@ -7750,7 +8376,7 @@ function addCourse(event){
   syncNewExamScope();
   updateNewCourseRange();
   nameInput.focus();
-  saveState();render();
+  const saved=saveState();render();
   // Mark the last card as new for animation
   requestAnimationFrame(()=>{
     const cards=document.querySelectorAll('#course-list .course-card');
@@ -7762,7 +8388,7 @@ function addCourse(event){
     if(repeatAfterCreate)$id('day-repeat-details').open=true;
     openPhoneCourse('schedule');
   }else if(repeatAfterCreate)openPhoneCourse('repeat',id);
-  toast(`已新增「${name}」（${total} 堂）`,'success');
+  if(saved)toast(`已新增「${name}」（${total} 堂）`,'success');
 }
 function deleteCourse(id){
   const c=course(id);if(!c)return;
@@ -7774,8 +8400,8 @@ function deleteCourse(id){
       S.courses=S.courses.filter(c=>c.id!==id);
       delete S.notes[id];
       invalidateEntriesCache();
-      saveState();render();
-      toast(`已刪除「${c.name}」`);
+      const saved=saveState();render();
+      if(saved)toast(`已刪除「${c.name}」`);
     },
     '刪除'
   );
@@ -8024,8 +8650,8 @@ function editCourse(id){
       const name=$id('edit-name').value.trim();
       if(!name){toast('請輸入科目名稱','warn');$id('edit-name').focus();return;}
       Object.assign(current,range,{name});
-      saveState();render();closeModal();
-      toast('已更新「'+name+'」','success');
+      const saved=saveState();render();closeModal();
+      if(saved)toast('已更新「'+name+'」','success');
     }},
     {label:'取消',action:closeModal}
   ],null,null,
@@ -8256,10 +8882,10 @@ function toggleDone(date,eid){
   if(!ev)return;
   ev.done=!ev.done;
   invalidateEntriesCache();
-  saveState();render();
+  const saved=saveState();render();
   // Trigger completion pop animation on the just-checked element
   if(ev.done){
-    toast('✓ 完成','success',1800);
+    if(saved)toast('✓ 完成','success',1800);
     requestAnimationFrame(()=>{
       document.querySelectorAll('.done-check.checked').forEach(el=>{
         el.classList.add('just-done');
@@ -9237,22 +9863,75 @@ function courseLessonRange(c){
   const start=c.lessonStart??1;
   return '第 '+start+'–'+(c.lessonEnd??(start+c.total-1))+' 堂';
 }
-function courseProgressMarkup(c,overview=false){
-  const done=completed(c),unfinished=Math.max(0,c.total-done),unplanned=remaining(c);
-  const progress=c.total>0?Math.min(100,Math.round(done/c.total*100)):0;
-  const count=overview?`<b class="course-progress-number">${done} / ${c.total}</b> <span>堂完成</span>`:`完成 ${done}／${c.total} 堂`;
-  return `<span class="course-progress-count">${count}</span>
-    <span class="wide-course-progress" aria-hidden="true" style="--course-progress:${progress}%"></span>
-    <span class="course-progress-states">${unfinished?
-      `<span>尚未完成 ${unfinished} 堂</span><span>${unplanned?`未排 ${unplanned} 堂`:'已排滿'}</span>`:
-      '<span class="course-all-complete">全部完成</span>'}</span>`;
+// V1.8-A.2 Usage Meters: display-only per-course toggle state (never persisted or synced)
+const usageMeterMode = new Map();
+function courseMeterStats(c) {
+  const total = Math.max(0, Number(c.total) || 0);
+  const done = Math.min(total, Math.max(0, completed(c)));
+  const unfinished = Math.max(0, total - done);
+  const scheduled = allEntries(c.id).length;
+  const unplanned = remaining(c);
+  const scheduledPending = Math.max(0, scheduled - done);
+  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  const complete = total > 0 && unfinished === 0;
+  return { total, done, unfinished, scheduled, unplanned, scheduledPending, pct, complete };
 }
+const USAGE_SWITCH_ICON='<svg class="usage-meter-switch-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9m0-9L3.5 5.5m2-2 2 2m3 7v-9m0 9-2-2m2 2 2-2"/></svg>';
+function courseMeterReadoutHtml(s, mode) {
+  if (s.total === 0) {
+    return `<span class="usage-meter-readout"><b class="course-progress-number">0</b><span>尚無課堂</span></span><span class="usage-meter-pct">—</span>`;
+  }
+  if (mode === 'remaining') {
+    return `<span class="usage-meter-readout"><b class="course-progress-number">${s.unfinished}</b><span>堂未完成</span></span><span class="usage-meter-pct">完成 ${s.pct}%${USAGE_SWITCH_ICON}</span>`;
+  }
+  return `<span class="usage-meter-readout"><b class="course-progress-number">${s.done} / ${s.total}</b><span>堂完成</span></span><span class="usage-meter-pct">完成 ${s.pct}%${USAGE_SWITCH_ICON}</span>`;
+}
+function courseProgressMarkup(c, overview = false) {
+  const s = courseMeterStats(c);
+  const mode = s.total > 0 && usageMeterMode.get(c.id) === 'remaining' ? 'remaining' : 'done';
+  const ariaLabel = s.total === 0
+    ? `${c.name} 尚無課堂`
+    : `${c.name} 進度：已完成 ${s.done} / ${s.total} 堂（${s.pct}%），尚餘 ${s.unfinished} 堂。點按切換顯示已完成或剩餘堂數`;
+  const statesHtml = s.total === 0
+    ? '<span>尚未設定堂數</span><span>—</span>'
+    : s.complete
+      ? '<span class="course-all-complete">全部完成</span><span>已排滿</span>'
+      : `<span>${s.scheduledPending > 0 ? `已排待上 ${s.scheduledPending} 堂` : `尚未完成 ${s.unfinished} 堂`}</span><span>${s.unplanned ? `未排 ${s.unplanned} 堂` : '已排滿'}</span>`;
+  return `<div class="usage-meter" data-usage-meter="${esc(c.id)}" data-complete="${s.complete}" data-empty="${s.total === 0}">
+    <button type="button" class="usage-meter-toggle" data-usage-meter-toggle="${esc(c.id)}" aria-pressed="${mode === 'remaining'}" aria-label="${esc(ariaLabel)}"${s.total === 0 ? ' disabled' : ''}>${courseMeterReadoutHtml(s, mode)}</button>
+    <span class="usage-meter-track" role="progressbar" aria-label="${esc(c.name)} 完成進度" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.done}" aria-valuetext="${s.total > 0 ? `${s.pct}%` : '尚無課堂'}"><span class="usage-meter-fill" style="--meter-pct:${s.pct}%"></span></span>
+  </div>
+  <span class="course-progress-states">${statesHtml}</span>`;
+}
+function toggleUsageMeter(courseId) {
+  const c = course(courseId);
+  if (!c) return;
+  const s = courseMeterStats(c);
+  if (s.total === 0) return;
+  const next = usageMeterMode.get(courseId) === 'remaining' ? 'done' : 'remaining';
+  usageMeterMode.set(courseId, next);
+  for (const btn of document.querySelectorAll(`[data-usage-meter-toggle="${CSS.escape(courseId)}"]`)) {
+    btn.setAttribute('aria-pressed', String(next === 'remaining'));
+    btn.innerHTML = courseMeterReadoutHtml(s, next);
+    const readout = btn.querySelector('.usage-meter-readout');
+    if (readout) {
+      readout.classList.add('is-flipping');
+      setTimeout(() => readout.classList.remove('is-flipping'), 260);
+    }
+  }
+}
+document.addEventListener('click', event => {
+  const toggle = event.target.closest('[data-usage-meter-toggle]');
+  if (!toggle) return;
+  event.stopPropagation();
+  toggleUsageMeter(toggle.dataset.usageMeterToggle);
+});
 function renderWideCourses(){
   const mobile=isMobile(),list=mobile?mobileCourses:wideCourses;
   const courses=mobile&&!S.courseListExpanded?S.courses.slice(0,COURSE_PREVIEW):S.courses;
-  const rows=courses.map(c=>`<li><button class="wide-course-row course-overview-card" type="button" data-wide-course="${esc(c.id)}" ${mobile?'aria-controls="mobile-course-detail"':'aria-haspopup="dialog"'} ${mobile&&remaining(c)>0?`draggable="true" ondragstart="dragStart(event,'${esc(c.id)}')" ondragend="dragEnd(event)"`:''} style="--course-mark:${esc(c.color)}">
-    <span class="course-overview-head"><strong class="course-overview-name">${esc(c.name)}</strong>${courseEntryArrow}</span>
-    ${courseProgressMarkup(c,true)}</button></li>`).join('');
+  const rows=courses.map(c=>`<li><article class="wide-course-row course-overview-card" data-course-card="${esc(c.id)}" ${mobile&&remaining(c)>0?`draggable="true" ondragstart="dragStart(event,'${esc(c.id)}')" ondragend="dragEnd(event)"`:''} style="--course-mark:${esc(c.color)}">
+    <button class="course-card-open" type="button" data-wide-course="${esc(c.id)}" ${mobile?'aria-controls="mobile-course-detail"':'aria-haspopup="dialog"'}><span class="course-overview-head"><strong class="course-overview-name">${esc(c.name)}</strong>${courseEntryArrow}</span></button>
+    ${courseProgressMarkup(c,true)}</article></li>`).join('');
   const footer=mobile&&S.courses.length>COURSE_PREVIEW?`<li class="course-list-footer"><button class="course-expand-btn" onclick="toggleCourseList()">${S.courseListExpanded?'收起':'查看全部（共 '+S.courses.length+' 門）'}</button></li>`:'';
   const empty=`<li class="course-list-empty"><button type="button" class="btn btn-primary" id="${mobile?'phone':'wide'}-first-course" aria-haspopup="dialog">新增第一門課程</button></li>`;
   const markup=rows?rows+footer:empty;
@@ -9336,8 +10015,9 @@ function closeWideCourse(){
 }
 bindWideDialog(wideCourse,dismissWideCourse);
 function openCourseFromOverview(event){
-  const row=event.target.closest('[data-wide-course]');
-  if(row)openWideCourse(row.dataset.wideCourse);
+  if(event.target.closest('[data-usage-meter-toggle]'))return;
+  const row=event.target.closest('[data-wide-course]')||event.target.closest('[data-course-card]');
+  if(row)openWideCourse(row.dataset.wideCourse||row.dataset.courseCard);
   else if(event.target.closest('#wide-first-course'))openWideCourse(null,'add');
 }
 wideCourses.addEventListener('click',openCourseFromOverview);
@@ -9578,8 +10258,8 @@ function tapCell(date){
   if(!c||remaining(c)<=0){S.tapCourseId=null;renderTodo();renderCalendar();return false;}
   S.tapCourseId=null; // consume the selection before saving or rendering
   addEvent(date,c.id,'');S.selectedDate=date;
-  saveState();render();mobileTab('day','detail');
-  if(isCalendarCourseHidden(c.id))toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
+  const saved=saveState();render();mobileTab('day','detail');
+  if(saved&&isCalendarCourseHidden(c.id))toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
   return true;
 }
 
@@ -10365,14 +11045,15 @@ function submitQuickInput(parsed,dates){
   S.courses.push({id,name:parsed.name,total:parsed.total,color,examDate:'',lessonStart:1,lessonEnd:parsed.total});
 
   for(const date of dates)addEvent(date,id,parsed.time);
-  if(dates.length){
-    toast(calendarScheduleMessage(`「${parsed.name}」已排入 ${dates.length} 堂（每週${WDAYS[parsed.wday]}）`,id),'success',3500);
-  }else{
-    toast(`已新增「${parsed.name}」（${parsed.total} 堂）`,'success');
-  }
-
   invalidateEntriesCache();
-  saveState();render();
+  const saved=saveState();render();
+  if(saved){
+    if(dates.length){
+      toast(calendarScheduleMessage(`「${parsed.name}」已排入 ${dates.length} 堂（每週${WDAYS[parsed.wday]}）`,id),'success',3500);
+    }else{
+      toast(`已新增「${parsed.name}」（${parsed.total} 堂）`,'success');
+    }
+  }
   if(calendarCourseFormsMoved)openPhoneCourse('schedule');
   requestAnimationFrame(()=>{
     const cards=document.querySelectorAll('#course-list .course-card');
@@ -11796,9 +12477,9 @@ function drop(e,date,time=''){
   e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drag-over');
   const c=course(S.dragCourseId);if(!c||remaining(c)<=0)return;
   S.dragCourseId=null;ghost.classList.remove('active');
-  addEvent(date,c.id,time);S.selectedDate=date;saveState();render();
+  addEvent(date,c.id,time);S.selectedDate=date;const saved=saveState();render();
   if(usesDayDialog())openDayPanel();
-  if(isCalendarCourseHidden(c.id))toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
+  if(saved&&isCalendarCourseHidden(c.id))toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
 }
 
 // ── Pointer Events drag：iPad / 平板觸控支援（升級版）──────────────
@@ -11933,9 +12614,9 @@ function dropWithAnimation(cellEl,date,time){
   // 寫入資料
   addEvent(date,c.id,time||'');
   S.selectedDate=date;
-  saveState();render();
+  const saved=saveState();render();
   if(usesDayDialog())openDayPanel();
-  if(isCalendarCourseHidden(c.id)){
+  if(saved&&isCalendarCourseHidden(c.id)){
     toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
     return;
   }
@@ -13447,7 +14128,7 @@ const studyRoom=(()=>{
     try{saveLearning(data,answer,move,roundOperation);return true;}
     catch{
       data=structuredClone(lastSaved);
-      toast('無法儲存學習資料，請確認瀏覽器的儲存空間。','warn');
+      toast({type:'error',title:'無法儲存學習資料',detail:'請確認瀏覽器的儲存空間後重試',persist:true,key:'learning-save-error'});
       return false;
     }
   }
@@ -14808,7 +15489,7 @@ const batchDialog=$id('study-batch');
       root.querySelector('[data-study-action=paper-batch]')?.focus({preventScroll:true});
     }
     else{filters={subject,chapter};go('library');}
-    toast('已匯入 '+points.length+' 題','success');
+    toast({type:'success',title:'已匯入 '+points.length+' 題',detail:'已儲存至本機題庫',key:'study-import'});
   });
   function editor(){
     const p=editing?point(editing):null;
@@ -18036,6 +18717,12 @@ todayTaskView=(()=>{
     status.textContent=saved?'':action==='create'
       ?'無法儲存到本機，請檢查瀏覽器的儲存空間或其他分頁的登入狀態後重試。'
       :'無法儲存，請重試。';
+    if(!saved){
+      toast({type:'error',title:'無法儲存任務',detail:'請檢查瀏覽器儲存空間或重試',persist:true,key:'today-task-error'});
+    }else if(action==='create'||action==='edit'||action==='delete'){
+      const titles={create:'已新增任務',edit:'已更新任務',delete:'已移除任務'};
+      toast({type:'success',title:titles[action],detail:'已儲存至本機',key:'today-task-'+action,duration:3500});
+    }
     return saved;
   }
   function toggleTask(section,item,button){

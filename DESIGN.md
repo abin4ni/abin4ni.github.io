@@ -251,6 +251,22 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - 品牌字標（`.brand-lockup`）沿用 `var(--sans)`、`620` Semibold、字距 `-0.022em`；桌面／iPad 採 `26px` Logo＋`16.5px` 字級（間距 `8px`）、手機 `24px`＋`15.5px`（左內距 `14px`）、320px 極窄手機保留 `22px` Logo 不隱藏。
 - 由同一 Dot C 向量母檔統一全平台圖示：`favicon.svg`（支援 `prefers-color-scheme: dark`）、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`（80% 圓形安全區）、`apple-touch-icon.png`（`180×180` 冷石墨 `#1C1E21` 滿版實底），`sw.js` 快取升級至 `course-tracker-v19`。
 
+### V1.8-A.1 Status Toaster（全站操作通知）
+
+- 原地升級既有 `#toast-container` 與 `toast()`（支援結構化選項並向下相容原簽名，無第二套平行通知系統），採 Cadenza Frosted Modular 中性霧面卡片（圓角 `22px`、淺色 `rgba(251,252,253,.90)`、深色 `rgba(41,44,48,.92)`、僅 24×24 狀態圓標使用語意色：`--success`／`--warn-c`／`--danger-c`／`--brand-accent-text`）。
+- 手機浮動於 Header 下方、iPad／桌面浮動於右下角（PWA 安裝橫幅開啟時自動上移避讓）；支援四種狀態、預設 `4500ms`、最多同時 3 則且保護持續性錯誤不被淘汰、重複合併 `×N`、獨立 Hover／鍵盤焦點暫停（純 `setTimeout` 無 per-frame RAF）、手動關閉、`role="status"/"alert"`、`prefers-reduced-motion` 與 `prefers-reduced-transparency` 備援。
+
+### V1.8-A.2 Usage Meters（課程進度呈現與微互動）
+
+- 導入於「我的課程」卡片與「課程詳情」總覽，共用 `courseMeterStats()`／`courseProgressMarkup()`：採 `7px` 低調 10% 刻度式進度條（Mist Teal `var(--brand-accent)` 填充、`100%` 轉為成功色 `var(--success)`、`480ms` 寬度過渡）與 `tabular-nums` 等寬數字，明確區分已完成、已排待上、未排與全部完成，總數為 `0` 時顯示 `0 尚無課堂`（無 `NaN`）。
+- 卡片外層改為 `<article>` 分離標題導覽按鈕（`.course-card-open`）與獨立進度切換鈕（`.usage-meter-toggle`），避免巢狀 `<button>` 與誤觸詳情；點按可依 `course.id` 於純記憶體切換「已完成／總數」與「剩餘數量」（`240ms` 切換微動效、支援鍵盤／觸控／`prefers-reduced-motion`，不更動任何學習資料）。
+
+### V1.8-A.3 二次審查精修（Status Toaster 避讓與 Usage Meters 語意統一）
+
+- **Status Toaster**：手機（`<= 767px`）改為底部導覽列上方單則展開（`bottom: calc(var(--bot-h) + 8px)`，PWA 提示顯示時上移、Top Layer dialog 內貼底、軟鍵盤開啟時切回 Header 下方），不遮擋行事曆標題與週進度；桌面／iPad 維持右下角最多 3 則並統一 `344px` 寬度、淺色陰影收斂約 20%。
+- **儲存與錯誤保護**：移除 `_localSaveFailedAt` 時間式補救，改由 `saveState()` 回傳 `boolean` 供呼叫點決定是否發送成功通知；重要錯誤超過可見上限時收入 `hiddenErrors` 並於最新錯誤卡提供「`另有 N 則重要錯誤`」可展開清單。
+- **Usage Meters**：已完成與未完成模式右側皆統一顯示「`完成 X%`」並附帶低干擾雙向切換小圖示（`.usage-meter-switch-ic`），與進度條語意完全一致。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
