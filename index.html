@@ -3306,7 +3306,15 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 .study-list-buttons{display:flex;gap:4px;margin-left:auto;}
 .study-list-item h3,.study-copy{overflow-wrap:anywhere;white-space:pre-wrap;}
 .study-copy{margin:8px 0 12px;}
-.study-reference{padding:12px;margin-top:12px;background:var(--card-2);border-radius:var(--r);}
+.study-reference{padding:var(--sp-3);margin:0;background:var(--card-2);border-radius:var(--r-sm);}
+.study-reference h3{margin:0 0 var(--sp-1);font-size:var(--ui-label);line-height:var(--ui-section-leading);}
+.study-reference .study-copy{margin:0;max-inline-size:36em;white-space:pre-wrap;overflow-wrap:anywhere;}
+.study-reference .study-copy + h3{margin-block-start:var(--sp-3);}
+.study-session-card{display:grid;gap:var(--sp-3);border-radius:var(--card-radius,28px);}
+.study-session-meta{margin:0;font-variant-numeric:tabular-nums;}
+.study-session-question{margin:0;font-size:var(--ui-section);font-weight:var(--ui-bold);line-height:var(--ui-title-leading);white-space:pre-wrap;overflow-wrap:anywhere;}
+.study-session-card .study-copy{max-inline-size:36em;white-space:pre-wrap;overflow-wrap:anywhere;}
+.study-session-actions{margin-block-start:var(--sp-1);padding-block-start:var(--sp-3);border-block-start:1px solid var(--border-lt);}
 .study-status{border-radius:var(--r-pill);padding:2px 8px;background:var(--sunken);color:var(--text-2);}
 .study-status.weak{background:var(--warn-bg);color:var(--warn-c);}
 .study-status.mastered{background:var(--done-bg);color:var(--done-c);}
@@ -15441,7 +15449,11 @@ const batchDialog=$id('study-batch');
     const {mode,index,queue,phase,answer}=session;
     const cards=mode==='cards',interactive=interactiveQuestionMap(session);
     const savedResult=interactive?session.results.find(result=>result.id===p.id):null;
-    const reference='<div class="study-reference"><h3>參考答案</h3><p class="study-copy">'+esc(savedResult?.reference??p.answer)+'</p>'+
+    const reference=answer&&!cards?
+      '<div class="paper-review-answers"><div><h3>你的答案</h3><p class="study-copy">'+esc(answer)+'</p></div>'+
+      '<div><h3>參考答案</h3><p class="study-copy">'+esc(savedResult?.reference??p.answer)+'</p></div></div>'+
+      (p.explanation?'<div class="study-reference"><h3>解析</h3><p class="study-copy">'+esc(p.explanation)+'</p></div>':''):
+      '<div class="study-reference"><h3>參考答案</h3><p class="study-copy">'+esc(savedResult?.reference??p.answer)+'</p>'+
       (p.explanation?'<h3>解析</h3><p class="study-copy">'+esc(p.explanation)+'</p>':'')+'</div>';
     const isPaperAnswer=!!session.paperId&&phase==='question'&&!cards;
     const progress=(index+1)+'／'+queue.length;
@@ -15452,25 +15464,24 @@ const batchDialog=$id('study-batch');
         'id="paper-exam-progress" aria-haspopup="dialog" aria-controls="paper-exam-map-dialog" aria-expanded="'+examMapDialog.open+'"')+
       '<span class="study-meta">'+(p.number?'第 '+esc(p.number)+' 題 · ':'')+esc(p.subject)+'</span>'+
       action(uncertaintyButton(Boolean(session.practiceMarks?.[p.id])),'paper-practice-mark',false,
-        'aria-pressed="'+Boolean(session.practiceMarks?.[p.id])+'"')+'</div>':'<p class="study-meta">'+meta+'</p>';
-    let body=(isPaperAnswer?'<form id="study-answer-form">':'')+progressBar+(session.wrongBook?'<p class="study-meta">'+esc(sourceLabel(p))+'</p>':'')+questionContext(p,!!session.paperId)+'<h3 class="study-copy">'+esc(p.question)+'</h3>'+(p.source?'<p class="study-meta">'+esc(p.source)+'</p>':'');
+        'aria-pressed="'+Boolean(session.practiceMarks?.[p.id])+'"')+'</div>':'<p class="study-meta study-session-meta">'+meta+'</p>';
+    let body=(isPaperAnswer?'<form id="study-answer-form">':'')+progressBar+(session.wrongBook?'<p class="study-meta study-session-meta">'+esc(sourceLabel(p))+'</p>':'')+questionContext(p,!!session.paperId)+'<h3 class="study-session-question">'+esc(p.question)+'</h3>'+(p.source?'<p class="study-meta study-session-meta">'+esc(p.source)+'</p>':'');
     if(phase==='question'){
       body+=cards?'<div class="study-actions">'+action('翻面','flip',true)+'</div>':
         (isPaperAnswer?'':'<form id="study-answer-form">')+answerField(p,answer,true)+
         '<p class="study-error" role="alert"></p><div class="study-actions'+(isPaperAnswer?' paper-answer-actions':'')+'">'+action(session.origin==='today'||session.paperId||session.paperMix?'跳過':'直接看答案','view')+
         '<button class="btn btn-primary">送出答案</button></div></form>';
     }else{
-      if(answer)body+='<p class="study-meta">你的答案</p><p class="study-copy">'+esc(answer)+'</p>';
       body+=reference;
       if(session.paperId||session.paperMix)body+=choiceList(p)+collectionAction(p);
-      if(phase==='grade')body+='<div class="study-actions">'+action('沒答出來','missed')+action('部分答對','partial')+action('答對','correct',true)+'</div>';
+      if(phase==='grade')body+='<div class="study-actions study-session-actions">'+action('沒答出來','missed')+action('部分答對','partial')+action('答對','correct',true)+'</div>';
       else{
-        if(!cards)body+='<p class="study-meta" role="status">'+(outcomes[session.results.find(r=>r.id===p.id)?.outcome]??'')+'</p>';
+        if(!cards)body+='<p class="study-meta study-session-meta" role="status">'+(outcomes[session.results.find(r=>r.id===p.id)?.outcome]??'')+'</p>';
         const final=interactive?nextInteractiveIndex(session)===queue.length:session.origin==='today'?queue.every(id=>session.results.some(result=>result.id===id)):index+1===queue.length;
-        body+='<div class="study-actions">'+action(final?(session.paperId?'交卷':'查看結果'):'下一題','next',true)+'</div>';
+        body+='<div class="study-actions study-session-actions">'+action(final?(session.paperId?'交卷':'查看結果'):'下一題','next',true)+'</div>';
       }
     }
-    draw(cards?'字卡複習':session.paperId||session.paperMix?'考古題練習':'互動練習','<div class="study-surface">'+body+'</div>',session.libraryReturn?'library-return':true);
+    draw(cards?'字卡複習':session.paperId||session.paperMix?'考古題練習':'互動練習','<div class="study-surface study-session-card">'+body+'</div>',session.libraryReturn?'library-return':true);
     if(examMapDialog.open){examMapTrigger=$id('paper-exam-progress');updatePaperQuestionMap();}
   }
 
@@ -16080,7 +16091,7 @@ const batchDialog=$id('study-batch');
       canReturnToday?action(fromToday?'回到今日':'返回今日','today-back',!retryCount):
       session?.wrongBook?action('返回錯題本','paper-wrong-return',!retryCount):
       session?.paperMix?action('返回混合刷題','paper-mix-return',!retryCount):action(subjectNames().includes(roundSubject())?'返回科目':'返回學習室','subject-back',!retryCount);
-    draw('練習結果','<div class="study-surface">'+
+    draw('練習結果','<div class="study-surface study-session-card">'+
       (fromToday?'<p class="study-meta study-brief-summary">今日備考 · '+esc(session.subject||'')+'　完成 '+r.length+' 題</p>':'')+
       roundCounts(r,fromToday||Boolean(session?.paperMix))+
       (earlier.length?'<details class="study-supplements study-previous-results"><summary>查看先前輪次結果</summary>'+
