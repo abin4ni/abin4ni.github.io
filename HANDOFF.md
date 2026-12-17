@@ -931,3 +931,9 @@
 - 僅精修 `index.html` 淺色 CSS Token 與局部狀態規則（`+51 / -13` 行），引入 StudyOS 專屬 Mist Teal 點綴色票（`--brand-accent-text: #356B6D`、`--brand-accent: #58918F`、`--brand-accent-subtle: #DFECEB`），保留原有高級灰白基底（`#E9EDF2`、`#FBFCFD`、`#DCE3E7`、`#151B20`）、冷灰膠囊（`#CDD7E0`）、科目識別色、V1.4.3 玻璃彈窗、滑動膠囊物理動畫與既有深色模式（Dark Accent `#80AAA7` 留待 V1.7-B）。
 - 全數移除淺色 CSS 中的舊青檸品牌色（`#CBE942`、`#DEE9CA`、`#D4E1BD`、`#3E491E`，殘留數 `0`），並將作答選取（中性灰 `#EEF2F5`＋細青藍邊 `#58918F`）、題號表已作答（`#E8EDF0`）、當前題號（`#DCE3E7`＋2px `#151B20`）、△ 不確定（柔和琥珀 `#9A6518`／`#F8EBD1`）、答對（低彩度綠 `#276D4A`／`#E3F0E8`）與答錯（低彩度紅 `#A33129`／`#FBE7E2`）明確分離，所有文字與非文字 UI 均通過 WCAG 2.2 AA sRGB 對比檢核。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `1440×900`（全站淺色＋深色保護逐值一致）、`390×844` 與 `820×1180` 驗收（零 JS 例外）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-A`。iPhone／iPad Safari 實機顯色、PWA 與正式 Firebase 同步待驗；未更動全域 `COLOR_DESIGN.md`，亦未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-B Mist Edition 深色模式精修
+
+- 僅精修 `index.html` 深色 CSS Token 與 `:root[data-theme=dark]` 規則（`+124 / -63` 行），建立冷石墨灰基底（`#1C1E21` / `#292C30` / `#35393E` / `#40454C` / `#3A3F45`）、中性主按鈕（`#E0E4E8` / `#252B31`）與 Mist Teal 深色點綴（`#80AAA7` / `#233234`），全數清除舊版深色亮黃品牌色（`#FFC93C`、`#FFDB73`、`#E9B954`、`#493D2C`、`#2B220E`，殘留數 `0`）。
+- 深色語意狀態完整分離（正確 `#293C32/#A4CDB1`、錯誤 `#452F30/#E5AAA7`、△ 不確定 `#40382B/#DFC08B`、提示 `#303B48/#A9BED5`、選取 `#35393E+#80AAA7`、當前題 `#40454C+#D0D6DC`），所有文字與控制邊界均通過 WCAG 2.2 AA sRGB 對比；V1.4.3 玻璃底板保留原透明度與模糊（`rgba(41,44,48,.82)`／`.93`），滑動膠囊與科目色完整保留。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `1440×900`（深色全站＋玻璃彈窗＋V1.7-A 淺色保護逐值一致＋深淺色切換）、`390×844` 與 `820×1180` 驗收（零 JS 例外）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-B`。iPhone／iPad Safari 實機、PWA（留待 V1.7-C）與正式 Firebase 待驗；未更動全域 `COLOR_DESIGN.md`，亦未自動 Commit／Push／Deploy。

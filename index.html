@@ -12,7 +12,7 @@
 /* Paint the theme canvas while the rest of the page is still loading. */
 :root {
   --bg-light: #e9edf2;
-  --bg-dark: #26282c;
+  --bg-dark: #1c1e21;
   --bg: var(--bg-light);
   color-scheme: light;
   background-color: var(--bg);
@@ -3173,64 +3173,67 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 #clear-calendar-filter svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
 
 :root[data-theme=dark] {
-  --surface: #2b2d31;
-  --card-2: #33363b;
-  --elevated: #393c42;
-  --sunken: #35383e;
-  --sunken-h: #464951;
-  --field: #292b30;
-  --field-border: #757982;
-  --header-bg: rgba(38,40,44,.97);
-  --glass-bg: rgba(57,60,66,.96);
-  --glass-border: rgba(217,218,220,.22);
+  --surface: #292c30;
+  --card-2: #35393e;
+  --elevated: #31353a;
+  --sunken: #23262a;
+  --sunken-h: #40454c;
+  --field: #222529;
+  --field-border: #78808a;
+  --header-bg: rgba(28,30,33,.97);
+  --glass-bg: rgba(41,44,48,.96);
+  --glass-border: rgba(240,242,244,.16);
   --scrim: rgba(8,9,11,.71);
   --scrim-lt: rgba(8,9,11,.45);
-  --border: rgba(217,218,220,.24);
-  --border-lt: rgba(217,218,220,.16);
-  --border-strong: rgba(217,218,220,.46);
+  --border: #3a3f45;
+  --border-lt: #3a3f45;
+  --border-strong: #8a939e;
 
-  --text: #d9dadc;
-  --text-2: #c6c8cd;
-  --text-3: #aeb2ba;
-  --primary-fill: #ffc93c;
-  --primary-hover: #ffdb73;
-  --primary-text: #2b220e;
-  --accent-rgb: 169,176,190;
-  --accent: #a9b0be;
+  --text: #f0f2f4;
+  --text-2: #a7adb5;
+  --text-3: #929aa4;
+  --primary-fill: #e0e4e8;
+  --primary-hover: #edf0f3;
+  --primary-text: #252b31;
+  --brand-accent-text: #80aaa7;
+  --brand-accent: #80aaa7;
+  --brand-accent-subtle: #233234;
+  --accent-rgb: 169,190,213;
+  --accent: #a9bed5;
   --accent-h: var(--text);
-  --accent-tint: #41444b;
-  --selection-fill: #493d2c;
-  --selection-edge: #e9b954;
-  --selection-indicator: #ffc93c;
-  --ui-focus: #f3ece2;
-  --nav-bg: #303237;
-  --nav-sel: var(--accent-tint);
-  --hover-surface: var(--nav-sel);
-  --segment-border: #8d94a1;
-  --on-accent: #26282c;
-  --today-fill: #b3bac4;
-  --review-mark: #ffc93c;
+  --accent-tint: #303b48;
+  --selection-fill: #35393e;
+  --selection-edge: #80aaa7;
+  --selection-indicator: #80aaa7;
+  --ui-focus: #f0f2f4;
+  --nav-bg: #292c30;
+  --nav-sel: #40454c;
+  --hover-surface: #35393e;
+  --segment-border: #78808a;
+  --on-accent: #1c1e21;
+  --today-fill: #233234;
+  --review-mark: #dfc08b;
 
-  --success-rgb: 163,210,178;
-  --success: #a3d2b2;
+  --success-rgb: 164,205,177;
+  --success: #a4cdb1;
   --on-success: #1d2921;
-  --done-bg: #34473d;
-  --done-c: #b0dbbc;
-  --warn-bg: #4a3e2b;
-  --warn-c: #f2d495;
-  --warn-dot: #e0b969;
-  --danger-bg: #523935;
-  --danger-c: #ffb3a9;
+  --done-bg: #293c32;
+  --done-c: #a4cdb1;
+  --warn-bg: #40382b;
+  --warn-c: #dfc08b;
+  --warn-dot: #c9a66b;
+  --danger-bg: #452f30;
+  --danger-c: #e5aaa7;
   --on-danger: #2d1715;
-  --toast-bg: #393c42;
-  --toast-success: #285e42;
-  --toast-warn: #77501a;
-  --toast-error: #8c322b;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.17);
-  --shadow: 0 2px 8px rgba(0,0,0,.18);
-  --shadow-md: 0 4px 14px rgba(0,0,0,.23);
-  --shadow-lg: 0 10px 30px rgba(0,0,0,.32);
-  --shadow-pop: 0 10px 34px rgba(0,0,0,.45);
+  --toast-bg: #35393e;
+  --toast-success: #293c32;
+  --toast-warn: #40382b;
+  --toast-error: #452f30;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.20);
+  --shadow: 0 2px 8px rgba(0,0,0,.22);
+  --shadow-md: 0 4px 14px rgba(0,0,0,.26);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.35);
+  --shadow-pop: 0 10px 34px rgba(0,0,0,.48);
 }
 [data-theme=dark] :is(.week-slot-unsched,.day-group-head,.setup-modal pre){background:var(--card-2);}
 [data-theme=dark] :is(.progress-track,.progress-wrap){background:var(--sunken);}
@@ -4814,12 +4817,12 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --seg-pill-sheen:linear-gradient(180deg,rgba(255,255,255,.37),transparent 72%);
 }
 :root[data-theme=dark] {
-  --seg-dock-bg:rgba(48,50,57,.70);
-  --seg-dock-edge:rgba(255,255,255,.10);
-  --seg-dock-highlight:rgba(255,255,255,.09);
-  --seg-pill-bg:rgba(82,86,96,.72);
-  --seg-pill-edge:rgba(220,228,242,.24);
-  --seg-pill-sheen:linear-gradient(180deg,rgba(220,228,242,.12),transparent 72%);
+  --seg-dock-bg:rgba(41,44,48,.70);
+  --seg-dock-edge:rgba(240,242,244,.10);
+  --seg-dock-highlight:rgba(240,242,244,.08);
+  --seg-pill-bg:rgba(64,69,76,.78);
+  --seg-pill-edge:rgba(240,242,244,.22);
+  --seg-pill-sheen:linear-gradient(180deg,rgba(240,242,244,.11),transparent 72%);
 }
 
 /* Animate the rail behind the selection without moving the labels or hit areas. */
@@ -5657,7 +5660,7 @@ html[data-keyboard-viewport] #today-detail-dialog{
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   #today-detail-dialog{--today-modal-fill:rgba(251,252,253,.88);--today-modal-filter:blur(4px) saturate(1.12);}
-  :root[data-theme=dark] #today-detail-dialog{--today-modal-fill:rgba(43,45,49,.93);}
+  :root[data-theme=dark] #today-detail-dialog{--today-modal-fill:rgba(41,44,48,.93);}
 }
 #today-detail-dialog .today-detail-pane{
   display:flex;flex-direction:column;flex:1;min-block-size:0;
@@ -5779,7 +5782,7 @@ dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:rgba(251,252,253,.70);}
-  :root[data-theme=dark] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:rgba(43,45,49,.82);}
+  :root[data-theme=dark] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:rgba(41,44,48,.82);}
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
     -webkit-backdrop-filter:blur(4px) saturate(1.12);backdrop-filter:blur(4px) saturate(1.12);
   }
@@ -5938,6 +5941,64 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 }
 :root[data-theme=light] .paper-map-current-key::before{border-color:var(--text);}
 :root[data-theme=light] :is(.paper-exam-tools .btn,[data-study-action=paper-practice-mark])[aria-pressed=true]{
+  background:var(--warn-bg);
+  color:var(--warn-c);
+  box-shadow:inset 0 0 0 1px var(--warn-dot);
+}
+/* V1.7-B Mist Edition dark-mode brand touchpoints & separated exam states */
+:root[data-theme=dark] #panel-cal{
+  --calendar-today-fill:var(--brand-accent-subtle);
+  --calendar-today-text:var(--brand-accent-text);
+  --calendar-selected-fill:#40454c;
+}
+:root[data-theme=dark] #panel-r[data-day-context=today]{
+  --today-accent:var(--brand-accent-subtle);
+}
+:root[data-theme=dark] #study-brief-primary .btn-primary,
+:root[data-theme=dark] #study-brief-primary [data-review-start],
+:root[data-theme=dark] .study-focus-resume .study-focus-go{
+  background:var(--brand-accent-subtle);
+  color:var(--text);
+  border:1px solid rgba(128,170,167,.35);
+}
+:root[data-theme=dark] #study-brief-primary .btn-primary:hover,
+:root[data-theme=dark] #study-brief-primary [data-review-start]:hover,
+:root[data-theme=dark] .study-focus-resume .study-focus-go:hover{
+  background:#2c3f41;
+}
+:root[data-theme=dark] .wch-day.today-col .wch-date,
+:root[data-theme=dark] .global-pct b,
+:root[data-theme=dark] .course-card .progress-bar-col b,
+:root[data-theme=dark] #study-brief-primary:has([data-study-due]) .study-brief-meta[role=status]{
+  color:var(--brand-accent-text) !important;
+}
+:root[data-theme=dark] .wide-course-progress::before,
+:root[data-theme=dark] .progress-track-fill,
+:root[data-theme=dark] #phone-week-progress::-webkit-progress-value,
+:root[data-theme=dark] .lesson-progress-bar::-webkit-progress-value,
+:root[data-theme=dark] .lesson-progress-bar::-moz-progress-bar{
+  background:var(--brand-accent);
+}
+:root[data-theme=dark] #phone-week-progress{accent-color:var(--brand-accent);}
+:root[data-theme=dark] .past-answer-choices label:has(:checked) .paper-choice-code{
+  background:var(--brand-accent-subtle);
+  border-color:var(--brand-accent);
+  color:var(--brand-accent-text);
+}
+:root[data-theme=dark] .paper-exam-grid .btn[data-answered=true]:not([aria-current]),
+:root[data-theme=dark] #paper-question-map-states::before{
+  background:#35393e;
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px #525862;
+}
+:root[data-theme=dark] .paper-exam-grid .btn[aria-current="step"],
+:root[data-theme=dark] .paper-group-nav [aria-current=step]{
+  background:#40454c;
+  color:var(--text);
+  box-shadow:inset 0 0 0 2px #d0d6dc;
+}
+:root[data-theme=dark] .paper-map-current-key::before{border-color:#d0d6dc;}
+:root[data-theme=dark] :is(.paper-exam-tools .btn,[data-study-action=paper-practice-mark])[aria-pressed=true]{
   background:var(--warn-bg);
   color:var(--warn-c);
   box-shadow:inset 0 0 0 1px var(--warn-dot);

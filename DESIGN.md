@@ -13,10 +13,18 @@ colors:
   brand-accent-subtle: "#DFECEB"
   calendar-selected: "#DCE3E7"
   calendar-today: "#DFECEB"
-  dark-background: "#26282C"
-  dark-surface: "#2B2D31"
-  dark-primary: "#FFC93C"
-  dark-text: "#D9DADC"
+  dark-background: "#1C1E21"
+  dark-surface: "#292C30"
+  dark-secondary-surface: "#35393E"
+  dark-selected-surface: "#40454C"
+  dark-border: "#3A3F45"
+  dark-primary: "#E0E4E8"
+  dark-primary-text: "#252B31"
+  dark-accent: "#80AAA7"
+  dark-accent-subtle: "#233234"
+  dark-text: "#F0F2F4"
+  dark-text-secondary: "#A7ADB5"
+  dark-text-tertiary: "#929AA4"
 typography:
   body:
     fontFamily: "Geist, system-ui, PingFang TC, Microsoft JhengHei, LINE Seed TW, sans-serif"
@@ -66,7 +74,13 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - 主要導覽及分段控制的選取膠囊一律以冷灰玻璃填色，以 `#CDD7E0` 為設計參考。品牌點綴改採 StudyOS 專屬 **Mist Teal**（`--brand-accent-text: #356B6D`、`--brand-accent: #58918F`、`--brand-accent-subtle: #DFECEB`；Dark Accent `#80AAA7` 留待 V1.7-B），維持約 97% 中性灰白與 3% 極少量點綴。膠囊選取、品牌點綴與語意色各用獨立 token。
 - 月曆和週曆的日期選取使用柔和冷灰底與短底線。今天的日期圓標與「今天」按鈕使用 Mist Teal 淡底 `#DFECEB` 搭配 `#356B6D` 文字（4.99:1）。選到今天時保留圓標與選取標記。
 - 品牌點綴色僅應用於：行事曆「今天」、現有學習與課程進度條（`#58918F`）、少量高訊號數據（到期題數與總進度百分比 `#356B6D`）、作答選取之小型 radio／代號徽章／細邊框，以及既有焦點續接按鈕；一般導覽、膠囊、主／次按鈕與卡片維持中性灰與黑白。
-- 作答與語意狀態嚴格分離：已選取答案為中性灰底 `#EEF2F5` 搭 `#58918F` 細邊框；題號表已作答為低調中性 `#E8EDF0`、當前題號為 `#DCE3E7` 搭 2px `#151B20` 外框、未作答為 `#FBFCFD`；△ 不確定標記為柔和琥珀色（`#9A6518`／`#F8EBD1`／`#77501A`）；答對／完成為低彩度綠（`#276D4A`／`#E3F0E8`）；答錯／失敗為低彩度紅（`#A33129`／`#FBE7E2`）；一般提示為低彩度藍灰（`#42505E`／`#E2E8EE`）。保留科目識別色與現有深色模式。
+- 作答與語意狀態嚴格分離：已選取答案為中性灰底 `#EEF2F5` 搭 `#58918F` 細邊框；題號表已作答為低調中性 `#E8EDF0`、當前題號為 `#DCE3E7` 搭 2px `#151B20` 外框、未作答為 `#FBFCFD`；△ 不確定標記為柔和琥珀色（`#9A6518`／`#F8EBD1`／`#77501A`）；答對／完成為低彩度綠（`#276D4A`／`#E3F0E8`）；答錯／失敗為低彩度紅（`#A33129`／`#FBE7E2`）；一般提示為低彩度藍灰（`#42505E`／`#E2E8EE`）。保留科目識別色。
+
+## 深色主題（V1.7-B Mist Edition）
+
+- 以冷石墨灰階為主體：Canvas `#1C1E21`、Surface `#292C30`、Secondary `#35393E`、Selected `#40454C`、裝飾細框 `#3A3F45`（互動邊界 `#78808A`／強邊界 `#8A939E`）；正文 `#F0F2F4`、次要 `#A7ADB5`、第三層 `#929AA4`；一般主按鈕改採中性灰白 `#E0E4E8` 搭 `#252B31` 文字（11.19:1），移除舊版亮黃主鈕。
+- Mist Teal 點綴（`#80AAA7` 與低彩度深灰青 `#233234`）與淺色一致，限用於行事曆「今天」、進度條、高訊號數據、已選取答案細框／radio／代號及既有焦點續接按鈕；V1.4.3 深色玻璃底板維持 `.82`／`.93` 透明度與 `blur(4px) saturate(1.12)`（`rgba(41,44,48,.82)`／`.93`）。
+- 深色語意狀態分離：已選取答案 `#35393E`＋`#80AAA7` 細框；題號表已作答 `#35393E`、當前題號 `#40454C`＋`#D0D6DC` 外框；正確／已掌握 `#293C32`＋`#A4CDB1`；錯誤 `#452F30`＋`#E5AAA7`；△ 不確定 `#40382B`＋`#DFC08B`；一般提示 `#303B48`＋`#A9BED5`。保留科目識別色與滑動膠囊物理動畫。
 - 拉丁正文首選本機 Geist，繁中保留原系統字體。Pixelify Sans 限今日備考到期題數的數字。日期、時間及題號沿用正文字體。
 - 答案和 △ 保留輪廓與標記。完成、正誤、警告及科目分類各自保留語意。深色沿用正式版炭灰、銀灰和暖黃，鍵盤焦點沿用 --ui-focus。
 
