@@ -4667,10 +4667,10 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   }
   @media(max-width:767px){
     /* Keep end-of-scroll clearance inside scrollable tabs so content passes behind the glass dock. */
-    html:not([data-keyboard-viewport]) .app-shell:has(:is(#panel-r,#panel-l).mob-active,#study-room:not([hidden])):not(:has(#today-task-lists textarea:focus)){
+    html:not([data-keyboard-viewport]) .app-shell:has(:is(#panel-cal,#panel-r,#panel-l).mob-active,#study-room:not([hidden])):not(:has(#today-task-lists textarea:focus)){
       padding-block-end:0;
     }
-    html:not([data-keyboard-viewport]) :is(#panel-r,#panel-l).mob-active:not(:has(#today-task-lists textarea:focus)),
+    html:not([data-keyboard-viewport]) :is(#panel-cal,#panel-r,#panel-l).mob-active:not(:has(#today-task-lists textarea:focus)),
     html:not([data-keyboard-viewport]) #study-room:not([hidden]){
       padding-block-end:calc(var(--sp-6) + var(--bot-h));
       scroll-padding-block-end:var(--bot-h);

@@ -239,6 +239,11 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - 試卷管理彈窗（`#paper-manage-dialog`）內的「批次補官方答案」與「刪除試卷」移除舊版 `#paper-actions-menu` 殘留依賴，刪除確認前先關閉管理彈窗避免手機 Top Layer 遮擋，取消與關閉子彈窗（含 `#study-batch`、`#paper-answer-key`）後均將鍵盤焦點還原至對應管理入口按鈕。
 - 今日備考進入互動練習中途顯示「返回今日」（`today-back`）；知識庫「管理章節」與新增／編輯表單依實際來源返回科目首頁或知識庫清單；首頁錯題本／待加強次層透過分頁層級 `sessionStorage` 保留重整後返回上下文。
 
+### V1.7-B.2 / V1.7-B.2.1 手機底部導覽懸浮層級與真實透色
+
+- 手機 `.bottom-nav` 限定規則：底座使用更沉靜的半透明霧面玻璃（淺色 `rgba(232,237,242,.72)`、深色 `rgba(28,30,33,.76)`），靜止態 active pill（`.bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised])`）移除硬 `outline` 並以 `--nav-pill-shadow-layer` 提供頂部高光、0.5px 細邊界與柔和懸浮陰影（淺色 `#FBFCFD` 90%、深色 `#40454C` 88%），不影響 iPad／桌面 `.wide-tabs` 與拖曳物理動畫。
+- 手機全四個主分頁（`#panel-cal`、`#panel-r`、`#panel-l`、`.mob-active` 與 `#study-room:not([hidden])`）均由 `.app-shell` 移除底部外距（`padding-block-end: 0`）並將捲動末端安全距（`padding-block-end: calc(var(--sp-6) + var(--bot-h))`、`scroll-padding-block-end: var(--bot-h)`）內收至捲動容器內部，確保頁面卡片與文字皆可自 `.bottom-nav` 玻璃後方經過並透過 `backdrop-filter` 真實透色，同時捲動至底時最後一項內容完整清出於導覽列上方。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

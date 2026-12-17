@@ -949,3 +949,9 @@
 - 精修 `index.html` 的 `#install-banner` 為 Frosted Modular 低干擾霧面玻璃浮動卡片與 Capsule 按鈕（手機浮於 `.bottom-nav` 上方並保留安全區、iPad／桌面浮於右下角），新增 `isStandalonePWA()` 防重複顯示、iPadOS 桌面 UA 偵測、無 `beforeinstallprompt` 時隱藏無效安裝鈕與 `localStorage` 關閉記憶保護；`sw.js` 快取版本由 `course-tracker-v17` 遞增至 `course-tracker-v18`（不影響使用者本機資料與同步佇列）；`manifest.json` 與三張圖示及動態 `theme-color`（`#e9edf2` / `#1c1e21`）核對正常。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `320`、`390`（淺／深）、`820`、`1180`（深）、`1440`（淺／深）共 8 項自動化驗收（零 JS 例外、全站零水平溢出、PWA 距手機底欄 32px、核心功能冒煙與 V1.6.5-B 返回來源／批次補官方答案／深淺切換重整均通過）。報告（含 **V1.7-C.2 使用者實機驗收清單**）與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-C.1`。
 - iPhone／iPad／Mac Safari 實機、主畫面版 PWA 實機升級與正式 Firebase 同步留待 V1.7-C.2 實機驗收；未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-B.2 / V1.7-B.2.1 手機底部導覽懸浮感與捲動透色修正
+
+- **V1.7-B.2（active pill 懸浮層次）**：限定 `:root[data-theme=light|dark] .bottom-nav`（零影響 iPad／桌面 `.wide-tabs`），將淺色底座調為沉靜冷灰霧面 `rgba(232,237,242,.72)`、active pill 提升為霧面亮冷白 `#FBFCFD` 90% 並移除硬 `outline`，深色底座壓深為 `rgba(28,30,33,.76)`、active pill 維持 `#40454C` 88%，並於靜止態覆寫 `--nav-pill-shadow-layer` 補上頂部高光、0.5px 邊界與柔和懸浮陰影，保留拖曳抬升／回彈物理動畫與降透明無障礙備援。前後對照位於 `D:\Github\Design-QA\StudyOS-V1.7-B.2`。
+- **V1.7-B.2.1（真實懸浮與背景透色）**：定位手機行事曆分頁（`#panel-cal.mob-active`）被提前裁切於 `y = 758px` 的根因——`index.html` 的 `@media(max-width:767px)` 規則（`.app-shell:has(:is(#panel-r,#panel-l).mob-active,#study-room:not([hidden]))`）漏列 `#panel-cal`，導致 `.app-shell` 維持 `padding-bottom: var(--bot-h)`（`86px`）而使 `.layout` 與 `#panel-cal` 在導覽列上方提早結束。將 `#panel-cal` 補入該兩條規則後，`.app-shell` 底距歸零、捲動末端安全距內收至 `#panel-cal`（`padding-block-end: 110px`），卡片與文字可自 `.bottom-nav` 玻璃後方經過並真實透色，捲動到底時最後一項內容仍清出於導覽列上方（`734px <= 770px`）。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、合成多課程與備忘錄資料）通過 `320×720`、`390×844`（淺／深、捲動中段與捲動到底）及 `820×1180` iPad 非退化檢查（零 JS 例外、零水平溢出、iPad 數值逐項一致）。前後對照位於 `D:\Github\Design-QA\StudyOS-V1.7-B.2.1\contact-sheet.png`。iPhone／iPad Safari 實機 `-webkit-backdrop-filter`、safe-area 與 PWA 主畫面版留待 V1.7-C.2 實機驗收；未自動 Commit／Push／Deploy。
