@@ -4063,28 +4063,42 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .paper-answer-key-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin:var(--sp-1) 0;}
 .paper-answer-key-values div{padding:var(--sp-2);background:var(--card-2);border-radius:var(--r-sm);}
 .paper-answer-key-values dd{margin:0;}
-.paper-archive-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:var(--sp-3);}
+.paper-archive-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-block:0 var(--sp-3);}
+#study-room .paper-archive-header .paper-archive-heading{margin:0;}
+.paper-archive-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);}
 .paper-archive-toolbar[hidden]{display:none;}
 .paper-archive-toolbar .study-field{flex:1 1 16rem;margin:0;}
-.paper-archive-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);}
+.paper-archive-toolbar .study-field > span{display:block;margin-block-end:var(--field-label-gap);}
 #paper-archive-status:empty{display:none;}
 .paper-year{margin-block:var(--sp-5);}
 #study-room .paper-year > h3{padding-inline:var(--card-inset);}
-.paper-year .study-paper-list{margin-block-start:var(--sp-2);}
-.paper-year .memo-card-name{overflow-wrap:anywhere;}
-.paper-year .study-paper-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));}
+.paper-year .study-paper-list{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+  gap:var(--card-gap,14px);margin-block-start:var(--sp-2);
+}
 .study-paper-card{
-  display:flex;flex-direction:column;min-width:0;
-  background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-sm);
+  display:flex;flex-direction:column;min-width:0;height:100%;
+  background:var(--card-glass,var(--surface));border:1px solid var(--border-lt);border-radius:var(--card-radius,28px);
+  overflow:hidden;
 }
-#study-room .study-paper-card .memo-card{
-  flex:1;justify-content:flex-start;box-shadow:none;border:0;border-radius:inherit;
+.paper-card-main{
+  display:flex;flex-direction:column;flex:1;gap:var(--sp-2);width:100%;min-width:0;
+  padding:var(--sp-4);border:0;border-radius:inherit;background:transparent;
+  color:var(--text);font:inherit;text-align:start;cursor:pointer;
 }
-.study-paper-card:has(.paper-card-resume) .memo-card{border-radius:var(--r-sm) var(--r-sm) 0 0;}
-.paper-card-progress{margin:0;}
+.paper-card-main:hover,.paper-card-main:focus-visible{background:var(--card-2);}
+.paper-card-main:active{background:var(--sunken);}
+.paper-card-main:focus-visible,.paper-card-resume:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-3px;}
+.paper-card-title{min-width:0;line-height:var(--ui-title-leading);color:var(--text);font-size:var(--ui-card-title);font-weight:var(--ui-bold);overflow-wrap:anywhere;}
+.paper-card-count{font-variant-numeric:tabular-nums;}
+.paper-card-progress{margin:0;overflow-wrap:anywhere;}
+.study-paper-card .wide-course-progress{margin-top:auto;}
+.paper-card-actions{
+  display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2);
+  padding:0 var(--sp-4) var(--sp-4);
+}
 .paper-card-resume{
-  align-self:flex-end;margin:0 var(--sp-3) var(--sp-3);
-  max-width:calc(100% - 2 * var(--sp-3));white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+  max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
 }
 .past-question-link{border:0;background:none;color:var(--text);font:inherit;text-align:start;width:100%;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;}
 .past-question-link:hover,.past-question-link:focus-visible{color:var(--accent-h);}
@@ -13367,6 +13381,8 @@ const studyRoom=(()=>{
     const papers=(data.papers||[]).filter(p=>!paperSubjectRef||paperRef(p)===paperSubjectRef)
       .sort((a,b)=>Number(b.year)-Number(a.year)||paperSchool(a).localeCompare(paperSchool(b),'zh-Hant'));
     $id('paper-archive-toolbar').hidden=!papers.length;
+    const headerNew=root.querySelector('.paper-archive-header [data-study-action="paper-new"]');
+    if(headerNew)headerNew.hidden=!papers.length;
     if(!papers.length){
       $id('paper-query').value=paperSearch='';
       status.textContent='';
@@ -13399,22 +13415,27 @@ const studyRoom=(()=>{
       items.map(p=>paperArchiveCard(p,counts.get(p.id)||0)).join('')+'</div></section>').join('');
   }
   function paperArchiveCard(p,count){
-    const {draft,resumeLabel,status}=paperEntryState(p,count>0);
+    const {draft,resumeLabel,status,progress}=paperEntryState(p,count>0);
     const retry=count?savedPaperRetry(p.id):null;
     const resumeButton=(round,label,act)=>'<button type="button" class="btn btn-sand paper-card-resume" data-study-action="'+act+
       '" data-paper="'+esc(p.id)+'" data-round="'+esc(round.paperResultId)+'" aria-label="'+esc(label+' · '+paperTitle(p))+'">'+esc(label)+'</button>';
-    return '<article class="study-paper-card"><button type="button" class="memo-card" data-study-action="paper-open" data-paper="'+esc(p.id)+'">'+
-      '<span class="memo-card-name">'+esc(paperSchool(p))+'</span><span class="study-meta">'+
-      (paperSubjectRef?'':esc(p.subject)+' · ')+count+' 題</span><span class="study-meta paper-card-progress">'+esc(status)+'</span></button>'+
-      (draft?resumeButton(draft,resumeLabel,'paper-card-resume'):'')+
-      (retry?resumeButton(retry,paperRetryResumeLabel(retry),'paper-retry-resume'):'')+'</article>';
+    const resumes=(draft?resumeButton(draft,resumeLabel,'paper-card-resume'):'')+
+      (retry?resumeButton(retry,paperRetryResumeLabel(retry),'paper-retry-resume'):'');
+    const bar=count>0&&Number.isFinite(progress)?
+      '<span class="wide-course-progress" aria-hidden="true" style="--course-progress:'+Math.max(0,Math.min(100,progress))+'%"></span>':'';
+    return '<article class="study-paper-card"><button type="button" class="paper-card-main" data-study-action="paper-open" data-paper="'+esc(p.id)+'">'+
+      '<span class="course-overview-head"><strong class="paper-card-title">'+esc(paperSchool(p))+'</strong>'+courseEntryArrow+'</span>'+
+      '<span class="study-meta paper-card-count">'+(paperSubjectRef?'':esc(p.subject)+' · ')+count+' 題</span>'+
+      '<span class="study-meta paper-card-progress">'+esc(status)+'</span>'+bar+'</button>'+
+      (resumes?'<div class="paper-card-actions">'+resumes+'</div>':'')+'</article>';
   }
   function paperList(){
     draw(esc(paperSubjectRef?paperSubject+'・考古題':'歷屆試卷'),
-      (paperSubjectRef?paperShortcuts()+'<h3 class="paper-archive-heading">歷屆試卷</h3>':'')+'<div id="paper-archive-toolbar" class="paper-archive-toolbar" hidden>'+
+      (paperSubjectRef?paperShortcuts()+'<div class="paper-archive-header"><h3 class="paper-archive-heading">歷屆試卷</h3>'+
+      action('＋ 新增試卷','paper-new',true)+'</div>':'')+
+      '<div id="paper-archive-toolbar" class="paper-archive-toolbar" hidden>'+
       '<label class="study-field"><span>搜尋學校或年度</span><input id="paper-query" type="search" placeholder="例如：中國醫 115" value="'+esc(paperSearch)+'" autocomplete="off"></label>'+
-      '<div class="paper-archive-actions"><button id="paper-query-clear" type="button" class="btn btn-sand" data-study-action="paper-clear" hidden>清除搜尋</button>'+
-      (paperSubjectRef?action('＋ 新增試卷','paper-new',true):'')+'</div></div>'+
+      '<button id="paper-query-clear" type="button" class="btn btn-sand" data-study-action="paper-clear" hidden>清除搜尋</button></div>'+
       '<p class="study-meta" id="paper-archive-status" role="status"></p><div id="paper-archive-results"></div>');
     updatePaperList();
   }
@@ -14788,17 +14809,24 @@ const batchDialog=$id('study-batch');
   }
   function paperEntryState(p,hasQuestions){
     const draft=currentFullPaperDraft(p.id);
-    if(draft)return {draft,resumeLabel:paperDraftResumeLabel(draft),
-      status:['作答中',paperDraftProgress(draft),paperDraftQuestion(draft),paperDraftMode(draft)].filter(Boolean).join(' · ')};
+    if(draft){
+      const total=draft.queue.length;
+      const answered=draft.queue.filter(id=>point(id)&&draft.mockExam.answers[id]?.trim()).length;
+      return {draft,resumeLabel:paperDraftResumeLabel(draft),progress:total?Math.round((answered/total)*100):null,
+        status:['作答中',paperDraftProgress(draft),paperDraftQuestion(draft),paperDraftMode(draft)].filter(Boolean).join(' · ')};
+    }
     const rounds=completedPaperRounds(p.id).filter(round=>isFullPaperAttempt(round)||
       !round.mockExam&&!round.paperMix&&!round.paperRetry&&!round.reviewRetry);
     const result=rounds[0];
-    if(!result)return {status:hasQuestions?'尚未作答':'尚未匯入題目'};
+    if(!result)return {progress:hasQuestions?0:null,status:hasQuestions?'尚未作答':'尚未匯入題目'};
     const pending=rounds.find(round=>!readPaperReviewPosition(round)?.completed);
     const review=pending&&{round:pending,position:readPaperReviewPosition(pending)};
     const score=result.points?.net;
     const hasScore=(typeof score==='string'&&score.trim()!=='')||Number.isFinite(score);
-    return {review,status:'已交卷 · '+(hasScore?'最近一次 '+score+' 分':'未記錄分數')+(review?' · 待檢討':'')};
+    const total=result.queue.length;
+    const answered=Math.max(0,total-examScore(result).unanswered);
+    return {review,progress:total?Math.round((answered/total)*100):null,
+      status:'已交卷 · '+(hasScore?'最近一次 '+score+' 分':'未記錄分數')+(review?' · 待檢討':'')};
   }
   function paperSearchStatus(id){
     const p=paper(id);
