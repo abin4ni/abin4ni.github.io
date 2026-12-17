@@ -5358,6 +5358,43 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --nav-glass-edge: rgba(21,27,32,.09);
   --nav-pill-fill: color-mix(in srgb,var(--nav-sel) calc(100% - var(--nav-material)*38%),transparent);
 }
+/* V1.7-B.2 Mobile bottom-nav: calm frosted dock + clearly floating active pill (iPad/desktop .wide-tabs untouched) */
+:root[data-theme=light] .bottom-nav {
+  --nav-glass-tint: rgba(232,237,242,.72);
+  --nav-glass-rim: rgba(255,255,255,.52);
+  --nav-glass-edge: rgba(21,27,32,.07);
+  --nav-glass-drop: 0 6px 20px rgba(21,27,32,.08);
+  --nav-sel: rgba(251,252,253,.88);
+  --nav-pill-fill: color-mix(in srgb,#fbfcfd calc(90% - var(--nav-material)*28%),transparent);
+}
+:root[data-theme=light] .bottom-nav[data-touch-nav-pill]::before {
+  outline: none;
+}
+:root[data-theme=light] .bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised]) {
+  --nav-pill-shadow-layer: inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 0 0 .5px rgba(21,27,32,.08),
+    0 2px 8px rgba(21,27,32,.10),
+    0 1px 2px rgba(21,27,32,.06);
+}
+:root[data-theme=dark] .bottom-nav {
+  --nav-glass-tint: rgba(28,30,33,.76);
+  --nav-glass-rim: rgba(240,242,244,.08);
+  --nav-glass-edge: rgba(240,242,244,.10);
+  --nav-glass-drop: 0 8px 24px rgba(0,0,0,.36);
+  --nav-pill-fill: color-mix(in srgb,#40454c calc(88% - var(--nav-material)*26%),transparent);
+}
+:root[data-theme=dark] .bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised]) {
+  --nav-pill-shadow-layer: inset 0 1px 0 rgba(240,242,244,.18),
+    inset 0 0 0 .5px rgba(240,242,244,.10),
+    0 3px 10px rgba(0,0,0,.32),
+    0 1px 2px rgba(0,0,0,.22);
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+  :root[data-theme=light] .bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised]),
+  :root[data-theme=dark] .bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised]) {
+    --nav-pill-shadow-layer: inset 0 0 0 1px var(--segment-border);
+  }
+}
 :root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,#panel-r .study-brief-card,
     .wide-course-list,#course-list,.study-surface,.study-paper-card,
     #study-room .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card) {
