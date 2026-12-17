@@ -244,6 +244,13 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - 手機 `.bottom-nav` 限定規則：底座使用更沉靜的半透明霧面玻璃（淺色 `rgba(232,237,242,.72)`、深色 `rgba(28,30,33,.76)`），靜止態 active pill（`.bottom-nav[data-touch-nav-pill]:not([data-touch-nav-pill-raised])`）移除硬 `outline` 並以 `--nav-pill-shadow-layer` 提供頂部高光、0.5px 細邊界與柔和懸浮陰影（淺色 `#FBFCFD` 90%、深色 `#40454C` 88%），不影響 iPad／桌面 `.wide-tabs` 與拖曳物理動畫。
 - 手機全四個主分頁（`#panel-cal`、`#panel-r`、`#panel-l`、`.mob-active` 與 `#study-room:not([hidden])`）均由 `.app-shell` 移除底部外距（`padding-block-end: 0`）並將捲動末端安全距（`padding-block-end: calc(var(--sp-6) + var(--bot-h))`、`scroll-padding-block-end: var(--bot-h)`）內收至捲動容器內部，確保頁面卡片與文字皆可自 `.bottom-nav` 玻璃後方經過並透過 `backdrop-filter` 真實透色，同時捲動至底時最後一項內容完整清出於導覽列上方。
 
+### V1.7-D / V1.7-D.1 Cadenza 品牌識別與 Header 品牌區（V1.7.1 — Cadenza Brand Edition）
+
+- 對外品牌名稱正式由 StudyOS 升級為 **Cadenza**（理念：`Learn at your own rhythm.`，完整規範見 `BRAND.md`）；歷史版本名稱與既有內部資料識別碼（`localStorage`、IndexedDB、`syncJournal`、Firebase、Manifest App Identity）全數保留相容。
+- 正式 Logo 採用無外框 **Dot C**（7 枚 42° 等角幾何圓點構成開放式抽象 C，6 枚中性冷灰 `var(--text)`＋右上單一 Mist Teal 領拍節點 `var(--brand-accent)`，禁止 Loading 類動態），取代 V1.7-D 初版 S Monogram。
+- 品牌字標（`.brand-lockup`）沿用 `var(--sans)`、`620` Semibold、字距 `-0.022em`；桌面／iPad 採 `26px` Logo＋`16.5px` 字級（間距 `8px`）、手機 `24px`＋`15.5px`（左內距 `14px`）、320px 極窄手機保留 `22px` Logo 不隱藏。
+- 由同一 Dot C 向量母檔統一全平台圖示：`favicon.svg`（支援 `prefers-color-scheme: dark`）、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`（80% 圓形安全區）、`apple-touch-icon.png`（`180×180` 冷石墨 `#1C1E21` 滿版實底），`sw.js` 快取升級至 `course-tracker-v19`。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

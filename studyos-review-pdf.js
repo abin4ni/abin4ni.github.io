@@ -129,7 +129,7 @@ const studyReviewPdf=(()=>{
     ctx.fillRect(0,0,width+1,height+1);
     ctx.textBaseline='alphabetic';
     setStyle(ctx,styles.folio);
-    ctx.fillText('StudyOS  /  試卷訂正',margin,37);
+    ctx.fillText('Cadenza  /  試卷訂正',margin,37);
     const pageNumber=(i+1)+' / '+count;
     ctx.fillText(pageNumber,width-margin-ctx.measureText(pageNumber).width,height-23);
     ctx.strokeStyle='#c5b8a9';

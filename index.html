@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="StudyOS">
+<meta name="apple-mobile-web-app-title" content="Cadenza">
 <meta name="color-scheme" content="light dark">
 <style>
 /* Paint the theme canvas while the rest of the page is still loading. */
@@ -55,8 +55,9 @@ const studyTheme=(()=>{
 <!-- PWA Manifest（正式外部檔案，iOS Safari 才能識別並安裝） -->
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>StudyOS</title>
+<title>Cadenza</title>
 <link rel="preload" href="./studyos-intro.js?v=6" as="script">
 <style>
 /* ═══════════════════════════════════════════════════════════════
@@ -5395,6 +5396,62 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
     --nav-pill-shadow-layer: inset 0 0 0 1px var(--segment-border);
   }
 }
+/* V1.7-D.1 Cadenza Brand Identity: frameless Dot C mark & header lockup */
+.app-header .brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 1.03125rem;
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -.022em;
+  color: var(--text);
+  user-select: none;
+  white-space: nowrap;
+}
+.app-header .brand-mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.brand-dot-n {
+  fill: var(--text);
+}
+.brand-dot-a {
+  fill: var(--brand-accent);
+}
+.app-header .brand-wordmark {
+  font-weight: 620;
+  letter-spacing: -.022em;
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .app-header .header-row {
+    padding-inline: 14px 10px;
+  }
+  .app-header .brand-lockup {
+    gap: 7px;
+    font-size: .96875rem;
+  }
+  .app-header .brand-mark {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .app-header .brand-lockup {
+    gap: 6px;
+    font-size: .9375rem;
+  }
+  .app-header .brand-mark {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+}
 :root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,#panel-r .study-brief-card,
     .wide-course-list,#course-list,.study-surface,.study-paper-card,
     #study-room .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card) {
@@ -6350,7 +6407,7 @@ onAuthStateChanged(auth,user=>{
 
 <header class="app-header">
   <div class="header-row">
-    <h1><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10.4 5.3 8.2 4.8 5 4.8v12.4c3.2 0 5.4.5 7 1.7 1.6-1.2 3.8-1.7 7-1.7V4.8c-3.2 0-5.4.5-7 1.7Zm0 0v12.4"/></svg><span class="phone-brand">StudyOS</span><span class="wide-only wide-brand">StudyOS</span></h1>
+    <h1 class="brand-lockup"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><circle class="brand-dot-n" cx="16.64" cy="6.30" r="2.40"/><circle class="brand-dot-n" cx="10.49" cy="9.70" r="2.40"/><circle class="brand-dot-n" cx="8.20" cy="16.00" r="2.40"/><circle class="brand-dot-n" cx="10.49" cy="22.30" r="2.40"/><circle class="brand-dot-n" cx="16.64" cy="25.70" r="2.40"/><circle class="brand-dot-n" cx="23.48" cy="24.12" r="2.40"/><circle class="brand-dot-a" cx="23.48" cy="7.88" r="2.65"/></svg><span class="brand-wordmark">Cadenza</span></h1>
     <nav class="wide-only wide-tabs" aria-label="主要導覽">
       <button type="button" class="btn" data-wide-page-button="calendar" aria-current="page">行事曆</button>
       <button type="button" class="btn" data-wide-page-button="courses">我的課程</button>
@@ -6912,11 +6969,11 @@ onAuthStateChanged(auth,user=>{
 </dialog>
 
 <!-- PWA Install Banner -->
-<div id="install-banner" role="region" aria-label="安裝 StudyOS">
+<div id="install-banner" role="region" aria-label="安裝 Cadenza">
   <div class="install-banner-row">
-    <span class="install-banner-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10.4 5.3 8.2 4.8 5 4.8v12.4c3.2 0 5.4.5 7 1.7 1.6-1.2 3.8-1.7 7-1.7V4.8c-3.2 0-5.4.5-7 1.7Zm0 0v12.4"/></svg></span>
+    <span class="install-banner-icon"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><circle class="brand-dot-n" cx="16.64" cy="6.30" r="2.40"/><circle class="brand-dot-n" cx="10.49" cy="9.70" r="2.40"/><circle class="brand-dot-n" cx="8.20" cy="16.00" r="2.40"/><circle class="brand-dot-n" cx="10.49" cy="22.30" r="2.40"/><circle class="brand-dot-n" cx="16.64" cy="25.70" r="2.40"/><circle class="brand-dot-n" cx="23.48" cy="24.12" r="2.40"/><circle class="brand-dot-a" cx="23.48" cy="7.88" r="2.65"/></svg></span>
     <div class="install-banner-text">
-      <b>安裝 StudyOS 到主畫面</b>
+      <b>安裝 Cadenza 到主畫面</b>
       <span>離線可用，像 App 一樣快速開啟</span>
     </div>
     <div class="install-banner-btns">
@@ -7596,7 +7653,7 @@ async function readBackupFiles(files){
       (d.calendar!=null&&(!record(d.calendar)||!Object.values(d.calendar).every(list=>Array.isArray(list)&&list.every(record))))||
       (d.notes!=null&&!record(d.notes))||(d.learning!==undefined&&!studyRoom.valid(d.learning)))throw new Error('格式錯誤');
   }catch{
-    if(version===backupReadVersion)backupError.textContent='無法讀取備份，請選擇有效的 StudyOS JSON 檔案。';
+    if(version===backupReadVersion)backupError.textContent='無法讀取備份，請選擇有效的 Cadenza JSON 檔案。';
     return;
   }
   if(version!==backupReadVersion||!backupDialog.open)return;
@@ -13882,7 +13939,7 @@ const studyRoom=(()=>{
   async function copyPaperQuestion(q){
     const fallback=$id('paper-question-copy-text');
     const prompt=[
-      '請先解說下列題目，再以「解題關鍵／推理過程／易錯點」三段整理成可貼回 StudyOS 的純文字。',
+      '請先解說下列題目，再以「解題關鍵／推理過程／易錯點」三段整理成可貼回 Cadenza 的純文字。',
       '試卷來源：'+sourceLabel(q),
       q.group?'共用題組：\n'+q.group:'',
       '題幹：\n'+q.question,
@@ -14494,7 +14551,7 @@ const batchDialog=$id('study-batch');
     const p=paper(batchPaperId);
     if(p){
       $id('study-ai-text').value=[
-        '請依我上傳的試卷 PDF 整理考題，最後只輸出一個有效的 JSON 陣列，可直接儲存成 .json 或貼進 StudyOS。請勿輸出 Markdown、表格或額外說明。',
+        '請依我上傳的試卷 PDF 整理考題，最後只輸出一個有效的 JSON 陣列，可直接儲存成 .json 或貼進 Cadenza。請勿輸出 Markdown、表格或額外說明。',
         '目標試卷：'+paperTitle(p)+' · '+p.subject,
         '依原卷順序逐題整理。必填 number（原題號，整數或字串）和 question（原題幹）。保留原題號、原文、單位、化學符號和選項順序。options 使用物件陣列，每個選項分別輸出 {"code":"A","text":"原選項文字"}。代號、文字、順序與選項數依原卷，四選一只列 A–D，五選一列 A–E，非選擇題用 []。代號看不清時留空並寫入 reviewNote，不自行補代號。',
         '共用題組請把完整原文放入同組每一題的 group，保留段落。不得把題組當成獨立一題。',

@@ -955,3 +955,11 @@
 - **V1.7-B.2（active pill 懸浮層次）**：限定 `:root[data-theme=light|dark] .bottom-nav`（零影響 iPad／桌面 `.wide-tabs`），將淺色底座調為沉靜冷灰霧面 `rgba(232,237,242,.72)`、active pill 提升為霧面亮冷白 `#FBFCFD` 90% 並移除硬 `outline`，深色底座壓深為 `rgba(28,30,33,.76)`、active pill 維持 `#40454C` 88%，並於靜止態覆寫 `--nav-pill-shadow-layer` 補上頂部高光、0.5px 邊界與柔和懸浮陰影，保留拖曳抬升／回彈物理動畫與降透明無障礙備援。前後對照位於 `D:\Github\Design-QA\StudyOS-V1.7-B.2`。
 - **V1.7-B.2.1（真實懸浮與背景透色）**：定位手機行事曆分頁（`#panel-cal.mob-active`）被提前裁切於 `y = 758px` 的根因——`index.html` 的 `@media(max-width:767px)` 規則（`.app-shell:has(:is(#panel-r,#panel-l).mob-active,#study-room:not([hidden]))`）漏列 `#panel-cal`，導致 `.app-shell` 維持 `padding-bottom: var(--bot-h)`（`86px`）而使 `.layout` 與 `#panel-cal` 在導覽列上方提早結束。將 `#panel-cal` 補入該兩條規則後，`.app-shell` 底距歸零、捲動末端安全距內收至 `#panel-cal`（`padding-block-end: 110px`），卡片與文字可自 `.bottom-nav` 玻璃後方經過並真實透色，捲動到底時最後一項內容仍清出於導覽列上方（`734px <= 770px`）。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、合成多課程與備忘錄資料）通過 `320×720`、`390×844`（淺／深、捲動中段與捲動到底）及 `820×1180` iPad 非退化檢查（零 JS 例外、零水平溢出、iPad 數值逐項一致）。前後對照位於 `D:\Github\Design-QA\StudyOS-V1.7-B.2.1\contact-sheet.png`。iPhone／iPad Safari 實機 `-webkit-backdrop-filter`、safe-area 與 PWA 主畫面版留待 V1.7-C.2 實機驗收；未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-D.1（V1.7.1 — Cadenza Brand Edition）正式品牌實作
+
+- 經第一階段三款候選提案（`Dot C`、`Node Grid`、`Pencil Node`）評選，正式選定 **A. Dot C** 並將對外品牌名稱更新為 **Cadenza**（`Learn at your own rhythm.`），建立 `BRAND.md` 並更新 `DESIGN.md`。
+- 更新 `index.html`（Header 無外框 Dot C＋`Cadenza` 字標、`<title>`、`apple-mobile-web-app-title`、`#install-banner` 圖示與文案、備份錯誤提示與 AI 匯入提示詞）、`manifest.json`（`name`/`short_name` 改為 `Cadenza`，保留 `id`/`start_url`/`scope`）、`studyos-intro.js`（開場 `aria-label`）、`studyos-review-pdf.js`（訂正表標題）與 `sw.js`（快取遞增至 `course-tracker-v19` 並預快取 `favicon.svg`、`apple-touch-icon.png`）。
+- 由 Dot C 向量母檔統一產生 `favicon.svg`（含深淺色 `prefers-color-scheme`）、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`（66% 居中落於 80% 安全圓）與 `apple-touch-icon.png`（`180×180` 冷石墨 `#1C1E21` 滿版不透明實底）。
+- 完整保護 V1.7.0 核心功能、色票、V1.4.3 玻璃彈窗、滑動膠囊物理動畫、手機底欄真實透色、Firebase、`localStorage` keys、IndexedDB、`syncJournal` 與全域 `COLOR_DESIGN.md`。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）品牌區、PWA 提示、搜尋與頭像互動冒煙驗收（零水平溢出、零 JS 例外、`iconCenterDiff = 0px`）。總覽對照位於 `D:\Github\Design-QA\StudyOS-V1.7-D.1\brand-contact-sheet.png`。iPhone／iPad／Mac Safari 實機、主畫面版 PWA 升級與正式 Firebase 同步待實機驗證；未自動 Commit／Push／Deploy。

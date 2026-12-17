@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .n{fill:#151b20}
+    .a{fill:#58918f}
+    @media(prefers-color-scheme:dark){
+      .n{fill:#f0f2f4}
+      .a{fill:#80aaa7}
+    }
+  </style>
+  <circle class="n" cx="16.64" cy="6.30" r="2.40"/>
+  <circle class="n" cx="10.49" cy="9.70" r="2.40"/>
+  <circle class="n" cx="8.20" cy="16.00" r="2.40"/>
+  <circle class="n" cx="10.49" cy="22.30" r="2.40"/>
+  <circle class="n" cx="16.64" cy="25.70" r="2.40"/>
+  <circle class="n" cx="23.48" cy="24.12" r="2.40"/>
+  <circle class="a" cx="23.48" cy="7.88" r="2.65"/>
+</svg>

@@ -14,7 +14,7 @@
   const dialog = document.createElement('dialog');
   if (typeof dialog.showModal !== 'function') return;
   dialog.id = 'studyos-intro';
-  dialog.setAttribute('aria-label', 'StudyOS 開場動畫');
+  dialog.setAttribute('aria-label', 'Cadenza 開場動畫');
   dialog.innerHTML = `
     <div class="intro-veil" aria-hidden="true"></div>
     <div class="intro-stage" aria-hidden="true">
