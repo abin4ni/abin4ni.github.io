@@ -916,3 +916,12 @@
 - 保留學習室「到期複習」與今日備考 `#study-due-list` 既有入口及科目分組，精修 `play()` 與 `results()` 呈現層（`.study-session-card` 統一 28px 圓角、清晰區分進度／題幹／作答區），即時解析階段將「你的答案」與「參考答案」整理為 `.paper-review-answers` 對照區並搭配獨立 `.study-reference` 解析區塊及正常流底部評估／換題列（`.study-session-actions`）。
 - 完整保留到期題目判定、間隔複習演算法、重複送出防護、作答狀態色及原有返回流程。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 3 題到期＋長解析合成資料）通過 `390×844`、`820×1180`、`1440×900` 淺色與 `1440×900` 深色驗收：零水平溢出、手機長解析底部操作距 `.bottom-nav` 49px、完成 3 題複習並呈現 `今日備考 · 多科複習 完成 3 題`、0 題到期無虛構計數。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.6.4-C`。Safari、PWA 與正式 Firebase 待驗。
+
+## Frosted Focus V1.6.5-B 返回流程修正與功能回歸
+
+- 依 V1.6.5-A 盤點報告（`D:\Github\Design-QA\StudyOS-V1.6.5-A\audit\report.md`）完成 P0／P1／P2 局部修正，未更動資料格式、`syncJournal`、Firebase、計分、間隔複習演算法、V1.4.3 玻璃彈窗材質、滑動膠囊物理動畫與全站配色：
+  - **P0**：修正 `openPaperAnswerKey()` 引用已移除 `#paper-actions-menu` 造成的 `TypeError`，移除舊選單殘留監聽，關閉／儲存後焦點改回 `paper-manage-open`。
+  - **P1 刪除彈窗**：點擊「刪除試卷」前先關閉 `#paper-manage-dialog` 避免 390px 手機 Top Layer 遮擋 `#confirm-backdrop`，`showConfirm()`／`hideConfirm()` 補上取消焦點還原，確認刪除後無殘留彈窗並回試卷列表。
+  - **P1 作答與檢討返回**：新增純記憶體 `examExitSource` 與 `reviewExitSource`，使學習室首頁接續、今日備考續答／檢討、年度試卷列表續答在中途離開或離開檢討時回到實際原入口（保留搜尋與捲動），重整後安全 fallback 至試卷詳情，完整保留正常交卷、逾時交卷與逐題檢討往返流程。
+  - **P2 局部返回與焦點**：今日備考進入互動練習中途改顯示「返回今日」（`today-back`）；`chapterManager()` 與 `editor()` 依來源返回 `subject` 或 `library`；管理彈窗轉開 `#study-batch` 關閉後焦點還回可見管理鈕；`homeMode` 以 `sessionStorage` 保留重整後錯題本／待加強次層返回。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `390×844`、`820×1180`（彈窗堆疊與焦點）、`1440×900` 全數返回流程驗證（零 JS 例外），並於 1440px 通過六項前序功能回歸（章節刪除轉未分類、新增單題與 AI 快速匯入、錯題重練狀態更新、待加強 `streak/weak` 更新、到期複習排程推進＋重複送出防護、草稿續接與篩選記憶）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.6.5-B`。Safari 實機、PWA 主畫面版、Emulator 與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
