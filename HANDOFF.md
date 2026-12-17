@@ -988,3 +988,21 @@
 - **深色 Header 搜尋按鈕對齊**：於 `index.html` 為 `:root[data-theme=dark] #global-search-open` 補上 `var(--sunken)` 底色與 `var(--border-lt)` 邊框（`hover` 使用 `var(--sunken-h)`），與相鄰 `#account-toggle`（`rgb(35, 38, 42)`）視覺重量一致；`sw.js` 快取更新至 `course-tracker-v23`。
 - **儲存結果補查與手機錯誤摘要驗證**：確認課程、今日任務、知識庫、考古題與備份匯入之成功通知皆嚴格依實際寫入結果觸發（未修改學習邏輯或同步結構）；於 `320×720` 與 `390×844` 實測連續 12 則重要錯誤維持單則展開、11 則可捲動摘要（`max-height: 128px`）不遮擋底部導覽，關閉第 1 則後自動推進第 2 則並更新為「`另有 10 則重要錯誤`」。
 - 報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.4`（含 Usage Meters 非退化檢查）。Safari 實機與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-B.2 Goal Rings Implementation
+
+- 依 V1.8-B.1 方案 A 於 `index.html` 的「今日 → 本週回顧」（`#today-weekly-content`）實作原生 SVG 48 刻度同心圓環（`.weekly-rings-card`、`weeklyGoalRingsSvg()`）與 `studyRoom.weeklyLearningMetrics(start, end)`，未新增任何資料欄位或更動核心演算法；`sw.js` 快取更新至 `course-tracker-v24`。
+- 圓環動態依有效分母顯示（外環本週排課、中環整卷檢討＋本機紀錄標註、內環排定複習條件顯示），底部呈現純計數列（本週練習題次／不重複題數、完成任務、待補課）並嚴格去重與排除草稿；點選圖例可切換中心焦點並以線條權重與明暗區分，指標消失自動回退、初次進場 560ms 且重繪不重播、支援 `prefers-reduced-motion`。
+- 隔離 Chrome 通過 `320`、`390`（淺／深、2 環／3 環／空狀態）、`820`、`1180`、`1440`（淺／深）全數驗證（零水平溢出、零 JS 例外、`7 題次 · 4 題` 零重複計算、即時更新與原有行事曆入口正常）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-B.2`。Safari 實機與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-B.3 Goal Rings Data Consistency & Release Gate
+
+- **跨裝置日期範圍根因確認**：網站原生 `weekStartOf(s, startDay = isMobile() ? 0 : 1)`（L7697）與行事曆月／週視圖本即於手機採週日起算、寬版採週一起算（無獨立使用者週起始設定）；同一 `startDay` 下四裝置（`320 / 390 / 820 / 1440px`）之日期區間與統計數據 100% 一致，並通過跨月（`11/30–12/6`）、跨年（`12/28–1/3`）與改期即時更新驗證，依保護原則未擅自強制覆寫 `weekStartOf()`。
+- **P2 文字與布局微調**：外環圖例更名為「**課程完成**」；純計數列於 `>= 360px` 採三欄單列、本週練習改為主次兩行（`7 題次`／`4 題不重複`），`320px` 維持兩欄確保可讀性；`sw.js` 快取更新至 `course-tracker-v25`。
+- 報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-B.3`。Safari 實機與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-B.4 Unified Week Convention
+
+- **統一週起始日（星期一至星期日）**：依正式授權將 `index.html` 內三處依 `isMobile()` 分支的週起始計算統一為 `startDay = 1`：`weekStartOf(s, startDay = 1)`（L7701）、`monthMarkup()` 之 `weekOffset = 1`（L10585）、`weekMarkup()` 之星期欄標 `WDAYS[(i + 1) % 7]`（L10692）；`sw.js` 快取更新至 `course-tracker-v26`。未更動 `WDAYS`、重複排課星期索引、已存課程日期、資料結構或同步邏輯。
+- **跨裝置與邊界驗收**：隔離 Chrome 以含週日／週一邊界差異資料（排除上週日 `2026-12-13`、納入本週一 `12/14`、今日 `12/17` 與本週日 `12/20`）實測 `320`、`390`、`767`、`768`、`820`、`1180`、`1440px` 與同視窗 `767px ↔ 768px` 動態縮放，全裝置一致顯示 `12/14–12/20`、`5 / 6 堂`、`0 / 3 份`、`2 / 3 項`、`10 題次／5 題不重複`、`2 項任務`，月／週曆欄序與事件定位正確、跨月／跨年日期邊界正確、本機已存資料零變動、零 JS 例外、零水平溢出。
+- 報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-B.4`。Safari 實機、拖曳手勢實機操作與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。

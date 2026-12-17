@@ -1848,6 +1848,74 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 .today-weekly-content ul{list-style:none;padding:0;display:grid;gap:8px;}
 .today-weekly-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;}
 .today-weekly-round .study-brief-go{white-space:normal;}
+/* V1.8-B.2 Goal Rings (Weekly Review · Frosted Modular Mist Edition) */
+.weekly-head-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;}
+.weekly-local-note{font-size:11px;color:var(--text-3);}
+.weekly-rings-card{
+  --ring-track:rgba(21,27,32,.10);
+  --ring-c1:var(--brand-accent);
+  --ring-c2:#4b5763;
+  --ring-c3:#94a3b0;
+  display:grid;gap:var(--sp-3);padding:var(--sp-3);
+  border-radius:var(--r-xl,22px);border:1px solid var(--border-lt);
+  background:var(--card-glass,var(--surface));min-width:0;
+}
+:root[data-theme=dark] .weekly-rings-card{
+  --ring-track:rgba(240,242,244,.12);
+  --ring-c1:var(--brand-accent);
+  --ring-c2:#c5ccd3;
+  --ring-c3:#6e7781;
+}
+.weekly-rings-main{
+  display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:center;min-width:0;
+}
+@media(min-width:768px){
+  .weekly-rings-main{grid-template-columns:144px minmax(0,1fr);gap:16px;}
+}
+.weekly-rings-svg{display:block;width:108px;height:108px;flex:none;}
+@media(min-width:768px){
+  .weekly-rings-svg{width:144px;height:144px;}
+}
+.weekly-rings-svg.is-entering{animation:weekly-rings-in 560ms cubic-bezier(.22,1,.36,1);}
+@keyframes weekly-rings-in{
+  0%{opacity:0;transform:scale(.95);}
+  100%{opacity:1;transform:scale(1);}
+}
+.weekly-rings-legend{display:grid;gap:6px;min-width:0;}
+.weekly-ring-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  min-height:44px;padding:8px 11px;border:1px solid transparent;border-radius:14px;
+  background:var(--sunken);color:var(--text);font:inherit;font-size:var(--ui-label);
+  text-align:start;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:background 150ms ease,border-color 150ms ease;
+}
+.weekly-ring-btn:hover{background:var(--sunken-h);}
+.weekly-ring-btn[aria-pressed=true]{
+  background:var(--brand-accent-subtle);
+  border-color:color-mix(in srgb,var(--brand-accent) 42%,transparent);
+}
+.weekly-ring-btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+.weekly-ring-label{display:inline-flex;align-items:center;gap:7px;font-weight:600;min-width:0;}
+.weekly-ring-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ring-color,var(--brand-accent));}
+.weekly-ring-val{font-weight:600;color:var(--text-2);white-space:nowrap;font-size:12px;}
+.weekly-ring-btn[aria-pressed=true] .weekly-ring-val{color:var(--text);}
+.weekly-empty-copy{display:grid;gap:4px;min-width:0;}
+.weekly-empty-copy strong{font-size:13px;font-weight:600;color:var(--text);}
+.weekly-empty-copy p{font-size:12px;color:var(--text-2);line-height:1.45;}
+.weekly-counts-strip{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;
+  padding-top:10px;border-top:1px solid var(--border-lt);font-variant-numeric:tabular-nums;
+}
+@media(max-width:359px){
+  .weekly-counts-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+.weekly-count-item{display:grid;gap:2px;align-content:start;min-width:0;}
+.weekly-count-lbl{font-size:11px;color:var(--text-3);}
+.weekly-count-val{font-size:13px;font-weight:650;color:var(--text);overflow-wrap:anywhere;}
+.weekly-count-sub{display:block;font-size:11px;font-weight:500;color:var(--text-2);margin-top:1px;}
+@media(prefers-reduced-motion:reduce){
+  .weekly-rings-svg.is-entering{animation:none;}
+}
 .study-brief-card{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px 14px;
     background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-lg);}
   .study-brief-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
@@ -7630,7 +7698,7 @@ S.selectedDate=todayStr;S.weekStart=weekStartOf(todayStr);
 
 // ── Helpers ───────────────────────────────────────────────────────
 function ds(y,m,d){return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
-function weekStartOf(s,startDay=isMobile()?0:1){const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return addDays(s,-((dt.getDay()-startDay+7)%7));}
+function weekStartOf(s,startDay=1){const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return addDays(s,-((dt.getDay()-startDay+7)%7));}
 function addDays(s,n){const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return ds(dt.getFullYear(),dt.getMonth(),dt.getDate());}
 function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -10514,7 +10582,7 @@ function courseMark(name,count){
 
 // ── Month View ────────────────────────────────────────────────────
 function monthMarkup(y,m,slideClass=''){
-  const weekOffset=isMobile()?0:1;
+  const weekOffset=1;
   const first=(new Date(y,m,1).getDay()-weekOffset+7)%7,days=new Date(y,m+1,0).getDate();
   const weekdays=[...WDAYS.slice(weekOffset),...WDAYS.slice(0,weekOffset)];
   let html=weekdays.map(l=>`<div class="cal-lbl">${l}</div>`).join('');
@@ -10621,7 +10689,7 @@ function weekMarkup(start){
     const d=Number(date.slice(-2));
     const exams=examMarkHtml(date);
     const reviewCount=reviewPlansOn(date).length;
-    headHtml+=`<div class="wch-day ${date===todayStr?'today-col':''}"><button class="week-day-button" aria-label="${date}，${lessonsByDay[i].length} 堂課${reviewCount?"，"+reviewCount+" 項複習":""}" aria-pressed="${date===S.selectedDate}" data-calendar-date="${date}" onclick="handleCellClick('${date}')" onkeydown="activateCalendarDate(event,'${date}')">${WDAYS[(i+(isMobile()?0:1))%7]}<span class="wch-date">${d}</span>${calendarReviewTag(reviewCount,true)}</button>${exams?'<div class="wch-exams">'+exams+'</div>':''}</div>`;
+    headHtml+=`<div class="wch-day ${date===todayStr?'today-col':''}"><button class="week-day-button" aria-label="${date}，${lessonsByDay[i].length} 堂課${reviewCount?"，"+reviewCount+" 項複習":""}" aria-pressed="${date===S.selectedDate}" data-calendar-date="${date}" onclick="handleCellClick('${date}')" onkeydown="activateCalendarDate(event,'${date}')">${WDAYS[(i+1)%7]}<span class="wch-date">${d}</span>${calendarReviewTag(reviewCount,true)}</button>${exams?'<div class="wch-exams">'+exams+'</div>':''}</div>`;
     const untimed=lessonsByDay[i].filter(lesson=>weekMinute(lesson.time)===null);
     const cls=['week-slot-unsched',date===S.selectedDate?'selected-slot':'',isTap?'tap-target-ready':''].filter(Boolean).join(' ');
     unHtml+=`<div class="${cls}" data-drop-date="${date}" onclick="handleCellClick('${date}')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event,'${date}','')">${untimed.map(lesson=>wkEv(lesson,date)).join('')}</div>`;
@@ -12126,22 +12194,94 @@ function syncTodayStudySummary(slot,entry,due,message){
   updateTodaySummary('study',continuing?'可接續':due?`${due} 題到期`:entry?.kind==='weak'?'待加強':plan?'已安排':exam?'可練習':'查看安排',
     entry?.label||(plan?'有排定複習':exam?'考前 7 天重點':message),entry||plan||exam);
 }
+let weeklyRingFocus=null;
+let weeklyRingsEntered=false;
+function weeklyGoalRingsSvg(rings,activeKey,animate){
+  const cx=80,cy=80,ticks=48;
+  const geom=[{r:66,t:9},{r:52,t:8},{r:39,t:7}];
+  let lines='';
+  if(!rings.length){
+    const r=62,t=8;
+    for(let i=0;i<ticks;i++){
+      const a=((i/ticks)*360-90)*(Math.PI/180);
+      const x1=(cx+Math.cos(a)*(r-t/2)).toFixed(2),y1=(cy+Math.sin(a)*(r-t/2)).toFixed(2);
+      const x2=(cx+Math.cos(a)*(r+t/2)).toFixed(2),y2=(cy+Math.sin(a)*(r+t/2)).toFixed(2);
+      lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ring-track)" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    return `<svg class="weekly-rings-svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="本週尚無已排定項目">${lines}<text x="80" y="77" text-anchor="middle" fill="var(--text)" font-size="22" font-weight="700">—</text><text x="80" y="95" text-anchor="middle" fill="var(--text-2)" font-size="11" font-weight="500">尚無排定項目</text></svg>`;
+  }
+  const selected=rings.find(item=>item.key===activeKey)||rings[0];
+  rings.forEach((ring,idx)=>{
+    const {r,t}=geom[idx]||geom[geom.length-1];
+    const isSel=ring.key===selected.key;
+    const filled=Math.round((Math.max(0,Math.min(100,ring.pct))/100)*ticks);
+    const sw=isSel?'2.55':'1.8';
+    const op=isSel?'1':'0.58';
+    const trackOp=isSel?'1':'0.68';
+    for(let i=0;i<ticks;i++){
+      const a=((i/ticks)*360-90)*(Math.PI/180);
+      const x1=(cx+Math.cos(a)*(r-t/2)).toFixed(2),y1=(cy+Math.sin(a)*(r-t/2)).toFixed(2);
+      const x2=(cx+Math.cos(a)*(r+t/2)).toFixed(2),y2=(cy+Math.sin(a)*(r+t/2)).toFixed(2);
+      const on=i<filled;
+      lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?ring.color:'var(--ring-track)'}" stroke-opacity="${on?op:trackOp}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    }
+  });
+  const label=`${selected.label} ${selected.pct}%，${selected.done} / ${selected.total} ${selected.unit}`;
+  return `<svg class="weekly-rings-svg${animate?' is-entering':''}" viewBox="0 0 160 160" fill="none" role="img" aria-label="${esc(label)}">${lines}<text x="80" y="77" text-anchor="middle" fill="var(--text)" font-size="22" font-weight="700" style="font-variant-numeric:tabular-nums">${selected.pct}%</text><text x="80" y="95" text-anchor="middle" fill="var(--text-2)" font-size="11" font-weight="500" style="font-variant-numeric:tabular-nums">${selected.done} / ${selected.total} ${esc(selected.unit)}</text></svg>`;
+}
 function refreshWeeklyReview(){
   const slot=$id('today-weekly-content');
   if(!slot||!isTodayPage())return;
   const {start,end,completed,scheduled}=calendarWeekSummary(weekStartOf(localDateKey()));
   const {submitted,pending,recent}=studyRoom.weeklyPaperReview(start,end);
+  const {practiceAttempts,practiceUnique,tasksDone,hasPracticeHistory}=studyRoom.weeklyLearningMetrics(start,end);
+  const weekReviews=S.reviewPlans.filter(plan=>plan.date>=start&&plan.date<=end);
+  const reviewTotal=weekReviews.length;
+  const reviewDone=weekReviews.filter(plan=>plan.done).length;
   const shortDate=date=>date.split('-').map(Number).slice(1).join('/');
   const sameYear=start.slice(0,4)===end.slice(0,4);
   const range=(sameYear?shortDate(start):start)+'–'+(sameYear?shortDate(end):end);
   const makeup=Number(makeupCount.textContent);
   updateTodaySummary('weekly',pending.length?`${pending.length} 份待檢討`:scheduled?`${completed}／${scheduled} 堂`:submitted?`${submitted} 份已交`:'本週無課程',range,pending.length>0||makeup>0);
+
+  const rings=[];
+  if(scheduled>0){
+    rings.push({key:'lessons',label:'課程完成',done:completed,total:scheduled,unit:'堂',pct:Math.round(completed/scheduled*100),color:'var(--ring-c1)'});
+  }
+  if(submitted>0){
+    const reviewed=Math.max(0,submitted-pending.length);
+    rings.push({key:'papers',label:'整卷檢討',done:reviewed,total:submitted,unit:'份',pct:Math.round(reviewed/submitted*100),color:'var(--ring-c2)'});
+  }
+  if(reviewTotal>0){
+    rings.push({key:'reviews',label:'排定複習',done:reviewDone,total:reviewTotal,unit:'項',pct:Math.round(reviewDone/reviewTotal*100),color:'var(--ring-c3)'});
+  }
+  if(!rings.some(r=>r.key===weeklyRingFocus))weeklyRingFocus=rings[0]?.key??null;
+  const shouldAnimate=rings.length>0&&!weeklyRingsEntered;
+  if(shouldAnimate)weeklyRingsEntered=true;
+
+  const legendHtml=rings.length
+    ?`<div class="weekly-rings-legend" role="group" aria-label="本週完成指標">${rings.map(r=>`<button type="button" class="weekly-ring-btn" data-weekly-ring="${r.key}" aria-pressed="${r.key===weeklyRingFocus}" style="--ring-color:${r.color}"><span class="weekly-ring-label"><span class="weekly-ring-dot" aria-hidden="true"></span>${esc(r.label)}</span><span class="weekly-ring-val">${r.done} / ${r.total} ${esc(r.unit)}</span></button>`).join('')}</div>`
+    :`<div class="weekly-empty-copy"><strong>本週尚無已排課程或整卷紀錄</strong><p>排定本週課堂、完成整卷作答或安排複習後，將依目前進度顯示對應圓環。</p></div>`;
+
+  const practiceHtml=hasPracticeHistory
+    ?`<div class="weekly-count-item"><span class="weekly-count-lbl">本週練習</span><span class="weekly-count-val" id="today-weekly-practice">${practiceAttempts?`${practiceAttempts} 題次<small class="weekly-count-sub">${practiceUnique} 題不重複</small>`:'0 題'}</span></div>`
+    :'';
+  const countsHtml=`<div class="weekly-counts-strip">
+    ${practiceHtml}
+    <div class="weekly-count-item"><span class="weekly-count-lbl">完成任務</span><span class="weekly-count-val" id="today-weekly-tasks">${tasksDone} 項</span></div>
+    <div class="weekly-count-item"><span class="weekly-count-lbl">待補課</span><span class="weekly-count-val">${makeup} 堂</span></div>
+  </div>`;
+
   const rounds=pending.length?pending:recent?[recent]:[];
-  const wanted=`<p class="study-brief-meta">${range}</p><div class="today-weekly-actions">
-    <button type="button" class="btn btn-sand" id="today-weekly-lessons" aria-label="開啟本週行事曆，完成 ${completed}／${scheduled} 堂">已完成 ${completed}／${scheduled} 堂</button>
+  const wanted=`<div class="weekly-head-row"><p class="study-brief-meta">${range}</p>${submitted>0?'<span class="weekly-local-note">整卷檢討以本機紀錄為準</span>':''}</div>
+  <div class="weekly-rings-card" data-ring-count="${rings.length}">
+    <div class="weekly-rings-main">${weeklyGoalRingsSvg(rings,weeklyRingFocus,shouldAnimate)}${legendHtml}</div>
+    ${countsHtml}
+  </div>
+  <div class="today-weekly-actions">
+    <button type="button" class="btn btn-sand" id="today-weekly-lessons" aria-label="開啟本週行事曆，目前完成 ${completed}／${scheduled} 堂">開啟本週行事曆</button>
     ${makeup?'<button type="button" class="btn btn-sand" id="today-weekly-makeup" aria-haspopup="dialog" aria-controls="makeup-dialog">待補課 '+makeup+' 堂</button>':''}
   </div>
-  <p class="study-brief-meta"><span id="today-weekly-papers">已交整卷 ${submitted} 份</span> · <span id="today-weekly-pending">待檢討 ${pending.length} 份</span></p>
   ${rounds.length?`<ul>${rounds.map(row=>`<li class="study-brief-card today-weekly-round">
     <div class="study-brief-text"><span class="study-brief-subject">${esc(row.title)}</span><span class="study-brief-meta">${esc(row.context)} · ${esc(row.date)}</span></div>
     <button type="button" class="btn btn-sand study-brief-go" data-weekly-review-paper="${esc(row.paperId)}" data-weekly-review-round="${esc(row.roundId)}">${pending.length?'開啟檢討':'查看檢討'}</button>
@@ -12151,7 +12291,7 @@ function refreshWeeklyReview(){
   slot.innerHTML=wanted;
   slot.weeklyMarkup=wanted;
   if(hadFocus){
-    const action=focus.id?$id(focus.id):[...slot.querySelectorAll('[data-weekly-review-round]')].find(button=>
+    const action=focus.dataset?.weeklyRing?slot.querySelector(`[data-weekly-ring="${focus.dataset.weeklyRing}"]`):focus.id?$id(focus.id):[...slot.querySelectorAll('[data-weekly-review-round]')].find(button=>
       button.dataset.weeklyReviewRound===focus.dataset.weeklyReviewRound&&button.dataset.weeklyReviewPaper===focus.dataset.weeklyReviewPaper);
     (action||$id('today-detail-title')).focus({preventScroll:true});
   }
@@ -12195,8 +12335,10 @@ $id('day-events').addEventListener('click',event=>{
   const shortButton=event.target.closest('[data-study-brief-start]');
   const examButton=event.target.closest('[data-study-exam-practice]');
   const scopeButton=event.target.closest('[data-study-exam-scope-practice]');
+  const weeklyRing=event.target.closest('[data-weekly-ring]');
   const weekly=event.target.closest('[data-weekly-review-round]');
-  if(event.target.closest('#today-weekly-lessons'))openTodayCalendarWeek();
+  if(weeklyRing){weeklyRingFocus=weeklyRing.dataset.weeklyRing;refreshWeeklyReview();}
+  else if(event.target.closest('#today-weekly-lessons'))openTodayCalendarWeek();
   else if(event.target.closest('#today-weekly-makeup'))openMakeupList(()=>($id('today-weekly-makeup')||$id('today-detail-title')).focus({preventScroll:true}));
   else if(weekly)studyRoom.openWeeklyPaperReview(weekly.dataset.weeklyReviewPaper,weekly.dataset.weeklyReviewRound);
   else if(paperButton)studyRoom.resumeTodayPaper(paperButton.dataset.round);
@@ -16698,6 +16840,63 @@ const batchDialog=$id('study-batch');
     const recent=submitted[0]||dated[0]||undated[0];
     return {submitted:submitted.length,pending,recent:recent?entry(recent):null};
   }
+  function weeklyLearningMetrics(start,end){
+    const ops=account?account.operations:(data.syncJournal||null);
+    const hasJournal=!!ops;
+    let practiceAttempts=0;
+    const uniqueIds=new Set();
+    const seenOpIds=new Set();
+    if(ops){
+      for(const [id,op] of Object.entries(ops)){
+        if(seenOpIds.has(id)||!op||!learningJournal.valid(op,id))continue;
+        seenOpIds.add(id);
+        if(op.kind==='answer'&&op.value!=='viewed'&&typeof op.day==='string'&&op.day>=start&&op.day<=end){
+          practiceAttempts++;
+          uniqueIds.add(op.target);
+        }else if(op.kind==='today-answer'&&Array.isArray(op.value)&&op.value[1]!=='viewed'&&typeof op.day==='string'&&op.day>=start&&op.day<=end){
+          practiceAttempts++;
+          uniqueIds.add(op.value[0]);
+        }
+      }
+    }
+    const seenRounds=new Map();
+    for(const round of Object.values(data.examSubmissions||{})){
+      if(round&&roundComplete(round)&&Array.isArray(round.results))seenRounds.set(round.paperResultId||'legacy',round);
+    }
+    for(const p of data.papers||[]){
+      for(const round of completedPaperRounds(p.id)){
+        const rid=round.paperResultId||'legacy';
+        if(!seenRounds.has(rid))seenRounds.set(rid,round);
+      }
+    }
+    let hasDatedRound=false;
+    for(const round of seenRounds.values()){
+      const finished=round.mockExam?.finishedAt;
+      if(!Number.isFinite(finished)||Number.isNaN(new Date(finished).getTime()))continue;
+      hasDatedRound=true;
+      const day=localDateKey(new Date(finished));
+      if(day<start||day>end)continue;
+      for(const r of round.results){
+        if(r&&r.outcome!=='viewed'){
+          practiceAttempts++;
+          uniqueIds.add(r.id);
+        }
+      }
+    }
+    let tasksDone=0;
+    for(const item of data.todayTasks||[]){
+      if(item.type==='todo'&&Number.isFinite(item.completedAt)){
+        const day=localDateKey(new Date(item.completedAt));
+        if(day>=start&&day<=end)tasksDone++;
+      }else if(item.type==='daily'&&item.days){
+        for(const [day,at] of Object.entries(item.days)){
+          if(day>=start&&day<=end&&Number.isFinite(at))tasksDone++;
+        }
+      }
+    }
+    const hasPracticeHistory=hasJournal||hasDatedRound||Object.keys(data.progress||{}).length===0;
+    return {practiceAttempts,practiceUnique:uniqueIds.size,tasksDone,hasPracticeHistory};
+  }
   function openWeeklyPaperReview(id,roundId){
     const round=completedPaperRounds(id).find(item=>(item.paperResultId||'legacy')===roundId);
     if(!round){refreshWeeklyReview();return;}
@@ -18403,6 +18602,7 @@ const batchDialog=$id('study-batch');
     },
     todayReviewBrief,
     weeklyPaperReview,
+    weeklyLearningMetrics,
     openWeeklyPaperReview,
     resumeTodayReview,
     resumeTodayPaper,
