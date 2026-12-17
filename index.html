@@ -99,9 +99,12 @@ const studyTheme=(()=>{
   --accent-h: var(--text);
   --accent-2: var(--accent);
   --accent-tint: #e2e8ee;
-  --selection-fill: #cbe942;
-  --selection-edge: #3e491e;
-  --selection-indicator: var(--text);
+  --brand-accent-text: #356b6d;
+  --brand-accent: #58918f;
+  --brand-accent-subtle: #dfeceb;
+  --selection-fill: #eef2f5;
+  --selection-edge: var(--brand-accent);
+  --selection-indicator: var(--brand-accent-text);
   --nav-bg: var(--elevated);
   --nav-sel: var(--selection-fill);
   --hover-surface: var(--accent-tint);
@@ -112,16 +115,16 @@ const studyTheme=(()=>{
   --segment-press: var(--sunken-h);
   --ui-focus: #233649;
   --on-accent: #fff;
-  --today-fill: var(--accent);
-  --review-mark: var(--accent);
+  --today-fill: var(--brand-accent-subtle);
+  --review-mark: #9a6518;
   --note-bg: var(--card-2);
 
   /* Shared semantic colors */
   --success-rgb: 39,109,74;
   --success: #276d4a;
   --on-success: #fff;
-  --done-bg: #dbeee9;
-  --done-c: #146e64;
+  --done-bg: #e3f0e8;
+  --done-c: #276d4a;
   --warn-bg: #f8ebd1;
   --warn-c: #77501a;
   --warn-dot: #aa722a;
@@ -5276,8 +5279,8 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --calendar-selected-fill: var(--sunken-h);
 }
 :root[data-theme=light] #panel-cal {
-  --calendar-today-fill: #dee9ca;
-  --calendar-today-text: var(--text);
+  --calendar-today-fill: var(--brand-accent-subtle);
+  --calendar-today-text: var(--brand-accent-text);
 }
 @supports (color:color-mix(in srgb,black,white)) {
   :root[data-theme=light] #panel-cal {--calendar-selected-fill:color-mix(in srgb,var(--sunken-h),var(--bg) 52%);}
@@ -5288,10 +5291,11 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 :root[data-theme=light] #study-brief-primary:has([data-study-due]) .study-brief-meta[role=status] {
   font-family: "Pixelify Sans", var(--sans);
   font-weight: 500;
+  color: var(--brand-accent-text);
 }
 :root[data-theme=light] #study-brief-primary .btn-primary {
   --primary-fill: var(--today-accent);
-  --primary-hover: #d4e1bd;
+  --primary-hover: #d1e3e1;
   --primary-text: var(--text);
 }
 /* Scope the neutral selection to moving pills, not calendar or answer states. */
@@ -5329,7 +5333,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 /* Today's accent is independent of calendar and answer selection. */
 :root[data-theme=light] #panel-r[data-day-context=today] {
-  --today-accent: #dee9ca;
+  --today-accent: var(--brand-accent-subtle);
   --today-primary-fill: rgba(251,252,253,.80);
   --today-primary-shadow: inset 0 1px 0 rgba(255,255,255,.86),
     0 2px 4px rgba(21,27,32,.055),
@@ -5725,7 +5729,7 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 #panel-cal .cal-nav{background:transparent;}
 :root[data-theme] #panel-cal .cal-nav .jump-today{
   min-block-size:44px;align-self:center;border-radius:var(--r-pill);
-  background:var(--calendar-today-fill,var(--sunken-h));color:var(--text);
+  background:var(--calendar-today-fill,var(--sunken-h));color:var(--calendar-today-text,var(--text));
 }
 @media (hover:hover) and (pointer:fine){
   :root[data-theme] #panel-cal .cal-nav .jump-today:hover{
@@ -5903,7 +5907,41 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 .study-focus-resume .study-focus-paper{font-size:var(--ui-section);font-weight:var(--ui-bold);line-height:var(--ui-title-leading);}
 .study-focus-meta{font-size:var(--ui-label);color:var(--text-2);}
 .study-focus-resume .study-focus-go{justify-self:start;min-block-size:44px;max-inline-size:100%;white-space:normal;}
-:root[data-theme=light] .study-focus-resume .study-focus-go{background:#dee9ca;color:var(--text);border-color:transparent;}
+:root[data-theme=light] .study-focus-resume .study-focus-go{background:var(--brand-accent-subtle);color:var(--text);border-color:transparent;}
+:root[data-theme=light] .study-focus-resume .study-focus-go:hover{background:#d1e3e1;}
+/* V1.7-A Mist Edition light-mode brand touchpoints & separated exam states */
+:root[data-theme=light] .wch-day.today-col .wch-date,
+:root[data-theme=light] .global-pct b,
+:root[data-theme=light] .course-card .progress-bar-col b{color:var(--brand-accent-text) !important;}
+:root[data-theme=light] .wide-course-progress::before,
+:root[data-theme=light] .progress-track-fill,
+:root[data-theme=light] #phone-week-progress::-webkit-progress-value,
+:root[data-theme=light] .lesson-progress-bar::-webkit-progress-value,
+:root[data-theme=light] .lesson-progress-bar::-moz-progress-bar{background:var(--brand-accent);}
+:root[data-theme=light] #phone-week-progress{accent-color:var(--brand-accent);}
+:root[data-theme=light] .past-answer-choices label:has(:checked) .paper-choice-code{
+  background:var(--brand-accent-subtle);
+  border-color:var(--brand-accent);
+  color:var(--brand-accent-text);
+}
+:root[data-theme=light] .paper-exam-grid .btn[data-answered=true]:not([aria-current]),
+:root[data-theme=light] #paper-question-map-states::before{
+  background:var(--sunken);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+:root[data-theme=light] .paper-exam-grid .btn[aria-current="step"],
+:root[data-theme=light] .paper-group-nav [aria-current=step]{
+  background:var(--sunken-h);
+  color:var(--text);
+  box-shadow:inset 0 0 0 2px var(--text);
+}
+:root[data-theme=light] .paper-map-current-key::before{border-color:var(--text);}
+:root[data-theme=light] :is(.paper-exam-tools .btn,[data-study-action=paper-practice-mark])[aria-pressed=true]{
+  background:var(--warn-bg);
+  color:var(--warn-c);
+  box-shadow:inset 0 0 0 1px var(--warn-dot);
+}
 .study-focus-main,.study-focus-review{display:grid;gap:var(--sp-3);}
 .study-focus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,40%)),1fr));gap:var(--sp-4);}
 .study-focus-card{

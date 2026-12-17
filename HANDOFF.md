@@ -925,3 +925,9 @@
   - **P1 作答與檢討返回**：新增純記憶體 `examExitSource` 與 `reviewExitSource`，使學習室首頁接續、今日備考續答／檢討、年度試卷列表續答在中途離開或離開檢討時回到實際原入口（保留搜尋與捲動），重整後安全 fallback 至試卷詳情，完整保留正常交卷、逾時交卷與逐題檢討往返流程。
   - **P2 局部返回與焦點**：今日備考進入互動練習中途改顯示「返回今日」（`today-back`）；`chapterManager()` 與 `editor()` 依來源返回 `subject` 或 `library`；管理彈窗轉開 `#study-batch` 關閉後焦點還回可見管理鈕；`homeMode` 以 `sessionStorage` 保留重整後錯題本／待加強次層返回。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `390×844`、`820×1180`（彈窗堆疊與焦點）、`1440×900` 全數返回流程驗證（零 JS 例外），並於 1440px 通過六項前序功能回歸（章節刪除轉未分類、新增單題與 AI 快速匯入、錯題重練狀態更新、待加強 `streak/weak` 更新、到期複習排程推進＋重複送出防護、草稿續接與篩選記憶）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.6.5-B`。Safari 實機、PWA 主畫面版、Emulator 與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-A Mist Edition 淺色模式色彩精修
+
+- 僅精修 `index.html` 淺色 CSS Token 與局部狀態規則（`+51 / -13` 行），引入 StudyOS 專屬 Mist Teal 點綴色票（`--brand-accent-text: #356B6D`、`--brand-accent: #58918F`、`--brand-accent-subtle: #DFECEB`），保留原有高級灰白基底（`#E9EDF2`、`#FBFCFD`、`#DCE3E7`、`#151B20`）、冷灰膠囊（`#CDD7E0`）、科目識別色、V1.4.3 玻璃彈窗、滑動膠囊物理動畫與既有深色模式（Dark Accent `#80AAA7` 留待 V1.7-B）。
+- 全數移除淺色 CSS 中的舊青檸品牌色（`#CBE942`、`#DEE9CA`、`#D4E1BD`、`#3E491E`，殘留數 `0`），並將作答選取（中性灰 `#EEF2F5`＋細青藍邊 `#58918F`）、題號表已作答（`#E8EDF0`）、當前題號（`#DCE3E7`＋2px `#151B20`）、△ 不確定（柔和琥珀 `#9A6518`／`#F8EBD1`）、答對（低彩度綠 `#276D4A`／`#E3F0E8`）與答錯（低彩度紅 `#A33129`／`#FBE7E2`）明確分離，所有文字與非文字 UI 均通過 WCAG 2.2 AA sRGB 對比檢核。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `1440×900`（全站淺色＋深色保護逐值一致）、`390×844` 與 `820×1180` 驗收（零 JS 例外）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-A`。iPhone／iPad Safari 實機顯色、PWA 與正式 Firebase 同步待驗；未更動全域 `COLOR_DESIGN.md`，亦未自動 Commit／Push／Deploy。

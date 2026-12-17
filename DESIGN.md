@@ -8,9 +8,11 @@ colors:
   surface: "#FBFCFD"
   text: "#151B20"
   capsule-selected: "#CDD7E0"
-  brand-accent: "#DEE9CA"
+  brand-accent-text: "#356B6D"
+  brand-accent: "#58918F"
+  brand-accent-subtle: "#DFECEB"
   calendar-selected: "#DCE3E7"
-  calendar-today: "#DEE9CA"
+  calendar-today: "#DFECEB"
   dark-background: "#26282C"
   dark-surface: "#2B2D31"
   dark-primary: "#FFC93C"
@@ -61,8 +63,10 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 配色方法與對比驗收參考本機共用設計資源 `D:\Github\Design-System\COLOR_DESIGN.md`。網站建置與執行可獨立運作。StudyOS 的實際色票、語意 Token、玻璃材質、動畫和元件規範以本文件為準，既有設計優先沿用。
 
 - 基底使用冰霧銀灰 `#E9EDF2`。StudyOS 中性色使用冷白 `#FBFCFD`、正文 `#151B20`、輔助文字 `#56616C` 與細框 `#DCE3E7`。卡片、搜尋及導覽保留玻璃層次。
-- 主要導覽及分段控制的選取膠囊一律以冷灰玻璃填色，以 `#CDD7E0` 為設計參考。淡青檸 `#DEE9CA` 限重點操作與必要狀態，搭配可讀文字。膠囊選取、品牌點綴與語意色各用獨立 token。
-- 月曆和週曆的日期選取使用柔和冷灰底與短底線。今天的日期圓標使用獨立的淡青檸 `#DEE9CA`。選到今天時保留圓標與選取標記。
+- 主要導覽及分段控制的選取膠囊一律以冷灰玻璃填色，以 `#CDD7E0` 為設計參考。品牌點綴改採 StudyOS 專屬 **Mist Teal**（`--brand-accent-text: #356B6D`、`--brand-accent: #58918F`、`--brand-accent-subtle: #DFECEB`；Dark Accent `#80AAA7` 留待 V1.7-B），維持約 97% 中性灰白與 3% 極少量點綴。膠囊選取、品牌點綴與語意色各用獨立 token。
+- 月曆和週曆的日期選取使用柔和冷灰底與短底線。今天的日期圓標與「今天」按鈕使用 Mist Teal 淡底 `#DFECEB` 搭配 `#356B6D` 文字（4.99:1）。選到今天時保留圓標與選取標記。
+- 品牌點綴色僅應用於：行事曆「今天」、現有學習與課程進度條（`#58918F`）、少量高訊號數據（到期題數與總進度百分比 `#356B6D`）、作答選取之小型 radio／代號徽章／細邊框，以及既有焦點續接按鈕；一般導覽、膠囊、主／次按鈕與卡片維持中性灰與黑白。
+- 作答與語意狀態嚴格分離：已選取答案為中性灰底 `#EEF2F5` 搭 `#58918F` 細邊框；題號表已作答為低調中性 `#E8EDF0`、當前題號為 `#DCE3E7` 搭 2px `#151B20` 外框、未作答為 `#FBFCFD`；△ 不確定標記為柔和琥珀色（`#9A6518`／`#F8EBD1`／`#77501A`）；答對／完成為低彩度綠（`#276D4A`／`#E3F0E8`）；答錯／失敗為低彩度紅（`#A33129`／`#FBE7E2`）；一般提示為低彩度藍灰（`#42505E`／`#E2E8EE`）。保留科目識別色與現有深色模式。
 - 拉丁正文首選本機 Geist，繁中保留原系統字體。Pixelify Sans 限今日備考到期題數的數字。日期、時間及題號沿用正文字體。
 - 答案和 △ 保留輪廓與標記。完成、正誤、警告及科目分類各自保留語意。深色沿用正式版炭灰、銀灰和暖黃，鍵盤焦點沿用 --ui-focus。
 
