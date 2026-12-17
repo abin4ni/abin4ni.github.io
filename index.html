@@ -3369,10 +3369,6 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 .study-mode-options::before{content:"";position:absolute;pointer-events:none;z-index:0;border-radius:var(--r-sm);background:var(--surface);}
 .study-mode-options label{position:relative;z-index:1;padding-inline:10px;border-radius:var(--r-sm);}
 .study-mode-options label:has(:checked){color:var(--accent-h);}
-.study-home-modes{margin-bottom:12px;}
-.study-home-modes button{position:relative;z-index:1;min-height:44px;border:0;border-radius:var(--r-sm);padding-inline:14px;background:transparent;color:var(--text-2);font:inherit;cursor:pointer;}
-.study-home-modes button[aria-pressed=true]{color:var(--accent-h);font-weight:650;}
-.study-home-modes button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 .study-paper-list .memo-card{overflow-wrap:anywhere;min-width:0;}
 .study-paper-questions{padding-inline-start:1.4em;}
 .study-paper-questions li{padding-block:6px;white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -3505,7 +3501,6 @@ body { font-size: var(--ui-body); line-height: var(--ui-body-leading); }
 }
 .study-brief-meta { color: var(--text-2); }
 #study-room { width: min(100%, 880px); padding: var(--ui-inset) var(--ui-inset) var(--sp-8); }
-#paper-home-tools[hidden] + #study-home-cards { margin-block-start: 0; }
 .study-subject-grid {
   grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr));
   gap: var(--ui-gap);
@@ -4034,7 +4029,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 :is(.form-label,.lesson-time-field legend,label:has(+ :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger))){display:block;margin-block-end:var(--field-label-gap);}
 .lesson-range-row .form-label{margin:0;}
 #quick-input{padding-inline-end:36px;}
-#paper-home-tools[hidden],#paper-query-clear[hidden],#study-paper-form button[hidden]{display:none;}
+#paper-query-clear[hidden],#study-paper-form button[hidden]{display:none;}
 .paper-overview{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);}
 .paper-overview p{margin:0;}
 #paper-actions-menu{position:relative;}
@@ -4213,7 +4208,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #paper-mixed-questions[open] > summary .paper-mixed-expand,
 #paper-mixed-questions:not([open]) > summary .paper-mixed-collapse{display:none;}
 .paper-mode-surface{margin-block-end:var(--sp-4);}
-.paper-archive-toolbar{padding:var(--sp-3);border:1px solid var(--border-lt);border-radius:var(--r-md);background:var(--card);}
 .paper-choice-code{display:inline-grid;place-items:center;flex:none;align-self:start;min-width:1.65em;padding:0 .25em;
   border:1px solid var(--border-lt);border-radius:var(--r-xs);font-weight:700;color:var(--text);line-height:1.5;}
 .paper-choice-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -4404,22 +4398,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 .lesson-progress-bar::-moz-progress-bar{background:var(--accent);border-radius:var(--r-pill);}
 #panel-r[data-day-context=today] .day-panel-shell{gap:var(--sp-4);}
 #panel-r[data-day-context=today] .day-schedule-entry{margin-block-end:var(--sp-3);}
-#study-room .study-home-modes{
-  display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%;
-  width:22rem;margin-block-end:var(--sp-4);border-radius:var(--r-pill);
-}
-#study-room .study-home-modes::before{border-radius:var(--r-pill);}
-#study-room .study-home-modes button{border-radius:var(--r-pill);}
-#study-room .paper-archive-modes{
-  grid-template-columns:repeat(3,minmax(max-content,1fr));
-  width:min(100%,25rem);scrollbar-width:thin;
-}
-.paper-archive-modes button{display:flex;align-items:center;justify-content:center;gap:.38em;white-space:nowrap;}
-.paper-mode-count{
-  display:inline-grid;place-items:center;min-inline-size:4ch;padding:1px .3em;
-  border-radius:var(--r-pill);background:var(--surface);font-size:.8em;font-variant-numeric:tabular-nums;
-}
-@media(max-width:480px){#study-room .paper-archive-modes button{padding-inline:8px;}}
 #study-room .study-subject-grid{gap:var(--sp-3);}
 #study-room .study-subject-grid .memo-card{
   min-width:0;min-height:5.25rem;padding:var(--sp-3);background:var(--surface);
@@ -4903,19 +4881,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   justify-content:center;
   line-height:1.2;
 }
-#study-room .study-home-modes,
-#study-room .paper-archive-modes {
-  align-items:stretch;
-  padding:3px;
-}
-#study-room .study-home-modes button {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:.38em;
-  min-height:44px;
-  line-height:1.2;
-}
 .paper-mode-count {
   display:inline-grid;
   place-items:center;
@@ -4931,16 +4896,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 :root[data-theme=dark] .paper-mode-count {
   background:color-mix(in srgb,var(--bg) 56%,transparent);
-}
-@media (max-width:480px) {
-  #study-room .paper-archive-modes {
-    width:100%;
-  }
-  #study-room .paper-archive-modes button {
-    padding-inline:8px;
-    font-size:.875rem;
-    gap:.3em;
-  }
 }
 .paper-result-filters {
   display:inline-flex;
@@ -5296,13 +5251,13 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   --nav-pill-fill: color-mix(in srgb,var(--nav-sel) calc(100% - var(--nav-material)*38%),transparent);
 }
 :root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,#panel-r .study-brief-card,
-    .wide-course-list,#course-list,.study-surface,.study-paper-card,.paper-archive-toolbar,
+    .wide-course-list,#course-list,.study-surface,.study-paper-card,
     #study-room .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card) {
   border-radius: var(--card-radius);
   box-shadow: var(--card-light);
 }
 :root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,.study-brief-card,
-    .wide-course-list,#course-list,.study-surface,.study-paper-card,.paper-archive-toolbar,
+    .wide-course-list,#course-list,.study-surface,.study-paper-card,
     .study-subject-grid > .memo-card,#wide-memo-grid .memo-card,#day-course-memos .memo-card):not(.memo-card:hover,.memo-card:active) {
   background-color: var(--card-glass);
 }
@@ -5735,7 +5690,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -5768,7 +5723,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -5907,6 +5862,36 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 @media(max-width:767px){
   .study-focus-links .study-focus-link{inline-size:100%;}
 }
+#study-subject-dialog{
+  position:fixed;inset:0;margin:auto;inline-size:min(42rem,calc(100% - 24px));
+  max-block-size:min(85dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
+  max-inline-size:none;padding:clamp(12px,3vw,24px);overflow:hidden;color:var(--text);
+}
+#study-subject-dialog[open]{display:flex;flex-direction:column;gap:var(--sp-3);}
+.study-picker-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);}
+.study-picker-head h2{margin:0;font-size:var(--ui-dialog-title);}
+#study-subject-close{flex:none;inline-size:44px;min-block-size:44px;padding:0;border-radius:var(--r-pill);}
+.study-picker-body{min-block-size:0;overflow-y:auto;overscroll-behavior:contain;padding:2px;}
+.study-picker-body > p{margin:0 0 var(--sp-3);}
+#study-subject-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:var(--sp-3);}
+.study-picker-card{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:var(--sp-2);
+  min-inline-size:0;min-block-size:66px;padding:var(--sp-3);text-align:start;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-lt);border-radius:var(--r-lg);
+}
+.study-picker-card .dot{margin-block-start:.5em;}
+.study-picker-card .course-entry-arrow{align-self:start;margin-block-start:.1em;}
+.study-picker-name{display:block;overflow-wrap:anywhere;font-weight:var(--ui-medium);}
+.study-picker-tools{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-block-start:var(--sp-3);}
+.study-picker-card:hover,.study-picker-card:active{background:var(--card-2);}
+#study-subject-dialog button:focus-visible,.paper-shortcuts button:focus-visible{
+  outline:2px solid var(--ui-focus);outline-offset:-3px;
+}
+.paper-shortcuts{margin-block-end:var(--sp-4);}
+.paper-shortcuts .study-focus-icon{inline-size:18px;block-size:18px;}
+#study-room .paper-archive-heading{margin-block:0 var(--sp-3);}
+#paper-query{min-block-size:44px;border-radius:var(--r-pill);border-color:var(--border-lt);box-shadow:none;}
+#paper-query:focus{outline:2px solid var(--ui-focus);outline-offset:-2px;}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -6699,6 +6684,17 @@ onAuthStateChanged(auth,user=>{
 <div class="tablet-overlay" id="tablet-overlay" onclick="closeTabletPanel()"></div>
 
 <!-- Bottom nav (mobile) -->
+<dialog id="study-subject-dialog" class="local-dialog" aria-labelledby="study-subject-title">
+  <header class="study-picker-head">
+    <h2 id="study-subject-title"></h2>
+    <button type="button" id="study-subject-close" class="btn popup-close" aria-label="關閉" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </header>
+  <div class="study-picker-body">
+    <p class="study-focus-meta">選擇科目</p>
+    <div id="study-subject-options"></div>
+    <div id="study-subject-tools" class="study-picker-tools"></div>
+  </div>
+</dialog>
 <dialog id="paper-exam-map-dialog" class="local-dialog" aria-labelledby="paper-exam-map-title">
   <div class="paper-overview"><h2 id="paper-exam-map-title">題號表</h2>
     <button type="button" class="btn btn-sand" id="paper-exam-map-close" aria-label="關閉題號表">關閉</button></div>
@@ -8757,7 +8753,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -13216,21 +13212,49 @@ const studyRoom=(()=>{
     return '<option value="">'+esc(placeholder)+'</option>'+pastSubjects().map(({key,name,group})=>
       '<option value="'+esc(key)+'" '+(key===selected?'selected':'')+'>'+esc(name+' · '+group)+'</option>').join('');
   }
-  function studyHomeCards(){
+  function studyHomeCards(mode=homeMode){
     const colors=['#7a8c6e','#6b8fa8','#c4924a','#5a7a8a','#9e7b8a'];
-    const past=homeMode==='papers'||homeMode==='wrong';
-    const review=homeMode==='wrong'||homeMode==='weak';
+    const past=mode==='papers'||mode==='wrong';
+    const review=mode==='wrong'||mode==='weak';
     const subjects=past?pastSubjects():subjectNames().map(name=>({name}));
     const cards=subjects.map(({name,key,group},i)=>{
       const n=past?(data.papers||[]).filter(p=>paperRef(p)===key).length:data.points.filter(p=>p.subject===name).length;
       const detail=review?(past?group:''):past?group+' · '+n+' 份試卷':n?n+' 題':'';
-      return '<button type="button" class="memo-card" data-study-action="'+(past?'paper-subject':'subject')+'" data-subject="'+esc(name)+'"'+(past?' data-paper-subject="'+esc(key)+'"':'')+'>'+
+      const attrs='data-study-action="'+(past?'paper-subject':'subject')+'" data-subject="'+esc(name)+'"'+(past?' data-paper-subject="'+esc(key)+'"':'');
+      if(!review)return `<button type="button" class="study-picker-card" ${attrs}>
+        <span class="dot" style="background:${colors[i%colors.length]}"></span>
+        <span><span class="study-picker-name">${esc(name)}</span>${detail?`<span class="study-focus-meta">${esc(detail)}</span>`:''}</span>
+        ${courseEntryArrow}</button>`;
+      return '<button type="button" class="memo-card" '+attrs+'>'+
         '<span class="memo-card-head"><span class="dot" style="background:'+colors[i%colors.length]+'"></span><span class="memo-card-name">'+esc(name)+'</span></span>'+
         (detail?'<span class="study-meta">'+esc(detail)+'</span>':'')+'</button>';
     }).join('');
-    if(review)return cards;
-    return cards+(homeMode==='knowledge'?'<button type="button" class="memo-card study-new-subject" data-study-action="new-subject">＋ 新增科目知識庫</button>':'<button type="button" class="memo-card study-new-subject" data-study-action="paper-add-subject">＋ 新增考科</button>');
+    return cards;
   }
+  const subjectDialog=$id('study-subject-dialog');
+  let subjectDialogMode='';
+  function closeStudySubjects(restoreFocus=true){
+    if(!subjectDialog.open)return;
+    subjectDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)root.querySelector(`.study-focus-card[data-mode="${subjectDialogMode}"]`)?.focus({preventScroll:true});
+  }
+  function openStudySubjects(mode){
+    if(subjectDialog.open)return;
+    subjectDialogMode=mode;
+    const past=mode==='papers';
+    $id('study-subject-title').textContent=past?'考古題':'知識庫';
+    $id('study-subject-options').innerHTML=studyHomeCards(mode);
+    const resume=session&&session.index<session.queue.length;
+    $id('study-subject-tools').innerHTML=(past?action('新增考科','paper-add-subject',true)+
+      action('全部歷屆試卷','paper-archive')+action('跨科混合刷題','paper-mix'):
+      action('新增科目知識庫','new-subject',true))+(resume?action('繼續練習','resume'):'');
+    showAppDialog(subjectDialog,closeStudySubjects);
+    subjectDialog.querySelector('.study-picker-body').scrollTop=0;
+    $id('study-subject-close').focus({preventScroll:true});
+  }
+  bindWideDialog(subjectDialog,closeStudySubjects);
+  $id('study-subject-close').addEventListener('click',()=>closeStudySubjects());
   function studyHomeContinuation(brief){
     const review=todayReviewBrief();
     return [
@@ -13262,7 +13286,7 @@ const studyRoom=(()=>{
       </section>
       <section class="study-focus-main" aria-labelledby="study-focus-main-title"><h3 id="study-focus-main-title">開始學習</h3>
         <div class="study-focus-grid">${main.map(([mode,name,description,glyph])=>
-          `<button type="button" class="study-focus-card" data-study-action="home-mode" data-mode="${mode}">
+          `<button type="button" class="study-focus-card" data-study-action="home-subjects" data-mode="${mode}" aria-haspopup="dialog" aria-controls="study-subject-dialog">
             <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg>${courseEntryArrow}
             <strong>${name}</strong><span class="study-focus-meta">${description}</span>
           </button>`).join('')}</div>
@@ -13275,20 +13299,9 @@ const studyRoom=(()=>{
   }
   function subjectCards(){
     if(homeMode==='overview'){studyHomeOverview();return;}
-    if(homeMode==='wrong'||homeMode==='weak'){
-      const cards=studyHomeCards();
-      draw(homeMode==='wrong'?'錯題本 · 選擇考科':'待加強 · 選擇科目',
-        cards?'<div id="study-home-cards" class="study-subject-grid">'+cards+'</div>':'<p class="study-empty">目前沒有可選的科目。</p>','home-overview');
-      return;
-    }
-    const resume=session&&session.index<session.queue.length;
-    draw(homeMode==='papers'?'考古題':'知識庫','<div class="study-mode-options study-home-modes" data-pill-key="study-home" role="group" aria-label="學習室模式">'+
-      [['knowledge','知識庫'],['papers','考古題']].map(([mode,label])=>
-        '<button type="button" data-study-action="home-mode" data-mode="'+mode+'" aria-pressed="'+(mode===homeMode)+'">'+label+'</button>').join('')+
-      '</div><div id="paper-home-tools" class="study-actions" '+(homeMode==='papers'?'':'hidden')+'>'+
-      action('混合刷題','paper-mix',true)+action('歷屆試卷','paper-archive')+'</div><div id="study-home-cards" class="study-subject-grid">'+studyHomeCards()+'</div>'+
-      (resume?'<div class="study-home-actions">'+action('繼續練習','resume')+'</div>':''),
-      'home-overview');
+    const cards=studyHomeCards();
+    draw(homeMode==='wrong'?'錯題本 · 選擇考科':'待加強 · 選擇科目',
+      cards?'<div id="study-home-cards" class="study-subject-grid">'+cards+'</div>':'<p class="study-empty">目前沒有可選的科目。</p>','home-overview');
   }
   const paperSchool=p=>p.school?.trim()||'未設定學校';
   function paperTitle(p){return p.year+' 年度 · '+paperSchool(p);}
@@ -13329,24 +13342,25 @@ const studyRoom=(()=>{
     if(!years.includes(wrongYear))wrongYear='';
     const items=all.filter(matchesWrongFilters),resume=savedMixedPractice(true);
     const take=Math.min(items.length,TODAY_ROUND_LIMIT);
-    draw(esc(paperSubject)+'・錯題本',paperModes('paper-wrong-book')+'<div class="study-surface paper-mode-surface"><div class="study-chapter-filter">'+
+    draw(esc(paperSubject)+'・錯題本','<div class="study-surface paper-mode-surface"><div class="study-chapter-filter">'+
       '<label class="study-field"><span>學校</span><select id="paper-wrong-school">'+options(['',...schools],wrongSchool,'全部學校')+'</select></label>'+
       '<label class="study-field"><span>年度</span><select id="paper-wrong-year">'+options(['',...years],wrongYear,'全部年度')+'</select></label></div>'+
       '<p class="study-meta" role="status">符合篩選 '+items.length+' 題'+(take?' · 本輪 '+take+' 題':'')+'</p>'+
       (resume||take?'<div class="study-actions">'+action(resume?'繼續重練':'開始重練','paper-wrong-start',true)+'</div>':'')+'</div>'+
       (items.length?'<section class="study-surface"><h3>待重練題目</h3><ul class="study-list">'+items.map(q=>'<li><div class="study-list-item"><p class="study-meta">'+
         esc(sourceLabel(q)+(!q.paperId&&q.number?' · 第 '+q.number+' 題':''))+'</p><h3>'+esc(q.question)+'</h3></div></li>').join('')+'</ul></section>':
-        '<p class="study-empty">'+(all.length?'這個篩選範圍沒有待重練題目。':'目前沒有待重練題目。')+'</p>'));
+        '<p class="study-empty">'+(all.length?'這個篩選範圍沒有待重練題目。':'目前沒有待重練題目。')+'</p>'),homeMode==='wrong'?'home':'paper-list');
   }
-  function paperModes(active){
+  function paperShortcuts(){
     const count=wrongItems(paperSubjectRef).length;
-    return '<div class="study-mode-options study-home-modes paper-archive-modes" data-pill-key="paper:'+esc(paperSubjectRef)+'" role="group" aria-label="考古題模式">'+
-      [['paper-list','歷屆試卷'],['paper-mix-subject','混合刷題'],['paper-wrong-book','錯題本']].map(([key,label])=>{
-        const wrong=key==='paper-wrong-book';
-        return '<button type="button" data-study-action="'+key+'" aria-pressed="'+(active===key)+'"'+
-          (wrong?' aria-label="錯題本 '+count+' 題"':'')+'>'+label+
-          (wrong?'<span class="paper-mode-count" aria-hidden="true">'+count+'</span>':'')+'</button>';
-      }).join('')+'</div>';
+    return `<div class="study-focus-links paper-shortcuts" role="group" aria-label="考古題練習">
+      <button type="button" class="btn study-focus-link" data-study-action="paper-mix-subject">
+        <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h4m-4-4 4 4-4 4M3 18h3c2 0 3-2 4-4m4-4c1-2 2-4 3-4h4m-4-4 4 4-4 4"/></svg>
+        混合刷題${courseEntryArrow}</button>
+      <button type="button" class="btn study-focus-link" data-study-action="paper-wrong-book" aria-label="錯題本 ${count} 題">
+        <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zm4 5h6m-6 4h4"/></svg>
+        錯題本 <span class="paper-mode-count" aria-hidden="true">${count}</span>${courseEntryArrow}</button>
+    </div>`;
   }
   function updatePaperList(){
     const list=$id('paper-archive-results'),status=$id('paper-archive-status');
@@ -13397,7 +13411,7 @@ const studyRoom=(()=>{
   }
   function paperList(){
     draw(esc(paperSubjectRef?paperSubject+'・考古題':'歷屆試卷'),
-      (paperSubjectRef?paperModes('paper-list'):'')+'<div id="paper-archive-toolbar" class="paper-archive-toolbar" hidden>'+
+      (paperSubjectRef?paperShortcuts()+'<h3 class="paper-archive-heading">歷屆試卷</h3>':'')+'<div id="paper-archive-toolbar" class="paper-archive-toolbar" hidden>'+
       '<label class="study-field"><span>搜尋學校或年度</span><input id="paper-query" type="search" placeholder="例如：中國醫 115" value="'+esc(paperSearch)+'" autocomplete="off"></label>'+
       '<div class="paper-archive-actions"><button id="paper-query-clear" type="button" class="btn btn-sand" data-study-action="paper-clear" hidden>清除搜尋</button>'+
       (paperSubjectRef?action('＋ 新增試卷','paper-new',true):'')+'</div></div>'+
@@ -13427,10 +13441,10 @@ const studyRoom=(()=>{
       '<span class="paper-mixed-collapse">收合題目</span></summary>'+pastQuestionList(items)+'</details>':'';
     const list=needsQuestions&&!items.length?'':'<section class="study-surface"><div class="paper-workflow-heading"><h3>題目</h3>'+
       (needsQuestions?'':action('新增單題','paper-question-new'))+'</div>'+questions+'</section>';
-    draw(esc(mixedArchive?paperSubject+'・考古題':'混合刷題'),(mixedArchive?paperModes('paper-mix-subject'):'')+
+    draw(esc(mixedArchive?paperSubject+'・混合刷題':'混合刷題'),
       '<div class="study-surface paper-mode-surface">'+(mixedArchive?'<h3>混合刷題</h3>':'<label class="study-field">考科<select id="paper-mix-subject">'+
       subjectChoices(mixedSubject,'全部科目')+'</select></label>')+'<p class="study-meta">'+summary+'</p>'+
-      (actions?'<div class="study-actions">'+actions+'</div>':'')+'</div>'+list);
+      (actions?'<div class="study-actions">'+actions+'</div>':'')+'</div>'+list,mixedArchive?'paper-list':true);
   }
   function sourceLabel(q){
     const p=paper(q.paperId);
@@ -16071,7 +16085,7 @@ const batchDialog=$id('study-batch');
     event.preventDefault();
     if(!event.repeat)savePaperAnswer(option,'');
   });
-  root.addEventListener('click',event=>{
+  function handleStudyClick(event){
     const option=event.target;
     // The label forwards activation to its radio. A checked radio emits no input on reactivation.
     if(option.matches(paperRadio)&&option.checked&&
@@ -16082,7 +16096,9 @@ const batchDialog=$id('study-batch');
     const button=event.target.closest('[data-study-action]');
     if(!button)return;
     const act=button.dataset.studyAction;
-    if(act==='home-overview'){
+    if(subjectDialog.contains(button))closeStudySubjects(false);
+    if(act==='home-subjects')openStudySubjects(button.dataset.mode);
+    else if(act==='home-overview'){
       const previous=homeMode;
       homeMode='overview';
       go('home');
@@ -16105,11 +16121,7 @@ const batchDialog=$id('study-batch');
       }
     }else if(act==='home-mode'){
       homeMode=button.dataset.mode;
-      if(button.closest('.study-focus-home')){go('home');return;}
-      $id('study-heading').textContent=homeMode==='papers'?'考古題':'知識庫';
-      for(const option of root.querySelectorAll('[data-study-action=home-mode]'))option.setAttribute('aria-pressed',String(option===button));
-      $id('study-home-cards').innerHTML=studyHomeCards();
-      $id('paper-home-tools').hidden=homeMode!=='papers';
+      go('home');
     }else if(act==='paper-add-subject')go('paper-subject-editor');
     else if(act==='paper-archive'){paperArchiveOrigin=null;paperSubject='';paperSubjectRef='';paperSearch='';go('papers');}
     else if(act==='paper-clear'){
@@ -16448,7 +16460,9 @@ const batchDialog=$id('study-batch');
       }
       go(session.index===session.queue.length?'results':'session');
     }else if(session?.phase==='grade'&&Object.hasOwn(outcomes,act))record(act);
-  });
+  }
+  root.addEventListener('click',handleStudyClick);
+  subjectDialog.addEventListener('click',handleStudyClick);
   root.addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.target;
