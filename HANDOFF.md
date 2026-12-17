@@ -937,3 +937,9 @@
 - 僅精修 `index.html` 深色 CSS Token 與 `:root[data-theme=dark]` 規則（`+124 / -63` 行），建立冷石墨灰基底（`#1C1E21` / `#292C30` / `#35393E` / `#40454C` / `#3A3F45`）、中性主按鈕（`#E0E4E8` / `#252B31`）與 Mist Teal 深色點綴（`#80AAA7` / `#233234`），全數清除舊版深色亮黃品牌色（`#FFC93C`、`#FFDB73`、`#E9B954`、`#493D2C`、`#2B220E`，殘留數 `0`）。
 - 深色語意狀態完整分離（正確 `#293C32/#A4CDB1`、錯誤 `#452F30/#E5AAA7`、△ 不確定 `#40382B/#DFC08B`、提示 `#303B48/#A9BED5`、選取 `#35393E+#80AAA7`、當前題 `#40454C+#D0D6DC`），所有文字與控制邊界均通過 WCAG 2.2 AA sRGB 對比；V1.4.3 玻璃底板保留原透明度與模糊（`rgba(41,44,48,.82)`／`.93`），滑動膠囊與科目色完整保留。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `1440×900`（深色全站＋玻璃彈窗＋V1.7-A 淺色保護逐值一致＋深淺色切換）、`390×844` 與 `820×1180` 驗收（零 JS 例外）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-B`。iPhone／iPad Safari 實機、PWA（留待 V1.7-C）與正式 Firebase 待驗；未更動全域 `COLOR_DESIGN.md`，亦未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-B.1 滑動膠囊霧面玻璃材質與對齊精修
+
+- 定位手機 `.bottom-nav` 多餘外圈根因：外層保留 `border-width: 1px`（透明）並在外層繪製 `box-shadow`，與 `::after`（`inset: 0` 於 padding-box）的內細框之間產生 1px 透明縫隙形成雙重外圈。修正為外層 `border: 0; box-shadow: none`、將陰影與細框統一收斂至 `::after` 單一玻璃層。
+- 僅修改 `index.html` 滑動膠囊 CSS（`+55 / -51` 行），移除假對角線漸層，統一主導覽（`.wide-tabs`、`.bottom-nav`）與次級滑動膠囊（`#panel-cal .view-toggle`、`.account-theme`、`.study-mode-options`）為真實 `backdrop-filter` / `-webkit-backdrop-filter` 霧面玻璃底板（淺色 `rgba(251,252,253,.66)`、深色 `rgba(41,44,48,.74)`），完整保留實底無障礙備援、V1.4.3 彈窗材質、V1.7-A／B 色票與零修改滑動膠囊 JS 物理動畫。
+- 隔離 Chrome 實測 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）：所有滑動膠囊 `vDiff = 0px`（上下間距 5px / 3px 精準置中）、首末留白誤差 ≤ 1px、外層 `borderW = 0px` 無多餘外圈；1440px 連續影格 CDP 拖曳驗證抬升（`data-touch-nav-pill-raised`）、跟手（`--nav-drag-x`）與彈性回彈落位正常。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-B.1`。iPhone／iPad Safari 實機觸控與 `-webkit-backdrop-filter` 實機顯色待驗；未自動 Commit／Push／Deploy。

@@ -111,10 +111,12 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 
 `data-calendar-glass` 目前由 `showAppDialog` 在行事曆情境對上述既有視窗設定。新視窗應沿用同一套已驗收的材質宣告及 Token。新增 selector 時，確認底板與遮罩規則均有套用。已驗收的 V1.3 今日視窗保留獨立的 `#today-detail-dialog` 與 `#today-detail-dialog::backdrop`。其 `--today-modal-fill` 淺色為 `rgba(251,252,253,.88)`、深色為 `rgba(43,45,49,.93)`，`--today-modal-filter` 為 `blur(4px) saturate(1.12)`，`--today-modal-scrim` 沿用上述深淺遮罩色。今日視窗沿用 `--today-radius` 與 250ms／220ms 的進退場設定。
 
-### 滑動膠囊強制驗收
+### 滑動膠囊強制驗收與玻璃材質標準（V1.7-B.1）
 
 - 完整保留原有點擊後浮起或彈起、按住拖曳、跟隨手指或滑鼠、放開後滑動與彈簧落位，以及原有動畫速度、物理參數和事件處理。
-- 驗收涵蓋觸控、滑鼠、鍵盤及系統減少動態效果（`prefers-reduced-motion`）。改版範圍限材質、顏色、邊框、陰影、高光及外觀比例。樣式調整或元件重構都須完整沿用既有互動實作。
+- 驗收涵蓋觸控、滑鼠、鍵盤及系統減少動態效果（`prefers-reduced-motion`）。樣式調整或元件重構都須完整沿用既有互動實作。
+- **最底層真實霧面玻璃（`::after` 單層繪製）**：主導覽（`.wide-tabs`、`.bottom-nav`）與次級共用滑動膠囊（`#panel-cal .view-toggle`、`.account-theme`、`.study-mode-options`）皆於 `::after` 繪製單一純半透明中性底板與真實背景模糊（主導覽淺色 `rgba(251,252,253,.66)`＋`blur(12px) saturate(1.18)`、深色 `rgba(41,44,48,.74)`＋`blur(12px) saturate(1.15)`；次級膠囊 `blur(10px) saturate(1.15)`），不使用固定對角線漸層模擬透色，並保留 `prefers-reduced-transparency`／高對比／強制色彩實底備援。
+- **無重複外圈與內外層對齊**：支援背景模糊時外層容器設為 `border: 0; box-shadow: none`，避免外層 border-box 陰影與 `::after` padding-box 細框產生雙層外圈；靜止狀態內圈與外層上下間距一致（`vDiff ≤ 1px`：桌面／iPad 3px、手機底部導覽 5px），首末端點留白對稱（≤ 1px 誤差）。
 
 ## 今日首頁與詳情
 

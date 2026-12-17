@@ -4559,41 +4559,32 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
-  --nav-glass-tint:rgba(251,252,253,.20);
-  --nav-glass-rim:rgba(255,255,255,.96);
-  --nav-glass-sheen:rgba(255,255,255,.32);
-  --nav-glass-edge:rgba(60,78,89,.22);
-  --nav-glass-bounce:rgba(239,246,249,.56);
-  --nav-glass-drop:0 8px 24px rgba(21,27,32,.11),0 2px 6px rgba(21,27,32,.08);
-  --nav-pill-glint:rgba(255,255,255,.62);
-  --nav-pill-shadow:rgba(21,27,32,.16);
+  --nav-glass-tint:rgba(251,252,253,.66);
+  --nav-glass-rim:rgba(255,255,255,.55);
+  --nav-glass-edge:rgba(21,27,32,.09);
+  --nav-glass-drop:0 4px 16px rgba(21,27,32,.07);
+  --nav-pill-glint:rgba(255,255,255,.45);
+  --nav-pill-shadow:rgba(21,27,32,.14);
 }
-/* Mobile bottom nav uses a lighter translucent dock so strong convex lens optics stay on .wide-tabs only. */
 .bottom-nav{
-  --nav-glass-tint:rgba(251,252,253,.38);
-  --nav-glass-rim:rgba(255,255,255,.84);
-  --nav-glass-sheen:rgba(255,255,255,.20);
-  --nav-glass-edge:rgba(60,78,89,.15);
-  --nav-glass-bounce:rgba(239,246,249,.32);
-  --nav-glass-drop:0 6px 18px rgba(21,27,32,.08),0 1px 4px rgba(21,27,32,.05);
+  --nav-glass-tint:rgba(251,252,253,.66);
+  --nav-glass-rim:rgba(255,255,255,.55);
+  --nav-glass-edge:rgba(21,27,32,.09);
+  --nav-glass-drop:0 4px 16px rgba(21,27,32,.08);
 }
 :root[data-theme=dark] :is(.wide-tabs,.bottom-nav){
-  --nav-glass-tint:rgba(34,37,44,.28);
-  --nav-glass-rim:rgba(244,248,255,.46);
-  --nav-glass-sheen:rgba(255,255,255,.12);
-  --nav-glass-edge:rgba(218,226,240,.24);
-  --nav-glass-bounce:rgba(206,216,236,.18);
-  --nav-glass-drop:0 10px 28px rgba(0,0,0,.36),0 2px 8px rgba(0,0,0,.24);
-  --nav-pill-glint:rgba(240,244,252,.18);
-  --nav-pill-shadow:rgba(6,8,12,.34);
+  --nav-glass-tint:rgba(41,44,48,.74);
+  --nav-glass-rim:rgba(240,242,244,.10);
+  --nav-glass-edge:rgba(240,242,244,.12);
+  --nav-glass-drop:0 6px 20px rgba(0,0,0,.28);
+  --nav-pill-glint:rgba(240,242,244,.14);
+  --nav-pill-shadow:rgba(0,0,0,.32);
 }
 :root[data-theme=dark] .bottom-nav{
-  --nav-glass-tint:rgba(38,41,48,.46);
-  --nav-glass-rim:rgba(244,248,255,.32);
-  --nav-glass-sheen:rgba(255,255,255,.08);
-  --nav-glass-edge:rgba(218,226,240,.16);
-  --nav-glass-bounce:rgba(206,216,236,.10);
-  --nav-glass-drop:0 6px 20px rgba(0,0,0,.28),0 1px 4px rgba(0,0,0,.18);
+  --nav-glass-tint:rgba(41,44,48,.74);
+  --nav-glass-rim:rgba(240,242,244,.10);
+  --nav-glass-edge:rgba(240,242,244,.12);
+  --nav-glass-drop:0 6px 20px rgba(0,0,0,.28);
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   @media(min-width:768px){
@@ -4618,24 +4609,24 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
     }
   }
   .bottom-nav{
-    border-color:transparent;
-    box-shadow:var(--nav-glass-drop);
+    border:0;
+    box-shadow:none;
   }
-  .wide-tabs::after{
-    background:linear-gradient(160deg,var(--nav-glass-sheen) 0%,transparent 24%,transparent 76%,var(--nav-glass-bounce) 100%),var(--nav-glass-tint);
-    -webkit-backdrop-filter:blur(16px) saturate(180%);
-    backdrop-filter:blur(16px) saturate(180%);
-    box-shadow:inset 0 1.25px 0 var(--nav-glass-rim),
-      inset 0 -1px 0 var(--nav-glass-bounce),
-      inset 0 0 0 1px var(--nav-glass-edge);
-  }
+  .wide-tabs::after,
   .bottom-nav::after{
-    background:linear-gradient(165deg,var(--nav-glass-sheen) 0%,transparent 32%,transparent 78%,var(--nav-glass-bounce) 100%),var(--nav-glass-tint);
-    -webkit-backdrop-filter:blur(14px) saturate(145%);
-    backdrop-filter:blur(14px) saturate(145%);
+    background:var(--nav-glass-tint);
+    background-image:none;
+    -webkit-backdrop-filter:blur(12px) saturate(1.18);
+    backdrop-filter:blur(12px) saturate(1.18);
     box-shadow:inset 0 1px 0 var(--nav-glass-rim),
-      inset 0 -1px 0 var(--nav-glass-bounce),
-      inset 0 0 0 1px var(--nav-glass-edge);
+      inset 0 0 0 1px var(--nav-glass-edge),
+      var(--nav-glass-drop);
+  }
+  :root[data-theme=dark] :is(.wide-tabs,.bottom-nav)::after{
+    background:var(--nav-glass-tint);
+    background-image:none;
+    -webkit-backdrop-filter:blur(12px) saturate(1.15);
+    backdrop-filter:blur(12px) saturate(1.15);
   }
   :is(.wide-tabs,.bottom-nav){
     --nav-pill-shadow-layer:inset 0 0 0 1px var(--segment-border),0 2px 5px var(--nav-pill-shadow);
@@ -4848,6 +4839,19 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   border-radius:inherit;
   background:var(--seg-dock-bg);
   box-shadow:inset 0 0 0 1px var(--seg-dock-edge),inset 0 1px 0 var(--seg-dock-highlight);
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+  :is(#panel-cal .view-toggle,.account-theme,.study-mode-options)::after {
+    -webkit-backdrop-filter:blur(10px) saturate(1.15);
+    backdrop-filter:blur(10px) saturate(1.15);
+  }
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+  :is(#panel-cal .view-toggle,.account-theme,.study-mode-options)::after {
+    background:var(--sunken);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
 }
 /* Only the labels establish a scroll range. A scrolling rail pulses inward
    so neither the rail nor the selection adds space beyond the last label. */
@@ -5319,8 +5323,8 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   outline-offset:-1px;
 }
 :root[data-theme=light] :is(.wide-tabs,.bottom-nav) {
-  --nav-glass-tint: rgba(251,252,253,.68);
-  --nav-glass-edge: rgba(60,78,89,.14);
+  --nav-glass-tint: rgba(251,252,253,.66);
+  --nav-glass-edge: rgba(21,27,32,.09);
   --nav-pill-fill: color-mix(in srgb,var(--nav-sel) calc(100% - var(--nav-material)*38%),transparent);
 }
 :root[data-theme=light] :is(#panel-r .day-course-list,#today-tasks-slot,#panel-r .study-brief-card,
