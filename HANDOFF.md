@@ -891,3 +891,16 @@
 - 連續換題遵守目前檢討篩選範圍（`paperResultFilter`），首題／末題停用對應按鈕；切換時同步更新 `savePaperReviewPosition`、寬版側欄高亮及標題焦點，並於切換篩選條件時即時同步上下題目標。
 - 原 V1.6.3-C 色彩精修延後整合至 V1.7 全站色彩設計階段，本輪未更動色票與狀態色。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 非連續題號 `3/8/12/15/20`、共用題組與長解析合成資料）通過 `390×844`、`820×1180`、`1440×900` 淺色與 `1440×900` 深色驗收：零水平溢出、錯題篩選首末題邊界（3 → 12 → 20 → 12）、全部篩選含題組題（第 8 題）、返回清單與重整續接第 12 題、原答案／正解／解析不變，且手機捲動到底部時換題列位於 `.bottom-nav` 上方（49px 間距）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.6.3-B`。Safari、PWA 與正式 Firebase 待驗。
+
+## Frosted Focus V1.6.3-C 科目選擇卡片字級與對齊精修
+
+- 僅針對考古題與知識庫共用 `#study-subject-dialog` 的 `.study-picker-card` 精修字級層級、圓點／箭頭第一行垂直置中對齊及卡片內距（`14px`、`min-block-size: 68px`）。
+- 科目名稱提升為 `--ui-card-title` 粗體為主標題，次資訊（`0 份試卷`、`1 題`、獨立／原有考科身分）採 `--ui-caption` 次要色並對齊主標題左緣，數量單位維持不拆行；保留 `library:` 科目識別色共用、V1.4.3 玻璃材質與原有入口／焦點返回流程。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `320×720`（單欄）、`390×844`（雙欄＋27 科捲動）、`820×1180`／`1180×820`／`1440×900`（三欄，含深色模式與知識庫彈窗）驗收：零水平溢出、長科目名與多行對齊正常、`生物` 識別色一致、關閉焦點返回及 V1.6.2／V1.6.3 串接冒煙皆通過。截圖與報告位於 `D:\Github\Design-QA\StudyOS-V1.6.3-C`。Safari、PWA 與正式 Firebase 待驗。
+
+## Frosted Focus V1.6.4-A 知識庫介面正式實作
+
+- 科目知識庫首頁（`subjectPage()`）重整為學習優先配置：學習總覽卡片（28px 圓角）顯示真實題數、已練習進度條（0 題不顯示）與待加強題數，主操作為「開始練習」或進行中同科練習的「繼續練習」；「知識庫清單」、「待加強」與「知識庫管理」改為帶真實數量與右箭頭的 Capsule 入口。
+- 新增 `#knowledge-manage-dialog` 共用 V1.4.3 Frosted Glass Modal，集中「新增單題」、「AI 快速匯入」與「管理章節」，沿用 `showAppDialog`、`bindWideDialog` 與焦點返回。
+- 一般知識庫清單（`library(false)`、`libraryRows()`）保留原生章節選單、`rememberedChapter()` 記憶與搜尋欄（Capsule 化），題目列提升題幹為主標題、章節與狀態標籤為次資訊，並完整保護 `library(true)` 待加強頁既有行為。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `390×844`、`820×1180`、`1440×900` 淺／深色、0 題／有題庫、長科名、搜尋、章節篩選記憶、管理彈窗焦點返回（`knowledge-manage-open`）、待加強頁保留與手機底部安全間距（36px）驗收。截圖與報告位於 `D:\Github\Design-QA\StudyOS-V1.6.4-A`。Safari、PWA 與正式 Firebase 待驗；待加強與複習介面精修留待 V1.6.4-B。

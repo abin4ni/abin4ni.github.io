@@ -3275,10 +3275,25 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 .study-chapter-filter select{width:100%;}
 .knowledge-search{display:flex;flex-wrap:wrap;align-items:end;gap:var(--sp-2);margin-block:var(--sp-3);}
 .knowledge-search .study-field{flex:1 1 12rem;min-width:0;margin:0;}
+#knowledge-query{min-block-size:44px;border-radius:var(--r-pill);border-color:var(--border-lt);box-shadow:none;}
+#knowledge-query:focus{outline:2px solid var(--ui-focus);outline-offset:-2px;}
 #knowledge-search-clear[hidden]{display:none;}
-.knowledge-empty{margin-block:var(--sp-3);padding:var(--sp-3);background:var(--card-2);border-radius:var(--r);}
+.knowledge-empty{margin-block:var(--sp-3);padding:var(--sp-4);background:var(--card-2);border-radius:var(--r-lg);}
 #study-room .knowledge-empty h3{margin:0 0 var(--sp-1);}
 .knowledge-empty .study-actions{justify-content:flex-start;}
+.knowledge-list-card > .study-actions{margin-block-start:var(--sp-3);}
+.study-list-item{display:grid;gap:4px;min-width:0;flex:1 1 200px;}
+.knowledge-row-title{font-size:var(--ui-card-title,1rem);font-weight:var(--ui-bold,700);line-height:var(--ui-title-leading,1.35);color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap;}
+.knowledge-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--sp-2);margin:0;}
+#study-filter-chapter{min-block-size:44px;border-radius:var(--r-pill);}
+#knowledge-manage-dialog{
+  position:fixed;inset:0;margin:auto;inline-size:min(28rem,calc(100% - 24px));
+  max-block-size:min(85dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
+  max-inline-size:none;padding:clamp(12px,3vw,24px);overflow:hidden;color:var(--text);
+}
+#knowledge-manage-dialog[open]{display:flex;flex-direction:column;gap:var(--sp-3);}
+#knowledge-manage-close{flex:none;inline-size:44px;min-block-size:44px;padding:0;border-radius:var(--r-pill);}
+#knowledge-manage-dialog button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-3px;}
 .study-editor{display:grid;gap:10px;}
 .study-supplements>summary{min-height:44px;align-content:center;border-top:1px solid var(--border-lt);color:var(--text-2);cursor:pointer;}
 .study-supplements>summary:hover{color:var(--text);}
@@ -5732,7 +5747,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -5765,7 +5780,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -5917,14 +5932,22 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 .study-picker-body > p{margin:0 0 var(--sp-3);}
 #study-subject-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9.5rem,29%)),1fr));gap:var(--sp-3);}
 .study-picker-card{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:var(--sp-2);
-  min-inline-size:0;min-block-size:66px;padding:var(--sp-3);text-align:start;
+  display:flex;flex-direction:column;justify-content:flex-start;gap:4px;
+  min-inline-size:0;min-block-size:68px;padding:14px;text-align:start;
   background:var(--surface);color:var(--text);border:1px solid var(--border-lt);border-radius:var(--r-lg);
 }
-.study-picker-card .dot{margin-block-start:.5em;}
-.study-picker-card .course-entry-arrow{align-self:start;margin-block-start:.1em;}
-.study-picker-name{display:block;overflow-wrap:anywhere;font-weight:var(--ui-medium);}
-.study-picker-count{display:block;white-space:nowrap;}
+.study-picker-head-row{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:var(--sp-2);inline-size:100%;
+  font-size:var(--ui-card-title,1rem);line-height:var(--ui-title-leading,1.35);
+}
+.study-picker-card .dot{margin-block-start:calc((1.35em - 9px) / 2);}
+.study-picker-card .course-entry-arrow{align-self:start;margin-block-start:calc((1.35em - 16px) / 2);}
+.study-picker-name{display:block;min-width:0;overflow-wrap:anywhere;font-size:inherit;font-weight:var(--ui-bold,700);line-height:inherit;color:var(--text);}
+.study-picker-card .study-focus-meta{
+  display:flex;flex-wrap:wrap;gap:2px .35em;padding-inline-start:calc(9px + var(--sp-2));
+  font-size:var(--ui-caption,.8125rem);line-height:var(--ui-caption-leading,1.35);color:var(--text-2);
+}
+.study-picker-count{white-space:nowrap;}
 .study-picker-tools{display:grid;gap:var(--sp-2);margin-block-start:var(--sp-4);}
 .study-picker-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--sp-2);}
 .study-picker-add{display:flex;flex-wrap:wrap;gap:var(--sp-2);}
@@ -6748,6 +6771,13 @@ onAuthStateChanged(auth,user=>{
     <button type="button" id="paper-manage-close" class="btn popup-close" aria-label="關閉" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
   </header>
   <div id="paper-manage-body" class="paper-manage-body"></div>
+</dialog>
+<dialog id="knowledge-manage-dialog" class="local-dialog" aria-labelledby="knowledge-manage-title">
+  <header class="study-picker-head">
+    <h2 id="knowledge-manage-title">知識庫管理</h2>
+    <button type="button" id="knowledge-manage-close" class="btn popup-close" aria-label="關閉" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </header>
+  <div id="knowledge-manage-body" class="paper-manage-body"></div>
 </dialog>
 <dialog id="paper-exam-map-dialog" class="local-dialog" aria-labelledby="paper-exam-map-title">
   <div class="paper-overview"><h2 id="paper-exam-map-title">題號表</h2>
@@ -8807,7 +8837,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -13277,13 +13307,12 @@ const studyRoom=(()=>{
       const linked=past&&key.startsWith('library:');
       const libIdx=linked?libNames.indexOf(key.slice('library:'.length)):-1;
       const color=colors[(libIdx>=0?libIdx:i)%colors.length];
-      const detailHtml=(past&&!linked?esc(group):'')+((past||n)?
-        '<span class="study-picker-count">'+n+(past?' 份試卷':' 題')+'</span>':'');
+      const detailHtml=(past&&!linked?'<span>'+esc(group)+'</span>':'')+((past||n)?
+        '<span class="study-picker-count">'+n+(past?'\u00A0份試卷':'\u00A0題')+'</span>':'');
       const attrs='data-study-action="'+(past?'paper-subject':'subject')+'" data-subject="'+esc(name)+'"'+(past?' data-paper-subject="'+esc(key)+'"':'');
       if(!review)return `<button type="button" class="study-picker-card" ${attrs}>
-        <span class="dot" style="background:${color}"></span>
-        <span><span class="study-picker-name">${esc(name)}</span>${detailHtml?`<span class="study-focus-meta">${detailHtml}</span>`:''}</span>
-        ${courseEntryArrow}</button>`;
+        <span class="study-picker-head-row"><span class="dot" style="background:${color}"></span><span class="study-picker-name">${esc(name)}</span>${courseEntryArrow}</span>
+        ${detailHtml?`<span class="study-focus-meta">${detailHtml}</span>`:''}</button>`;
       return '<button type="button" class="memo-card" '+attrs+'>'+
         '<span class="memo-card-head"><span class="dot" style="background:'+colors[i%colors.length]+'"></span><span class="memo-card-name">'+esc(name)+'</span></span>'+
         (past?'<span class="study-meta">'+esc(group)+'</span>':'')+'</button>';
@@ -13889,13 +13918,65 @@ const studyRoom=(()=>{
       action('試卷管理','paper-manage-open',false,'aria-haspopup="dialog" aria-controls="paper-manage-dialog"')+'</div>'+
       pastQuestionList(items)+'</section></div>','paper-list');
   }
+  const knowledgeManageDialog=$id('knowledge-manage-dialog');
+  function closeKnowledgeManage(restoreFocus=true){
+    if(!knowledgeManageDialog?.open)return;
+    knowledgeManageDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)root.querySelector('[data-study-action="knowledge-manage-open"]')?.focus({preventScroll:true});
+  }
+  function openKnowledgeManage(){
+    if(!filters.subject||!knowledgeManageDialog||knowledgeManageDialog.open)return;
+    $id('knowledge-manage-body').innerHTML='<p class="study-meta">'+esc(filters.subject)+'</p>'+
+      '<div class="control-rows">'+
+      action('新增單題','add')+
+      action('AI 快速匯入','ai-batch')+
+      action('管理章節','chapters')+
+      '</div>';
+    showAppDialog(knowledgeManageDialog,closeKnowledgeManage);
+    $id('knowledge-manage-body').scrollTop=0;
+    $id('knowledge-manage-close').focus({preventScroll:true});
+  }
+  if(knowledgeManageDialog){
+    bindWideDialog(knowledgeManageDialog,closeKnowledgeManage);
+    $id('knowledge-manage-close').addEventListener('click',()=>closeKnowledgeManage());
+    knowledgeManageDialog.addEventListener('click',handleStudyClick);
+  }
   function subjectPage(){
     const ids=data.points.filter(p=>p.subject===filters.subject);
-    const stats='<p class="study-stats">待加強 '+ids.filter(p=>status(p.id)[1]==='weak').length+
-      ' 題 · 已練習 '+ids.filter(p=>data.progress[p.id]?.attempts).length+'／'+ids.length+' 題</p>';
-    draw(esc(filters.subject),stats+'<div class="study-subject-groups">'+
-      '<section class="study-surface"><h3>整理內容</h3><div class="study-home-actions">'+action('知識庫','library')+action('新增知識點','add')+action('AI 快速匯入','ai-batch')+'</div></section>'+
-      '<section class="study-surface"><h3>複習練習</h3><div class="study-home-actions">'+action('開始練習','setup',true)+action('待加強','weak')+'</div></section></div>');
+    const total=ids.length;
+    const practiced=ids.filter(p=>data.progress[p.id]?.attempts).length;
+    const weakCount=ids.filter(p=>status(p.id)[1]==='weak').length;
+    const pct=total?Math.round((practiced/total)*100):null;
+    const activeSession=session&&!roundComplete(session)&&!session.paperId&&!session.paperMix&&roundSubject()===filters.subject;
+    const primaryActions=activeSession?
+      action('繼續練習','resume',true)+action('開始練習','setup'):
+      total?action('開始練習','setup',true):
+      action('AI 快速匯入','ai-batch',true)+action('新增知識點','add');
+    const bar=total&&Number.isFinite(pct)?
+      '<span class="wide-course-progress" aria-hidden="true" style="--course-progress:'+Math.max(0,Math.min(100,pct))+'%"></span>':'';
+    const statusText=total?
+      '已練習 '+practiced+'／'+total+' 題'+(weakCount?' · 待加強 '+weakCount+' 題':''):
+      '尚未建立知識點';
+    const navLinks=`<div class="paper-record-shortcuts">
+      <button type="button" class="btn study-focus-link" data-study-action="library" aria-label="知識庫清單 ${total} 題">
+        <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-3-7-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V4c-2-1-6-1-9 2Zm0 0v14"/></svg>
+        知識庫清單 <span class="paper-mode-count" aria-hidden="true">${total}</span>${courseEntryArrow}</button>
+      <button type="button" class="btn study-focus-link" data-study-action="weak" aria-label="待加強 ${weakCount} 題">
+        <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zm4 5h6m-6 4h4"/></svg>
+        待加強 <span class="paper-mode-count" aria-hidden="true">${weakCount}</span>${courseEntryArrow}</button>
+      <button type="button" class="btn study-focus-link" data-study-action="knowledge-manage-open" aria-haspopup="dialog" aria-controls="knowledge-manage-dialog">
+        <svg class="study-focus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/></svg>
+        知識庫管理${courseEntryArrow}</button>
+    </div>`;
+    draw(esc(filters.subject),'<div class="paper-workflow">'+
+      '<section class="study-surface paper-primary-card" aria-label="學習總覽">'+
+      '<div class="paper-primary-head"><p class="study-meta paper-card-count">'+total+' 題</p>'+
+      '<p class="paper-primary-status">'+esc(statusText)+'</p></div>'+bar+
+      '<p class="study-meta">'+(total?'依章節與練習狀態安排複習。':'新增或匯入第一批知識點後即可開始練習。')+'</p>'+
+      '<div class="study-actions">'+primaryActions+'</div></section>'+
+      '<section class="study-surface" aria-labelledby="knowledge-nav-title"><h3 id="knowledge-nav-title">知識庫與管理</h3>'+
+      navLinks+'</section></div>');
   }
   function setChapters(subject,list){
     data.catalog=[...(data.catalog||[]).filter(item=>item.name!==subject),{name:subject,chapters:list}];
@@ -13914,11 +13995,18 @@ const studyRoom=(()=>{
     draw('新增科目知識庫','<form class="study-surface" id="study-subject-form"><label class="study-field"><span>科目名稱</span><input name="name" required></label>'+
       '<p class="study-error" role="alert"></p><div class="study-actions"><button class="btn btn-primary">建立科目</button></div></form>',subjectHub);
   }
-  function libraryRows(items){
+  function libraryRows(items,compact=false){
     return '<ul class="study-list">'+items.map(p=>{
       const [label,kind]=status(p.id);
-      return '<li><div class="study-list-item"><p class="study-meta">'+esc(p.subject)+(p.chapter?' · '+esc(p.chapter):'')+
-        ' <span class="study-status '+kind+'">'+label+'</span></p><h3>'+esc(p.question)+'</h3></div>'+
+      if(compact){
+        return '<li><div class="study-list-item"><p class="study-meta">'+esc(p.subject)+(p.chapter?' · '+esc(p.chapter):'')+
+          ' <span class="study-status '+kind+'">'+label+'</span></p><h3>'+esc(p.question)+'</h3></div>'+
+          '<div class="study-list-buttons">'+action('編輯','edit',false,'data-point="'+p.id+'"')+
+          action('刪除','delete',false,'data-point="'+p.id+'"')+'</div></li>';
+      }
+      return '<li><div class="study-list-item"><strong class="knowledge-row-title">'+esc(p.question)+'</strong>'+
+        '<p class="study-meta knowledge-row-meta"><span>'+esc(p.chapter||'未分類')+'</span>'+
+        '<span class="study-status '+kind+'">'+label+'</span></p></div>'+
         '<div class="study-list-buttons">'+action('編輯','edit',false,'data-point="'+p.id+'"')+
         action('刪除','delete',false,'data-point="'+p.id+'"')+'</div></li>';
     }).join('')+'</ul>';
@@ -13938,17 +14026,23 @@ const studyRoom=(()=>{
     if(!weak&&filters.chapter&&filters.chapter!==unfiled&&!chapters(filters.subject).includes(filters.chapter))
       filters.chapter=rememberedChapter(filters.subject);
     const items=filtered(weak);
-    const canPracticeChapter=!weak&&filters.chapter&&filters.chapter!==unfiled&&items.length;
-    const search=!weak&&items.length?'<div class="knowledge-search"><label class="study-field"><span>搜尋題目</span>'+
-      '<input type="search" id="knowledge-query" value="'+esc(knowledgeQuery)+'"></label>'+
+    if(weak){
+      draw(esc(filters.subject)+' · 待加強','<div class="study-surface"><div class="study-chapter-filter">'+filterMarkup()+
+        '</div>'+(items.length?libraryRows(items,true):'<p class="study-empty">沒有符合的待加強知識點。</p>')+
+        '<div class="study-actions">'+(items.length?action('練習待加強','setup-weak',true):'')+'</div></div>',homeMode==='weak'?'home':'subject');
+      return;
+    }
+    const canPracticeChapter=filters.chapter&&filters.chapter!==unfiled&&items.length;
+    const search=items.length?'<div class="knowledge-search"><label class="study-field"><span>搜尋題目</span>'+
+      '<input type="search" id="knowledge-query" placeholder="搜尋知識點關鍵字" value="'+esc(knowledgeQuery)+'"></label>'+
       '<button type="button" class="btn btn-sand" data-study-action="knowledge-search-clear" id="knowledge-search-clear" hidden>清除搜尋</button></div>':'';
-    draw(esc(filters.subject)+(weak?' · 待加強':' · 知識庫'),'<div class="study-surface"><div class="study-chapter-filter">'+filterMarkup()+
+    draw(esc(filters.subject)+' · 知識庫','<div class="paper-workflow"><div class="study-surface knowledge-list-card">'+
+      '<div class="paper-workflow-heading"><h3>題目清單（'+items.length+'）</h3>'+
+      action('知識庫管理','knowledge-manage-open',false,'aria-haspopup="dialog" aria-controls="knowledge-manage-dialog"')+'</div>'+
+      '<div class="study-chapter-filter">'+filterMarkup()+
       (canPracticeChapter?action('練習本章','setup-chapter',true):'')+'</div>'+search+
-      (weak?(items.length?libraryRows(items):'<p class="study-empty">沒有符合的待加強知識點。</p>'):
-        '<div id="knowledge-results"></div>')+
-      '<div class="study-actions">'+(weak?(items.length?action('練習待加強','setup-weak',true):''):
-        action('管理章節','chapters')+(items.length?action('新增單題','add')+action('AI 快速匯入','ai-batch',true):''))+'</div></div>',weak&&homeMode==='weak'?'home':'subject');
-    if(!weak)renderKnowledgeResults();
+      '<div id="knowledge-results"></div></div></div>','subject');
+    renderKnowledgeResults();
   }
   const newPointId=()=>'k-'+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
 const batchDialog=$id('study-batch');
@@ -16245,6 +16339,7 @@ const batchDialog=$id('study-batch');
     const act=button.dataset.studyAction;
     if(subjectDialog.contains(button))closeStudySubjects(false);
     if(manageDialog?.contains(button)&&act!=='paper-delete')closePaperManage(false);
+    if(knowledgeManageDialog?.contains(button))closeKnowledgeManage(false);
     if(act==='home-subjects')openStudySubjects(button.dataset.mode);
     else if(act==='home-overview'){
       const previous=homeMode;
@@ -16447,6 +16542,8 @@ const batchDialog=$id('study-batch');
       go('paper');
     }else if(act==='paper-manage-open'){
       openPaperManage();
+    }else if(act==='knowledge-manage-open'){
+      openKnowledgeManage();
     }else if(act==='paper-delete'){
       const menu=$id('paper-actions-menu');
       if(menu){menu.open=false;menu.querySelector('summary')?.focus();}
