@@ -5712,10 +5712,9 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
   }
 }
 @media (min-width:768px){
+  /* Preserve the title inset with the taller segmented control. */
+  #panel-cal .cal-head{--calendar-head-pad:calc(var(--sp-3) - var(--cal-seg-pad));}
   #panel-cal .cal-grid .cal-tag:not(.cal-lesson-summary){padding-inline:8px;}
-}
-@media (min-width:1024px){
-  #panel-cal .cal-head{--calendar-head-pad:var(--sp-1);}
 }
 :root[data-theme=light] #panel-cal .cal-grid .cal-tag:not(.cal-lesson-summary){
   background:color-mix(in srgb,var(--lesson-color) 8%,transparent)!important;
