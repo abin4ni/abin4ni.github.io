@@ -3285,7 +3285,8 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 .study-list-item{display:grid;gap:4px;min-width:0;flex:1 1 200px;}
 .knowledge-row-title{font-size:var(--ui-card-title,1rem);font-weight:var(--ui-bold,700);line-height:var(--ui-title-leading,1.35);color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap;}
 .knowledge-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--sp-2);margin:0;}
-#study-filter-chapter{min-block-size:44px;border-radius:var(--r-pill);}
+#study-filter-chapter,#paper-wrong-school,#paper-wrong-year{min-block-size:44px;border-radius:var(--r-pill);}
+#study-home-cards .study-picker-card{background:var(--card-glass,var(--surface));border-radius:var(--card-radius,28px);}
 #knowledge-manage-dialog{
   position:fixed;inset:0;margin:auto;inline-size:min(28rem,calc(100% - 24px));
   max-block-size:min(85dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
@@ -13313,9 +13314,11 @@ const studyRoom=(()=>{
       if(!review)return `<button type="button" class="study-picker-card" ${attrs}>
         <span class="study-picker-head-row"><span class="dot" style="background:${color}"></span><span class="study-picker-name">${esc(name)}</span>${courseEntryArrow}</span>
         ${detailHtml?`<span class="study-focus-meta">${detailHtml}</span>`:''}</button>`;
-      return '<button type="button" class="memo-card" '+attrs+'>'+
-        '<span class="memo-card-head"><span class="dot" style="background:'+colors[i%colors.length]+'"></span><span class="memo-card-name">'+esc(name)+'</span></span>'+
-        (past?'<span class="study-meta">'+esc(group)+'</span>':'')+'</button>';
+      const reviewCount=past?wrongItems(key).length:data.points.filter(p=>p.subject===name&&status(p.id)[1]==='weak').length;
+      const reviewMeta=(past&&!linked?'<span>'+esc(group)+'</span>':'')+'<span class="study-picker-count">'+reviewCount+'\u00A0題</span>';
+      return `<button type="button" class="study-picker-card" ${attrs}>
+        <span class="study-picker-head-row"><span class="dot" style="background:${color}"></span><span class="study-picker-name">${esc(name)}</span>${courseEntryArrow}</span>
+        <span class="study-focus-meta">${reviewMeta}</span></button>`;
     }).join('');
     return cards;
   }
@@ -13437,14 +13440,18 @@ const studyRoom=(()=>{
     if(!years.includes(wrongYear))wrongYear='';
     const items=all.filter(matchesWrongFilters),resume=savedMixedPractice(true);
     const take=Math.min(items.length,TODAY_ROUND_LIMIT);
-    draw(esc(paperSubject)+'・錯題本','<div class="study-surface paper-mode-surface"><div class="study-chapter-filter">'+
+    const wrongStatus=take?'本輪重練 '+take+' 題':(all.length?'這個篩選範圍沒有待重練題目':'目前沒有待重練題目');
+    draw(esc(paperSubject)+'・錯題本','<div class="paper-workflow"><section class="study-surface paper-primary-card" aria-label="錯題本總覽">'+
+      '<div class="paper-primary-head"><p class="study-meta paper-card-count">'+items.length+' 題</p>'+
+      '<p class="paper-primary-status" role="status">'+esc(wrongStatus)+'</p></div>'+
+      '<div class="study-chapter-filter">'+
       '<label class="study-field"><span>學校</span><select id="paper-wrong-school">'+options(['',...schools],wrongSchool,'全部學校')+'</select></label>'+
       '<label class="study-field"><span>年度</span><select id="paper-wrong-year">'+options(['',...years],wrongYear,'全部年度')+'</select></label></div>'+
-      '<p class="study-meta" role="status">符合篩選 '+items.length+' 題'+(take?' · 本輪 '+take+' 題':'')+'</p>'+
-      (resume||take?'<div class="study-actions">'+action(resume?'繼續重練':'開始重練','paper-wrong-start',true)+'</div>':'')+'</div>'+
-      (items.length?'<section class="study-surface"><h3>待重練題目</h3><ul class="study-list">'+items.map(q=>'<li><div class="study-list-item"><p class="study-meta">'+
-        esc(sourceLabel(q)+(!q.paperId&&q.number?' · 第 '+q.number+' 題':''))+'</p><h3>'+esc(q.question)+'</h3></div></li>').join('')+'</ul></section>':
-        '<p class="study-empty">'+(all.length?'這個篩選範圍沒有待重練題目。':'目前沒有待重練題目。')+'</p>'),homeMode==='wrong'?'home':'paper-list');
+      (resume||take?'<div class="study-actions">'+action(resume?'繼續重練':'開始重練','paper-wrong-start',true)+'</div>':'')+
+      '</section>'+(items.length?'<section class="study-surface paper-content-card" aria-labelledby="wrong-list-title"><h3 id="wrong-list-title">待重練題目（'+items.length+'）</h3><ul class="study-list">'+
+        items.map(q=>'<li><div class="study-list-item"><strong class="knowledge-row-title">'+esc(q.question)+'</strong>'+
+        '<p class="study-meta knowledge-row-meta">'+esc(sourceLabel(q)+(!q.paperId&&q.number?' · 第 '+q.number+' 題':''))+'</p></div></li>').join('')+'</ul></section>':'')+
+      '</div>',homeMode==='wrong'?'home':'paper-list');
   }
   function paperShortcuts(){
     const count=wrongItems(paperSubjectRef).length;
@@ -14027,9 +14034,14 @@ const studyRoom=(()=>{
       filters.chapter=rememberedChapter(filters.subject);
     const items=filtered(weak);
     if(weak){
-      draw(esc(filters.subject)+' · 待加強','<div class="study-surface"><div class="study-chapter-filter">'+filterMarkup()+
-        '</div>'+(items.length?libraryRows(items,true):'<p class="study-empty">沒有符合的待加強知識點。</p>')+
-        '<div class="study-actions">'+(items.length?action('練習待加強','setup-weak',true):'')+'</div></div>',homeMode==='weak'?'home':'subject');
+      const weakStatus=items.length?'待加強知識點':(filters.chapter?'這個分類目前沒有待加強知識點':'目前沒有待加強知識點');
+      draw(esc(filters.subject)+' · 待加強','<div class="paper-workflow"><section class="study-surface paper-primary-card" aria-label="待加強總覽">'+
+        '<div class="paper-primary-head"><p class="study-meta paper-card-count">'+items.length+' 題</p>'+
+        '<p class="paper-primary-status" role="status">'+esc(weakStatus)+'</p></div>'+
+        '<div class="study-chapter-filter">'+filterMarkup()+'</div>'+
+        (items.length?'<div class="study-actions">'+action('練習待加強','setup-weak',true)+'</div>':'')+'</section>'+
+        (items.length?'<section class="study-surface paper-content-card" aria-labelledby="weak-list-title"><h3 id="weak-list-title">待加強題目（'+items.length+'）</h3>'+libraryRows(items)+'</section>':'')+
+        '</div>',homeMode==='weak'?'home':'subject');
       return;
     }
     const canPracticeChapter=filters.chapter&&filters.chapter!==unfiled&&items.length;

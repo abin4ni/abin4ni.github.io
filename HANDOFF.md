@@ -904,3 +904,9 @@
 - 新增 `#knowledge-manage-dialog` 共用 V1.4.3 Frosted Glass Modal，集中「新增單題」、「AI 快速匯入」與「管理章節」，沿用 `showAppDialog`、`bindWideDialog` 與焦點返回。
 - 一般知識庫清單（`library(false)`、`libraryRows()`）保留原生章節選單、`rememberedChapter()` 記憶與搜尋欄（Capsule 化），題目列提升題幹為主標題、章節與狀態標籤為次資訊，並完整保護 `library(true)` 待加強頁既有行為。
 - 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `390×844`、`820×1180`、`1440×900` 淺／深色、0 題／有題庫、長科名、搜尋、章節篩選記憶、管理彈窗焦點返回（`knowledge-manage-open`）、待加強頁保留與手機底部安全間距（36px）驗收。截圖與報告位於 `D:\Github\Design-QA\StudyOS-V1.6.4-A`。Safari、PWA 與正式 Firebase 待驗；待加強與複習介面精修留待 V1.6.4-B。
+
+## Frosted Focus V1.6.4-B 錯題本與待加強介面精修
+
+- 學習室「錯題本 · 選擇考科」與「待加強 · 選擇科目」（`studyHomeCards()`）升級為 V1.6.3-C 模組化科目卡片（28px 圓角、第一行圓點與右箭頭對齊、`library:` 識別色共用）並顯示真實錯題／待加強題數。
+- 單科錯題本（`wrongBookPage()`）與待加強（`library(true)`）改為雙層 Frosted Modular 卡片：總覽卡顯示篩選後真實題數與本輪題數、Capsule 原生篩選選單（學校／年度或章節）及主要重練／練習操作（0 題時不提供無效作答按鈕，不新增虛構進度條）；清單卡以題幹為主資訊、來源與狀態為次資訊，非可點擊列不加右箭頭，並完整保護 `library(false)` 一般知識庫。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、隔離 `studyos-learning-v1` 合成資料）通過 `390×844`、`820×1180`、`1440×900` 淺色與 `1440×900` 深色驗收：零水平溢出、手機最後區塊位於 `.bottom-nav` 上方（78px 間距）、0 題無效入口隱藏、學校篩選與開始錯題重練正常。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.6.4-B`。Safari、PWA 與正式 Firebase 待驗；到期複習介面精修留待 V1.6.4-C。
