@@ -982,3 +982,9 @@
 - **儲存結果檢查與錯誤展開摘要**：移除 `_localSaveFailedAt` 120ms 時間式補救，改為 `saveState()` 回傳 `boolean` 並更新呼叫點；連續 10+ 則重要錯誤時透過 `hiddenErrors` 與可展開「`另有 N 則重要錯誤`」清單完整保留錯誤資訊而不溢出畫面。
 - **Usage Meters 語意統一與額外確認**：完成與剩餘模式右側統一顯示「`完成 X%`」並加入雙向切換小圖示；另實測深色 Header `#global-search-open` 較亮灰底為瀏覽器深色 `ButtonFace`（`rgb(107, 107, 107)`）靜止態（非 Hover／Focus），本輪依保護規範未改動 Header。
 - 隔離 Chrome 通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）全數測項（零水平溢出、零 JS 例外、12 則錯誤壓力測試、延遲與恢復儲存驗證皆通過）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.3`。Safari 實機軟鍵盤與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-A.4 Final Polish & Release Gate
+
+- **深色 Header 搜尋按鈕對齊**：於 `index.html` 為 `:root[data-theme=dark] #global-search-open` 補上 `var(--sunken)` 底色與 `var(--border-lt)` 邊框（`hover` 使用 `var(--sunken-h)`），與相鄰 `#account-toggle`（`rgb(35, 38, 42)`）視覺重量一致；`sw.js` 快取更新至 `course-tracker-v23`。
+- **儲存結果補查與手機錯誤摘要驗證**：確認課程、今日任務、知識庫、考古題與備份匯入之成功通知皆嚴格依實際寫入結果觸發（未修改學習邏輯或同步結構）；於 `320×720` 與 `390×844` 實測連續 12 則重要錯誤維持單則展開、11 則可捲動摘要（`max-height: 128px`）不遮擋底部導覽，關閉第 1 則後自動推進第 2 則並更新為「`另有 10 則重要錯誤`」。
+- 報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-A.4`（含 Usage Meters 非退化檢查）。Safari 實機與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。

@@ -267,6 +267,10 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **儲存與錯誤保護**：移除 `_localSaveFailedAt` 時間式補救，改由 `saveState()` 回傳 `boolean` 供呼叫點決定是否發送成功通知；重要錯誤超過可見上限時收入 `hiddenErrors` 並於最新錯誤卡提供「`另有 N 則重要錯誤`」可展開清單。
 - **Usage Meters**：已完成與未完成模式右側皆統一顯示「`完成 X%`」並附帶低干擾雙向切換小圖示（`.usage-meter-switch-ic`），與進度條語意完全一致。
 
+### V1.8-A.4 深色搜尋按鈕對齊與釋出檢查
+
+- 為深色模式 `#global-search-open` 補齊 `background-color: var(--sunken)`、`border: 1px solid var(--border-lt)` 與 `:hover` `var(--sunken-h)`，使搜尋按鈕與相鄰 `#account-toggle` 視覺重量完全一致，不改動原尺寸、Logo 或全站色票。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
