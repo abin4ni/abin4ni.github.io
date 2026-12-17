@@ -118,6 +118,11 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **最底層真實霧面玻璃（`::after` 單層繪製）**：主導覽（`.wide-tabs`、`.bottom-nav`）與次級共用滑動膠囊（`#panel-cal .view-toggle`、`.account-theme`、`.study-mode-options`）皆於 `::after` 繪製單一純半透明中性底板與真實背景模糊（主導覽淺色 `rgba(251,252,253,.66)`＋`blur(12px) saturate(1.18)`、深色 `rgba(41,44,48,.74)`＋`blur(12px) saturate(1.15)`；次級膠囊 `blur(10px) saturate(1.15)`），不使用固定對角線漸層模擬透色，並保留 `prefers-reduced-transparency`／高對比／強制色彩實底備援。
 - **無重複外圈與內外層對齊**：支援背景模糊時外層容器設為 `border: 0; box-shadow: none`，避免外層 border-box 陰影與 `::after` padding-box 細框產生雙層外圈；靜止狀態內圈與外層上下間距一致（`vDiff ≤ 1px`：桌面／iPad 3px、手機底部導覽 5px），首末端點留白對稱（≤ 1px 誤差）。
 
+### PWA 低干擾霧面安裝提示（V1.7-C.1）
+
+- `#install-banner` 採 Frosted Modular 霧面玻璃卡片（`24px` 圓角、淺色 `rgba(251,252,253,.84)`＋`blur(12px) saturate(1.18)`、深色 `rgba(41,44,48,.86)`＋`blur(12px) saturate(1.15)`、實底無障礙備援）與中性 Capsule 按鈕。
+- 手機浮動於 `.bottom-nav` 上方（保留 `env(safe-area-inset-bottom)` 安全區，不遮擋導覽與作答列），iPad／桌面浮動於右下角；已安裝或 `standalone` 模式不顯示，不支援 `beforeinstallprompt` 時隱藏無效安裝按鈕，iOS／iPadOS Safari 顯示簡潔加入主畫面指引，並保留 `pwa-install-dismissed` 關閉記憶。
+
 ## 今日首頁與詳情
 
 - 首頁由「今日課程」、「今日備考」、「任務清單」和「本週回顧」四個摘要模組組成。各模組只顯示標題、重要數字、必要狀態及詳情入口，點入後才顯示詳細資訊與既有操作。

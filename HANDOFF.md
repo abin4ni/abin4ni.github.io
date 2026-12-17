@@ -943,3 +943,9 @@
 - 定位手機 `.bottom-nav` 多餘外圈根因：外層保留 `border-width: 1px`（透明）並在外層繪製 `box-shadow`，與 `::after`（`inset: 0` 於 padding-box）的內細框之間產生 1px 透明縫隙形成雙重外圈。修正為外層 `border: 0; box-shadow: none`、將陰影與細框統一收斂至 `::after` 單一玻璃層。
 - 僅修改 `index.html` 滑動膠囊 CSS（`+55 / -51` 行），移除假對角線漸層，統一主導覽（`.wide-tabs`、`.bottom-nav`）與次級滑動膠囊（`#panel-cal .view-toggle`、`.account-theme`、`.study-mode-options`）為真實 `backdrop-filter` / `-webkit-backdrop-filter` 霧面玻璃底板（淺色 `rgba(251,252,253,.66)`、深色 `rgba(41,44,48,.74)`），完整保留實底無障礙備援、V1.4.3 彈窗材質、V1.7-A／B 色票與零修改滑動膠囊 JS 物理動畫。
 - 隔離 Chrome 實測 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）：所有滑動膠囊 `vDiff = 0px`（上下間距 5px / 3px 精準置中）、首末留白誤差 ≤ 1px、外層 `borderW = 0px` 無多餘外圈；1440px 連續影格 CDP 拖曳驗證抬升（`data-touch-nav-pill-raised`）、跟手（`--nav-drag-x`）與彈性回彈落位正常。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-B.1`。iPhone／iPad Safari 實機觸控與 `-webkit-backdrop-filter` 實機顯色待驗；未自動 Commit／Push／Deploy。
+
+## Frosted Modular V1.7-C.1 PWA 精修與全站最終自動化驗收
+
+- 精修 `index.html` 的 `#install-banner` 為 Frosted Modular 低干擾霧面玻璃浮動卡片與 Capsule 按鈕（手機浮於 `.bottom-nav` 上方並保留安全區、iPad／桌面浮於右下角），新增 `isStandalonePWA()` 防重複顯示、iPadOS 桌面 UA 偵測、無 `beforeinstallprompt` 時隱藏無效安裝鈕與 `localStorage` 關閉記憶保護；`sw.js` 快取版本由 `course-tracker-v17` 遞增至 `course-tracker-v18`（不影響使用者本機資料與同步佇列）；`manifest.json` 與三張圖示及動態 `theme-color`（`#e9edf2` / `#1c1e21`）核對正常。
+- 隔離 Chrome（`127.0.0.1`、阻斷外連、合成資料）通過 `320`、`390`（淺／深）、`820`、`1180`（深）、`1440`（淺／深）共 8 項自動化驗收（零 JS 例外、全站零水平溢出、PWA 距手機底欄 32px、核心功能冒煙與 V1.6.5-B 返回來源／批次補官方答案／深淺切換重整均通過）。報告（含 **V1.7-C.2 使用者實機驗收清單**）與 `contact-sheet.png` 位於 `D:\Github\Design-QA\StudyOS-V1.7-C.1`。
+- iPhone／iPad／Mac Safari 實機、主畫面版 PWA 實機升級與正式 Firebase 同步留待 V1.7-C.2 實機驗收；未自動 Commit／Push／Deploy。
