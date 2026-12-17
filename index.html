@@ -1348,8 +1348,63 @@ body{
 .today-task-status:empty{display:none;}
 .today-task-name{font-size:max(1em,var(--ui-list));line-height:var(--ui-body-leading);text-wrap:balance;}
 .today-task-item .memo-delete{font-size:var(--ui-caption);}
-.today-task-completed h4{padding-inline-start:var(--check-leading);}
-.today-task-buttons{display:flex;flex-wrap:wrap;justify-content:end;max-width:7em;}
+.today-task-completed h4{padding-inline-start:0;}
+.today-task-buttons{display:flex;align-items:center;justify-content:end;flex:none;}
+.today-task-more{
+  display:grid;place-items:center;width:44px;height:44px;padding:0;
+  border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-2);
+  cursor:pointer;flex:none;transition:background var(--t),color var(--t);
+}
+.today-task-more svg{width:18px;height:18px;fill:currentColor;stroke:none;}
+.today-task-more:focus-visible{outline:2px dashed var(--ui-focus);outline-offset:-2px;}
+.today-task-more[aria-expanded="true"]{background:var(--segment-press);color:var(--text);}
+@media(hover:hover){.today-task-more:hover{background:var(--segment-press);color:var(--text);}}
+.today-task-menu{
+  position:fixed;z-index:80;min-width:136px;padding:6px;
+  display:grid;gap:2px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--border-lt);
+  box-shadow:0 12px 28px rgba(21,27,32,.14),0 2px 6px rgba(21,27,32,.06);
+}
+:root[data-theme=dark] .today-task-menu{
+  background:rgba(41,44,48,.96);border-color:var(--border);
+  box-shadow:0 14px 32px rgba(0,0,0,.44);
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-theme=light] .today-task-menu{background:rgba(251,252,253,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+  :root[data-theme=dark] .today-task-menu{background:rgba(41,44,48,.90);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+}
+.today-task-menu[hidden]{display:none;}
+.today-task-menu-item{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;
+  border:0;border-radius:10px;background:transparent;color:var(--text);
+  font:inherit;font-size:var(--ui-label);font-weight:500;text-align:start;cursor:pointer;
+}
+.today-task-menu-item:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;background:var(--segment-press);}
+@media(hover:hover){.today-task-menu-item:hover{background:var(--segment-press);}}
+.today-task-menu-item[data-task-menu-action="delete"]{color:var(--danger-c);}
+.today-task-progress{
+  display:grid;gap:6px;margin-block:2px var(--sp-2);padding:0 2px;
+}
+.today-task-progress-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);
+  font-size:var(--ui-caption);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.today-task-progress-head strong{font-weight:600;color:var(--text);}
+.today-task-progress-pct{font-weight:600;color:var(--brand-accent-text);}
+.today-task-progress-pct.is-complete{color:var(--success);}
+.today-task-meter-track{
+  position:relative;height:6px;border-radius:99px;background:var(--sunken);overflow:hidden;
+  background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),rgba(21,27,32,.07) calc(10% - 1px),rgba(21,27,32,.07) 10%);
+}
+:root[data-theme=dark] .today-task-meter-track{
+  background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),rgba(240,242,244,.08) calc(10% - 1px),rgba(240,242,244,.08) 10%);
+}
+.today-task-meter-fill{
+  height:100%;border-radius:inherit;background:var(--brand-accent);
+  transition:width 420ms cubic-bezier(.2,.8,.2,1),background-color 240ms ease;
+}
+.today-task-meter-fill.is-complete{background:var(--success);}
+@media(prefers-reduced-motion:reduce){.today-task-meter-fill{transition:none;}}
 .today-task-section .memo-row>button:focus-visible{outline:2px dashed var(--ui-focus);outline-offset:-2px;}
 #memo-item-message{margin:0 0 8px;font-size:13px;color:var(--danger-c);}
 #memo-item-message:empty{display:none;}
@@ -4167,23 +4222,120 @@ body:has(#drag-ghost.active) .week-wrap .week-ev { pointer-events: none; }
 }
 #global-search-open:disabled {opacity:.45;cursor:default;}
 #global-search-dialog[open] {
-  display:flex;flex-direction:column;gap:12px;
-  width:min(34rem,calc(100vw - 28px));max-height:min(42rem,calc(100dvh - 28px));
-  overflow:hidden;
+  display:flex;flex-direction:column;gap:0;padding:0;
+  width:min(36rem,calc(100vw - 32px));max-height:min(38rem,calc(100dvh - 48px));
+  overflow:hidden;border-radius:22px;
 }
-#global-search-dialog .makeup-head {flex:none;margin:0;}
-#global-search-dialog .study-field {flex:none;margin:0;}
-#global-search-dialog :is(#global-search-example,#global-search-status) {flex:none;margin:0;}
-#global-search-status:empty {display:none;}
-#global-search-results {min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:4px;}
-.global-search-group h3 {margin:10px 4px 4px;font-size:var(--ui-label);color:var(--text-2);}
-.global-search-group ul {list-style:none;margin:0;padding:0;}
+#global-search-dialog .sr-only {
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.cmd-bar {
+  display:flex;align-items:center;gap:8px;flex:none;
+  padding:8px 10px 8px 14px;border-block-end:1px solid var(--border-lt);
+}
+.cmd-bar-ic {width:18px;height:18px;flex:none;color:var(--text-2);stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+#global-search-query {
+  flex:1 1 auto;min-width:0;min-height:40px;padding:6px 2px;border:0;border-radius:0;
+  background:transparent;color:var(--text);font:inherit;font-size:15px;outline:none;box-shadow:none;
+}
+#global-search-query::-webkit-search-cancel-button {-webkit-appearance:none;appearance:none;}
+#global-search-query::placeholder {color:var(--text-3);}
+#global-search-clear {
+  flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;
+  border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-2);cursor:pointer;
+}
+#global-search-clear[hidden] {display:none;}
+#global-search-clear svg {width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+@media(hover:hover) {#global-search-clear:hover {background:var(--segment-press);color:var(--text);}}
+#global-search-close {
+  flex:none;min-height:36px;min-width:36px;padding:0 10px;border-radius:var(--r-pill);
+  font-size:var(--ui-caption);font-weight:600;color:var(--text-2);background:var(--sunken);border:1px solid var(--border-lt);
+}
+#global-search-close .cmd-close-mob {display:none;}
+@media(hover:hover) {#global-search-close:hover {background:var(--sunken-h);color:var(--text);}}
+#global-search-results {
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:8px;scroll-padding:8px;
+}
+.global-search-group + .global-search-group {margin-block-start:6px;}
+.global-search-group h3 {
+  display:flex;align-items:center;justify-content:space-between;
+  margin:4px 10px 4px;font-size:var(--ui-caption);font-weight:600;color:var(--text-2);
+  letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+.global-search-group ul {list-style:none;margin:0;padding:0;display:grid;gap:2px;}
 .global-search-result {
-  display:grid;gap:2px;width:100%;min-height:44px;padding:8px 10px;
-  background:transparent;color:var(--text);text-align:start;white-space:normal;overflow-wrap:anywhere;
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;
+  border:0;border-radius:12px;background:transparent;color:var(--text);
+  font:inherit;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+  transition:background var(--t);
 }
-.global-search-result:focus-visible {outline-offset:-2px;background:var(--segment-press);}
-@media(hover:hover) {.global-search-result:hover {background:var(--segment-press);}}
+.cmd-item-badge {
+  flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:var(--sunken);color:var(--text-2);font-size:12px;font-weight:600;
+}
+.cmd-item-badge svg {width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.cmd-item-copy {flex:1 1 auto;min-width:0;display:grid;gap:1px;}
+.cmd-item-title {font-size:var(--ui-list);font-weight:500;line-height:1.35;color:var(--text);}
+.cmd-item-detail {font-size:var(--ui-caption);line-height:1.35;color:var(--text-2);}
+.cmd-item-hint {flex:none;font-size:var(--ui-caption);color:var(--text-3);font-variant-numeric:tabular-nums;}
+.global-search-result[aria-selected="true"] {
+  background:var(--brand-accent-subtle,var(--segment-press));
+}
+.global-search-result[aria-selected="true"] .cmd-item-badge {
+  background:rgba(88,145,143,.16);color:var(--brand-accent-text);
+}
+.global-search-result[aria-selected="true"] .cmd-item-detail {color:var(--brand-accent-text);}
+:root[data-theme=dark] .global-search-result[aria-selected="true"] {
+  background:var(--sunken);box-shadow:inset 2px 0 0 var(--brand-accent);
+}
+:root[data-theme=dark] .global-search-result[aria-selected="true"] .cmd-item-badge {
+  background:rgba(128,170,167,.18);color:var(--brand-accent);
+}
+:root[data-theme=dark] .global-search-result[aria-selected="true"] .cmd-item-detail {color:var(--brand-accent);}
+@media(hover:hover) {
+  .global-search-result:not([aria-selected="true"]):hover {background:var(--segment-press);}
+}
+.cmd-more-btn {
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-block-start:2px;
+  padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--brand-accent-text);
+  font:inherit;font-size:var(--ui-caption);font-weight:600;cursor:pointer;
+}
+.cmd-more-btn:focus-visible {outline:2px solid var(--ui-focus);outline-offset:-2px;}
+@media(hover:hover) {.cmd-more-btn:hover {background:var(--segment-press);}}
+.cmd-empty {
+  padding:28px 16px;text-align:center;color:var(--text-2);display:grid;gap:4px;
+}
+.cmd-empty strong {font-size:var(--ui-list);color:var(--text);}
+.cmd-empty span {font-size:var(--ui-caption);}
+.cmd-footer {
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 14px;border-block-start:1px solid var(--border-lt);
+  font-size:var(--ui-caption);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.cmd-keys {display:flex;align-items:center;gap:10px;}
+.cmd-kbd {
+  display:inline-block;padding:1px 5px;border-radius:5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:600;
+  background:var(--sunken);border:1px solid var(--border-lt);color:var(--text-2);
+}
+@media(max-width:767px) {
+  #global-search-dialog[open] {
+    width:calc(100vw - 20px);
+    max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - 16px);
+    margin:max(10px,env(safe-area-inset-top)) auto auto;
+    border-radius:20px;
+  }
+  .cmd-bar {padding:6px 8px 6px 12px;}
+  #global-search-close {
+    min-height:44px;padding:0 12px;background:transparent;border:0;
+    color:var(--brand-accent-text);font-size:var(--ui-label);
+  }
+  #global-search-close .cmd-close-desk {display:none;}
+  #global-search-close .cmd-close-mob {display:inline;}
+  .cmd-footer {display:none;}
+}
 #global-search-day-return[hidden] {display:none;}
 #global-search-day-return {margin-block-end:8px;}
 #panel-r .day-lesson[data-search-target] {box-shadow:inset 0 0 0 1px var(--ui-focus);}
@@ -4766,12 +4918,12 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r :is(.study-due-list,.study-exam-row){
   min-width:0;overflow-wrap:anywhere;
 }
-/* Keep the tab rail stationary when only one list has rows. */
+/* Unified left baseline: title, segmented tabs, progress, and grouped list align at 0px. */
 #today-tasks-slot:has(.today-task-item){
-  --task-text-inset:var(--check-leading);
+  --task-text-inset:0px;
 }
 #panel-r #today-tasks-slot #today-tasks-title,
-#today-task-lists .today-task-toolbar{padding-inline-start:var(--task-text-inset,0px);}
+#today-task-lists .today-task-toolbar{padding-inline-start:0;}
 #panel-r .study-brief-card{
   background:var(--surface);border-color:var(--border-lt);gap:var(--sp-3);
 }
@@ -5889,10 +6041,10 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #today-task-lists .memo-row:last-child{border-block-end:0;}
 #today-task-lists .today-task-name{text-wrap:pretty;}
 #today-task-lists .today-task-first{
-  margin-inline-start:var(--task-text-inset,0px);border-radius:var(--r-pill);padding-inline:var(--sp-4);
+  margin-inline-start:0;border-radius:var(--r-pill);padding-inline:var(--sp-4);
 }
 #panel-r #today-task-add{border-radius:var(--r-pill);}
-#today-tasks-slot:first-child .today-task-first{width:calc(100% - var(--task-text-inset,0px));min-height:48px;}
+#today-tasks-slot:first-child .today-task-first{width:100%;min-height:48px;}
 /* Unused memo shortcuts stay reachable without a stack of empty cards. */
 #panel-r[data-day-context=today] #day-course-memos:not(:has(.has-note)){gap:0;}
 #panel-r[data-day-context=today] #day-course-memos .memo-card:not(.has-note){
@@ -6007,8 +6159,24 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r #today-detail-lessons .day-course-list{gap:var(--sp-2);padding:0;border:0;background:none;}
 #panel-r .today-detail-pane .today-course-heading{margin-inline-start:0;}
 /* Rows up to 56px keep semicircular ends. Wrapped rows keep the same 28px corner radius. */
-#panel-r .today-detail-pane :is(.day-course-list .day-lesson,.today-task-item){
+#panel-r .today-detail-pane .day-course-list .day-lesson{
   min-block-size:48px;padding:0 4px;border:0;border-radius:var(--today-radius);background:var(--today-row-fill);
+}
+#panel-r .today-detail-pane .today-task-items .memo-checklist.today-task-group{
+  display:block;border-radius:20px;background:var(--today-row-fill);
+  border:1px solid var(--border-lt);overflow:hidden;
+}
+#panel-r .today-detail-pane .today-task-item{
+  min-block-size:52px;padding:6px 6px 6px 4px;border:0;border-radius:0;
+  background:transparent;border-block-end:1px solid var(--border-lt);
+  align-items:center;
+}
+#panel-r .today-detail-pane .today-task-item:last-child{border-block-end:0;}
+@media(hover:hover){
+  #panel-r .today-detail-pane .today-task-item:hover{background:var(--segment-press);}
+}
+#panel-r .today-detail-pane .today-task-item.is-done .today-task-name{
+  color:var(--text-2);opacity:.78;
 }
 #panel-r .today-detail-pane .day-course-list .day-lesson:has(.day-lesson-details:is(:hover,:active)){
   background:var(--segment-press);
@@ -6016,7 +6184,6 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 #panel-r .today-detail-pane .day-course-list .day-card-head{min-block-size:48px;}
 #panel-r .today-detail-pane .day-course-list .day-lesson-copy{padding-inline-end:48px;}
 #panel-r .today-detail-pane .day-lesson-content-summary{white-space:normal;overflow-wrap:anywhere;}
-#panel-r .today-detail-pane .today-task-items .memo-checklist{display:grid;gap:var(--sp-1);}
 #panel-r #today-detail-reminders .memo-card:not(.has-note){border-radius:var(--today-radius);}
 :root[data-theme=light] #panel-r #today-modular .study-brief-card{background:var(--today-row-fill);}
 @media (hover:hover) and (pointer:fine){
@@ -7065,11 +7232,16 @@ onAuthStateChanged(auth,user=>{
   </div>
 </template>
 <dialog id="global-search-dialog" class="local-dialog" aria-labelledby="global-search-title">
-  <div class="makeup-head"><h2 id="global-search-title">全站搜尋</h2><button type="button" class="btn popup-close" id="global-search-close" aria-label="關閉搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
-  <label class="study-field"><span>搜尋課堂、知識庫與考古題</span><input id="global-search-query" type="search" autocomplete="off" aria-controls="global-search-results" aria-describedby="global-search-example"></label>
-  <p id="global-search-example" class="study-meta">例如：生物、第 6 堂、中國醫</p>
-  <p id="global-search-status" class="study-meta" role="status"></p>
-  <div id="global-search-results"></div>
+  <h2 id="global-search-title" class="sr-only">命令面板與全站搜尋</h2>
+  <div class="cmd-bar">
+    <svg class="cmd-bar-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
+    <input id="global-search-query" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="global-search-results" aria-label="搜尋課堂、知識庫、考古題或執行指令" placeholder="搜尋課堂、知識庫、考古題或執行指令…">
+    <button type="button" id="global-search-clear" aria-label="清除搜尋" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    <button type="button" class="btn" id="global-search-close" aria-label="關閉搜尋"><span class="cmd-close-desk">Esc</span><span class="cmd-close-mob">取消</span></button>
+  </div>
+  <p id="global-search-status" class="sr-only" role="status" aria-live="polite"></p>
+  <div id="global-search-results" role="listbox" aria-label="搜尋結果與快捷操作"></div>
+  <div id="global-search-footer" class="cmd-footer" aria-hidden="true"></div>
 </dialog>
 <dialog id="review-plan-dialog" class="local-dialog" aria-labelledby="review-plan-title">
   <div class="makeup-head"><h2 id="review-plan-title">安排複習</h2><button type="button" class="btn popup-close" id="review-plan-close" aria-label="關閉複習設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
@@ -18623,6 +18795,8 @@ const batchDialog=$id('study-batch');
     startExamScope,
     startWeakBrief,
     openHome:()=>{setHomeMode('overview');examExitSource=null;reviewExitSource=null;go('home');},
+    openStudyMode:(mode)=>{if(screen==='session'||screen==='editor')return;setHomeMode(mode);go('home');},
+    hasActiveStudyDraft:()=>screen==='editor'||(screen==='session'&&!roundComplete(session)),
     switchAccount:switchLearning,
     backup:()=>account?{...data,syncJournal:account.operations}:data,
     restore(newData){
@@ -18685,9 +18859,54 @@ todayTaskView=(()=>{
       '<button class="btn btn-primary">儲存</button><button type="button" class="btn btn-sand" data-task-action="cancel">取消</button>'+
       '</form><p class="today-task-status" id="today-task-status-'+type+'" role="status"></p>'+
       '<button type="button" class="btn btn-primary today-task-first" data-task-action="add" hidden>新增第一項</button>'+
-      '<div class="today-task-items"></div></section>').join('');
+      '<div class="today-task-items"></div></section>').join('')+
+    '<div class="today-task-menu" role="menu" hidden>'+
+      '<button type="button" class="today-task-menu-item" role="menuitem" data-task-menu-action="edit">編輯</button>'+
+      '<button type="button" class="today-task-menu-item" role="menuitem" data-task-menu-action="delete">刪除</button>'+
+    '</div>';
   const sections=[...root.querySelectorAll('[data-today-task-type]')],add=root.querySelector('#today-task-add');
   const tabs=[...root.querySelectorAll('[data-task-tab]')];
+  const actionMenu=root.querySelector('.today-task-menu');
+  let menuState=null;
+  function closeActionMenu(restoreFocus=false){
+    if(!menuState)return;
+    const {trigger}=menuState;
+    menuState=null;
+    actionMenu.hidden=true;
+    if(trigger?.isConnected){
+      trigger.setAttribute('aria-expanded','false');
+      if(restoreFocus)trigger.focus({preventScroll:true});
+    }
+  }
+  function openActionMenu(section,trigger,id,date){
+    if(menuState?.trigger===trigger){closeActionMenu(true);return;}
+    closeActionMenu(false);
+    menuState={section,trigger,id,date};
+    trigger.setAttribute('aria-expanded','true');
+    actionMenu.hidden=false;
+    const rect=trigger.getBoundingClientRect();
+    const cb=actionMenu.offsetParent;
+    const hasCb=cb&&cb!==document.body&&cb!==document.documentElement;
+    const cbRect=hasCb?cb.getBoundingClientRect():{left:0,top:0,right:window.innerWidth,bottom:window.innerHeight};
+    const minX=Math.max(8,cbRect.left+8),maxX=Math.min(window.innerWidth-8,cbRect.right-8);
+    const navRect=!hasCb?document.querySelector('.bottom-nav')?.getBoundingClientRect():null;
+    const navLimit=navRect&&navRect.height>0&&navRect.top>0?navRect.top-8:window.innerHeight-8;
+    const minY=Math.max(8,cbRect.top+8),maxY=Math.min(navLimit,cbRect.bottom-8);
+    const mw=actionMenu.offsetWidth||136,mh=actionMenu.offsetHeight||98;
+    const left=Math.max(minX,Math.min(maxX-mw,rect.right-mw));
+    const openUp=rect.bottom+mh+12>maxY&&rect.top-mh-6>=minY;
+    const top=openUp?Math.max(minY,rect.top-mh-6):Math.min(maxY-mh,rect.bottom+6);
+    actionMenu.style.left=(left-cbRect.left)+'px';
+    actionMenu.style.top=(top-cbRect.top)+'px';
+    actionMenu.querySelector('.today-task-menu-item')?.focus({preventScroll:true});
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(!menuState)return;
+    if(actionMenu.contains(event.target)||menuState.trigger.contains(event.target))return;
+    closeActionMenu(false);
+  },true);
+  window.addEventListener('resize',()=>closeActionMenu(false));
+  window.addEventListener('scroll',()=>closeActionMenu(false),true);
   let timer,ownerEpoch=0,selected='daily';
   const completionHold=520,completionAnimation=440,completionHolds=new Map();
   const taskMotion=matchMedia('(prefers-reduced-motion:no-preference)');
@@ -18789,6 +19008,7 @@ todayTaskView=(()=>{
   window.addEventListener('blur',finishQuickPointer);
   function select(type){
     if(type===selected)return;
+    closeActionMenu(false);
     selected=type;
     for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.taskTab===type));
     for(const section of sections){
@@ -18852,21 +19072,44 @@ todayTaskView=(()=>{
       '<span class="today-task-name">'+esc(item.text)+'</span>'+
       (annotation?'<span class="today-task-annotation">'+annotation+'</span>':'')+'</button>'+
       '<div class="today-task-buttons">'+
-      '<button type="button" class="memo-delete" data-task-action="delete" aria-label="刪除：'+esc(item.text)+'">刪除</button></div></li>';
+      '<button type="button" class="today-task-more" data-task-action="menu" aria-haspopup="menu" aria-expanded="false" aria-label="更多操作：'+esc(item.text)+'">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg></button></div></li>';
+  }
+  function progressHTML(type,items,allDaily,today){
+    if(type==='daily'){
+      const total=allDaily.length;
+      if(!total)return '';
+      const done=allDaily.filter(item=>item.days[today]!=null).length;
+      const pct=Math.round(done/total*100);
+      const complete=done===total;
+      return '<div class="today-task-progress" aria-label="今日作業進度 '+done+' / '+total+' 項，'+pct+'%">'+
+        '<div class="today-task-progress-head"><span>今日完成 <strong>'+done+' / '+total+'</strong> 項</span>'+
+        '<span class="today-task-progress-pct'+(complete?' is-complete':'')+'">'+pct+'%</span></div>'+
+        '<div class="today-task-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'">'+
+        '<div class="today-task-meter-fill'+(complete?' is-complete':'')+'" style="width:'+pct+'%"></div></div></div>';
+    }
+    if(!items.length)return '';
+    const pendingCount=items.filter(item=>item.completedAt===null).length;
+    const doneCount=items.length-pendingCount;
+    const text=pendingCount
+      ?('待完成 <strong>'+pendingCount+'</strong> 項'+(doneCount?' · 近期完成 '+doneCount+' 項':''))
+      :('目前待辦已完成 · 近期完成 <strong>'+doneCount+'</strong> 項');
+    return '<div class="today-task-progress"><div class="today-task-progress-head"><span>'+text+'</span></div></div>';
   }
   function refresh(){
     clearTimeout(timer);
     if(!root.isConnected||!isTodayPage())return;
+    closeActionMenu(false);
     const now=Date.now(),today=localDateKey(new Date(now)),deadlines=[];
     let remaining=0,hasAnyTasks=false;
     for(const section of sections){
       const type=section.dataset.todayTaskType,items=activeTasks(type,now);
-      const completing=item=>completionHolds.has(completionKey(item));
-      const pending=items.filter(item=>item.completedAt===null||completing(item)).sort((a,b)=>a.createdAt-b.createdAt);
+      const allDaily=type==='daily'?studyRoom.todayTasks().filter(item=>item.type==='daily'):[];
+      const ordered=items.slice().sort((a,b)=>a.createdAt-b.createdAt);
       const completed=completedTasks(type,items,now).sort((a,b)=>b.completedAt-a.completedAt);
       for(const item of completed)deadlines.push(item.completedAt+todayTaskLifetime);
-      const displayedCompleted=completed.filter(item=>!completing(item));
-      const hasTasks=type==='daily'?studyRoom.todayTasks().some(item=>item.type===type):items.length>0;
+      const pastCompleted=type==='daily'?completed.filter(item=>item.date!==today):[];
+      const hasTasks=type==='daily'?allDaily.length>0:items.length>0;
       remaining+=items.filter(item=>item.completedAt===null).length;
       hasAnyTasks||=hasTasks;
       section.dataset.taskEmpty=String(!hasTasks);
@@ -18879,10 +19122,11 @@ todayTaskView=(()=>{
         edit(section);
         section.querySelector('.today-task-status').textContent='這個項目已移除。';
       }
-      const rows=entries=>'<ul class="memo-checklist">'+entries.map(item=>rowHTML(item,type)).join('')+'</ul>';
-      const markup=(pending.length?rows(pending):hasTasks?'<p class="memo-empty">'+
+      const rows=entries=>'<ul class="memo-checklist today-task-group">'+entries.map(item=>rowHTML(item,type)).join('')+'</ul>';
+      const markup=progressHTML(type,items,allDaily,today)+
+        (ordered.length?rows(ordered):hasTasks?'<p class="memo-empty">'+
         (type==='daily'?'今天的每日作業已完成':'目前沒有未完成的待辦')+'</p>':'')+
-        (displayedCompleted.length?'<div class="today-task-completed"><h4>已完成</h4>'+rows(displayedCompleted)+'</div>':'');
+        (pastCompleted.length?'<div class="today-task-completed"><h4>先前已完成</h4>'+rows(pastCompleted)+'</div>':'');
       if(list.dataset.rendered!==markup){
         list.dataset.rendered=markup;
         list.innerHTML=markup;
@@ -18985,6 +19229,17 @@ todayTaskView=(()=>{
     event.target.form.requestSubmit();
   });
   root.addEventListener('keydown',event=>{
+    if(menuState&&actionMenu.contains(event.target)){
+      const items=[...actionMenu.querySelectorAll('.today-task-menu-item')];
+      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeActionMenu(true);return;}
+      if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+        event.preventDefault();
+        const idx=items.indexOf(document.activeElement);
+        const next=items[(idx+(event.key==='ArrowDown'?1:-1)+items.length)%items.length];
+        next?.focus();
+      }
+      return;
+    }
     const draft=quickAdds.get(event.target.closest('[data-today-task-type]'));
     if(event.target.matches('.today-task-form textarea')){
       const ime=draft?.composing||event.isComposing||event.keyCode===229;
@@ -19009,6 +19264,30 @@ todayTaskView=(()=>{
     next.focus();
   });
   root.addEventListener('click',event=>{
+    const menuBtn=event.target.closest('[data-task-menu-action]');
+    if(menuBtn&&menuState){
+      const {section,id,date}=menuState;
+      const menuAction=menuBtn.dataset.taskMenuAction;
+      closeActionMenu(false);
+      const item=getTask(section,id,date,Date.now());
+      if(!item){refresh();return;}
+      if(menuAction==='edit'){
+        const draft=quickAdds.get(section);
+        if(draft){
+          draft.pendingEdit={id,date};
+          if(draft.composing){draft.blurPending=true;return;}
+          commitQuickAdd(draft);
+        }else edit(section,true,item);
+        return;
+      }
+      if(menuAction==='delete'){
+        const type=section.dataset.todayTaskType,owner=ownerEpoch;
+        showConfirm(type==='daily'?'刪除每日作業':'刪除待辦事項',
+          '確定刪除「'+item.text+'」？'+(type==='daily'?'之後每天都會移除。':''),
+          ()=>{if(owner===ownerEpoch&&root.isConnected)save(section,'delete',{id,date});});
+      }
+      return;
+    }
     const tab=event.target.closest('[data-task-tab]');
     if(tab){select(tab.dataset.taskTab);return;}
     const button=event.target.closest('[data-task-action]');
@@ -19017,6 +19296,7 @@ todayTaskView=(()=>{
     const section=button.closest('[data-today-task-type]')||sections.find(item=>item.dataset.todayTaskType===selected);
     const draft=quickAdds.get(section);
     if(action==='add'){
+      closeActionMenu(false);
       if(draft)draft.input.focus();
       else edit(section,true);
       return;
@@ -19030,7 +19310,9 @@ todayTaskView=(()=>{
     const {todayTask:id,taskDate:date}=button.closest('[data-today-task]').dataset;
     const item=getTask(section,id,date,Date.now());
     if(!item){refresh();return;}
+    if(action==='menu'){openActionMenu(section,button,id,date);return;}
     if(action==='edit'){
+      closeActionMenu(false);
       if(draft){
         draft.pendingEdit={id,date};
         if(draft.composing){draft.blurPending=true;return;}
@@ -19038,7 +19320,7 @@ todayTaskView=(()=>{
       }else edit(section,true,item);
       return;
     }
-    if(action==='toggle'){toggleTask(section,item,button);return;}
+    if(action==='toggle'){closeActionMenu(false);toggleTask(section,item,button);return;}
     const type=section.dataset.todayTaskType,owner=ownerEpoch;
     showConfirm(type==='daily'?'刪除每日作業':'刪除待辦事項',
       '確定刪除「'+item.text+'」？'+(type==='daily'?'之後每天都會移除。':''),
@@ -19053,6 +19335,7 @@ todayTaskView=(()=>{
     root,refresh,activeTasks,
     reset(){
       ownerEpoch++;
+      closeActionMenu(false);
       for(const key of completionHolds.keys())releaseCompletion(key);
       select('daily');
       if(['刪除每日作業','刪除待辦事項'].includes($id('confirm-title').textContent))hideConfirm();
@@ -19074,14 +19357,104 @@ todayTaskView.mount();
 globalSearch=(()=>{
   const dialog=$id('global-search-dialog'),input=$id('global-search-query');
   const list=$id('global-search-results'),status=$id('global-search-status'),trigger=$id('global-search-open');
-  const example=$id('global-search-example');
-  const groups=[['lesson','課堂'],['knowledge','知識庫'],['paper','考古題']];
-  let results=[],target=null,opener=null,savedScroll=0,selectedKey='',previousMarkup='';
+  const clearBtn=$id('global-search-clear'),footer=$id('global-search-footer');
+  const GROUP_LIMIT=8,GROUP_STEP=20;
+  const isMac=/Mac|iPhone|iPad|iPod/i.test(navigator.platform||navigator.userAgent||'');
+  const shortcutLabel=isMac?'⌘K':'Ctrl+K';
+  const BADGE_ICONS={
+    review:'<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>',
+    today:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.5 1.8"/></svg>',
+    ring:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/></svg>',
+    course:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h10"/></svg>',
+    study:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c3-1 6-1 8 1 2-2 5-2 8-1v11c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg>',
+    paper:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h8l3.5 3.5V20h-11.5z"/><path d="M14.5 4v3.5H18M9.5 12h5M9.5 15.5h5"/></svg>',
+    knowledge:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="6" cy="7.5" r="1.6"/><circle cx="18" cy="7.5" r="1.6"/><circle cx="6" cy="16.5" r="1.6"/><circle cx="18" cy="16.5" r="1.6"/></svg>'
+  };
+  let visibleItems=[],target=null,opener=null,savedScroll=0,selectedKey='',previousMarkup='';
+  let activeIndex=-1,debounceTimer=0,lastRawInput='';
+  const expandedLimits=new Map();
   const normalized=value=>String(value??'').normalize('NFKC').toLocaleLowerCase('zh-Hant').replace(/\s+/g,' ').trim();
   const compact=value=>normalized(value).replace(/\s/g,'');
-  const resultKey=item=>JSON.stringify([item.kind,item.id,item.subject,item.date]);
-  const resultButtons=()=>[...list.querySelectorAll('[data-global-result]')];
+  const resultKey=item=>JSON.stringify([item.kind,item.id,item.subject||'',item.date||'']);
+  const optionEls=()=>[...list.querySelectorAll('[data-global-result]')];
 
+  function buildCommands(){
+    const brief=studyRoom.todayReviewBrief?.()||{due:0,active:false};
+    const reviewDetail=brief.active?'接續進行中的今日複習':brief.due>0?`今日有 ${brief.due} 題到期複習`:'目前無到期題 · 前往今日備考';
+    return [
+      {kind:'action',id:'cmd-review',badge:BADGE_ICONS.review,title:'開始／接續今日複習',detail:reviewDetail,terms:['review','study','due','複習','到期','備考','繼續'],run:()=>{
+        if(brief.active||brief.due>0){studyRoom.resumeTodayReview();}
+        else{if(isMobile())mobileTab('day');else setWidePage('today');openTodayDetail('study');}
+      }},
+      {kind:'action',id:'cmd-schedule',badge:BADGE_ICONS.plus,title:'快速排課',detail:'開啟行事曆排課視窗',terms:['schedule','add lesson','排課','安排課程','行事曆'],run:()=>{
+        if(isMobile())mobileTab('cal');else setWidePage('calendar');
+        openCalendarSchedule();
+      }},
+      {kind:'action',id:'cmd-add-course',badge:BADGE_ICONS.plus,title:'新增課程',detail:'建立新科目與堂數',terms:['new course','add course','新增課程','建立課程','科目'],run:()=>{
+        if(isMobile())openPhoneCourse('manual');else openWideCourse(null,'add');
+      }},
+      {kind:'page',id:'cmd-today',badge:BADGE_ICONS.today,title:'開啟今日',detail:'今日總覽與待辦清單',terms:['today','day','今日','今天'],run:()=>{
+        if(isMobile())mobileTab('day');else setWidePage('today');
+        openTodayDetail('');
+      }},
+      {kind:'page',id:'cmd-weekly',badge:BADGE_ICONS.ring,title:'開啟本週回顧',detail:'Goal Rings 與每週統計',terms:['weekly','week','goal','rings','本週回顧','週統計'],run:()=>{
+        if(isMobile())mobileTab('day');else setWidePage('today');
+        openTodayDetail('weekly');
+      }},
+      {kind:'page',id:'cmd-calendar',badge:BADGE_ICONS.cal,title:'開啟行事曆',detail:'月／週課表檢視',terms:['calendar','cal','month','week','行事曆','課表'],run:()=>{
+        if(isMobile())mobileTab('cal');else setWidePage('calendar');
+      }},
+      {kind:'page',id:'cmd-courses',badge:BADGE_ICONS.course,title:'開啟我的課程',detail:'課程進度與詳情',terms:['courses','course','我的課程','課程列表'],run:()=>{
+        if(isMobile())mobileTab('course');else setWidePage('courses');
+      }},
+      {kind:'page',id:'cmd-study',badge:BADGE_ICONS.study,title:'開啟學習室',detail:'知識庫與考古題總覽',terms:['study','room','學習室','練習'],run:()=>{
+        openTodayPractice();
+        studyRoom.openStudyMode('overview');
+      }},
+      {kind:'page',id:'cmd-papers',badge:BADGE_ICONS.paper,title:'開啟考古題',detail:'歷屆試卷與模擬考',terms:['paper','papers','exam','考古題','試卷','模擬考'],run:()=>{
+        openTodayPractice();
+        studyRoom.openStudyMode('papers');
+      }},
+      {kind:'page',id:'cmd-knowledge',badge:BADGE_ICONS.knowledge,title:'開啟知識庫',detail:'依科目與章節瀏覽',terms:['knowledge','library','知識庫','章節'],run:()=>{
+        openTodayPractice();
+        studyRoom.openStudyMode('knowledge');
+      }}
+    ];
+  }
+  function rankScore(item,qCompact){
+    if(!qCompact)return 0;
+    const t=compact(item.title);
+    if(t===qCompact)return 0;
+    if(t.startsWith(qCompact))return 1;
+    if(t.includes(qCompact))return 2;
+    return 3;
+  }
+  function sortRanked(items,qCompact){
+    if(!qCompact||items.length<2)return items;
+    return items.map((item,i)=>({item,r:rankScore(item,qCompact),i}))
+      .sort((a,b)=>a.r-b.r||a.i-b.i).map(x=>x.item);
+  }
+  function matchingCourses(tokens){
+    const counts=new Map();
+    for(const lessons of Object.values(S.calendar)){
+      for(const l of lessons){
+        const cur=counts.get(l.courseId)||{sched:0,done:0};
+        cur.sched++;if(l.done)cur.done++;
+        counts.set(l.courseId,cur);
+      }
+    }
+    const found=[];
+    for(const c of S.courses){
+      const fields=[c.name,'課程'].map(compact);
+      if(!tokens.every(token=>fields.some(field=>field.includes(token))))continue;
+      const st=counts.get(c.id)||{sched:0,done:0};
+      const detail=st.sched>0?`已完成 ${st.done} / ${c.total} 堂（已排 ${st.sched} 堂）`:`尚未排課 · 共 ${c.total} 堂`;
+      found.push({kind:'course',id:c.id,badge:BADGE_ICONS.course,title:c.name,detail});
+    }
+    return found;
+  }
   function matchingLessons(query){
     const ordinal=query.match(/(?:第\s*)?(\d+)\s*堂/);
     const tokens=(ordinal?query.replace(ordinal[0],''):query).split(/\s+/).filter(Boolean);
@@ -19096,55 +19469,110 @@ globalSearch=(()=>{
         const fields=[course.name,'第 '+number+' 堂',content].map(compact);
         if(!tokens.every(token=>fields.some(field=>field.includes(token))))continue;
         const time=lessonTimeLabel(lesson);
-        found.push({kind:'lesson',id:lesson.id,date,title:course.name+' · 第 '+number+' 堂',
+        found.push({kind:'lesson',id:lesson.id,date,badge:'課',title:course.name+' · 第 '+number+' 堂',
           detail:date+(time?' · '+time:'')+(content?' · '+content.slice(0,72)+(content.length>72?'…':''):'')});
       }
     }
     return found;
   }
-  function refresh(){
-    if(!dialog.open)return;
-    const query=normalized(input.value),tokens=query.split(' ').filter(Boolean);
-    example.hidden=Boolean(query);
-    if(!tokens.length){
-      status.textContent='';list.replaceChildren();results=[];previousMarkup='';
+  function setActive(index,scrollIntoView=false){
+    const els=optionEls();
+    if(!els.length){
+      activeIndex=-1;
+      input.removeAttribute('aria-activedescendant');
       return;
     }
-    const {knowledge,papers,loading}=studyRoom.searchCatalog();
-    const matches=item=>{
-      const fields=[item.title,item.detail,...(item.terms||[])].map(compact);
-      return tokens.every(token=>fields.some(field=>field.includes(token)));
-    };
-    const active=document.activeElement.closest('[data-global-result]');
-    const focusedKey=active&&list.contains(active)&&results[Number(active.dataset.globalResult)]?.key;
-    const scroll=list.scrollTop;
-    results=[...matchingLessons(query),...knowledge.filter(matches),...papers.filter(matches)]
-      .map(item=>({...item,key:resultKey(item)}));
-    const loadingMore=loading||scheduleSearchLoading&&navigator.onLine;
-    const summary=results.length?'找到 '+results.length+' 筆'+(loadingMore?' · 部分資料仍在載入':''):
-      loadingMore?'資料載入中…':'找不到符合的結果。';
-    if(status.textContent!==summary)status.textContent=summary;
-    const markup=groups.map(([kind,label])=>{
-      const rows=results.map((item,index)=>item.kind===kind?`<li><button type="button" class="btn global-search-result" data-global-result="${index}" data-search-kind="${kind}">
-        <strong>${esc(item.title)}</strong><span class="study-meta">${esc(item.detail)}</span>
-        ${kind==='paper'?'<span class="study-meta">'+esc(studyRoom.paperSearchStatus(item.id))+'</span>':''}
-      </button></li>`:'').join('');
-      return rows?' <section class="global-search-group"><h3>'+label+'</h3><ul>'+rows+'</ul></section>':'';
-    }).join('');
-    if(markup===previousMarkup)return;
-    previousMarkup=markup;
-    list.innerHTML=markup;
-    list.scrollTop=scroll;
-    if(focusedKey)(buttonFor(focusedKey)||input).focus({preventScroll:true});
+    const next=Math.max(0,Math.min(els.length-1,index));
+    activeIndex=next;
+    els.forEach((el,i)=>el.setAttribute('aria-selected',String(i===next)));
+    const activeEl=els[next];
+    if(activeEl){
+      input.setAttribute('aria-activedescendant',activeEl.id);
+      if(scrollIntoView)activeEl.scrollIntoView({block:'nearest'});
+    }
   }
-  function buttonFor(key){
-    const index=results.findIndex(item=>item.key===key);
-    return index<0?null:list.querySelector('[data-global-result="'+index+'"]');
+  function updateFooter(summaryText){
+    footer.innerHTML=`<span>${esc(summaryText)}</span><span class="cmd-keys"><span><kbd class="cmd-kbd">↑</kbd> <kbd class="cmd-kbd">↓</kbd> 選擇</span><span><kbd class="cmd-kbd">↵</kbd> 開啟</span><span><kbd class="cmd-kbd">${shortcutLabel}</kbd> 切換</span></span>`;
+  }
+  function refresh(restoreKey=''){
+    if(!dialog.open)return;
+    lastRawInput=input.value;
+    clearBtn.hidden=!input.value;
+    const query=normalized(input.value),tokens=query.split(' ').filter(Boolean),qCompact=compact(query);
+    const cmds=buildCommands();
+    const scroll=list.scrollTop;
+    const prevKey=restoreKey||(activeIndex>=0&&visibleItems[activeIndex]?.key)||'';
+    let grouped=[],totalMatches=0,summary='';
+    if(!tokens.length){
+      const actions=cmds.filter(c=>c.kind==='action').map(item=>({...item,key:resultKey(item)}));
+      const pages=cmds.filter(c=>c.kind==='page').map(item=>({...item,key:resultKey(item)}));
+      grouped=[
+        {kind:'action',label:'快捷操作',items:actions,total:actions.length},
+        {kind:'page',label:'前往頁面',items:pages,total:pages.length}
+      ];
+      totalMatches=actions.length+pages.length;
+      summary='快捷操作與導覽';
+    }else{
+      const matches=item=>{
+        const fields=[item.title,item.detail,...(item.terms||[])].map(compact);
+        return tokens.every(token=>fields.some(field=>field.includes(token)));
+      };
+      const {knowledge,papers,loading}=studyRoom.searchCatalog();
+      const matchedCmds=sortRanked(cmds.filter(matches),qCompact).map(item=>({...item,key:resultKey(item)}));
+      const matchedCourses=sortRanked(matchingCourses(tokens),qCompact).map(item=>({...item,key:resultKey(item)}));
+      const matchedLessons=sortRanked(matchingLessons(query),qCompact).map(item=>({...item,key:resultKey(item)}));
+      const matchedKnowledge=sortRanked(knowledge.filter(matches).map(item=>({...item,badge:item.id?'章':'知'})),qCompact).map(item=>({...item,key:resultKey(item)}));
+      const matchedPapers=sortRanked(papers.filter(matches).map(item=>({...item,badge:'卷'})),qCompact).map(item=>({...item,key:resultKey(item)}));
+      const rawGroups=[
+        {kind:'cmd',label:'快捷操作',items:matchedCmds},
+        {kind:'course',label:'課程',items:matchedCourses},
+        {kind:'lesson',label:'課堂',items:matchedLessons},
+        {kind:'knowledge',label:'知識庫',items:matchedKnowledge},
+        {kind:'paper',label:'考古題',items:matchedPapers}
+      ];
+      for(const g of rawGroups){
+        if(!g.items.length)continue;
+        totalMatches+=g.items.length;
+        const limit=expandedLimits.get(g.kind)||GROUP_LIMIT;
+        grouped.push({kind:g.kind,label:g.label,items:g.items.slice(0,limit),total:g.items.length});
+      }
+      const loadingMore=loading||scheduleSearchLoading&&navigator.onLine;
+      summary=totalMatches?'找到 '+totalMatches+' 筆'+(loadingMore?' · 部分資料仍在載入':''):
+        loadingMore?'資料載入中…':'找不到符合的結果';
+    }
+    if(status.textContent!==summary)status.textContent=summary;
+    updateFooter(summary);
+    const nextVisible=[];
+    const markup=grouped.length?grouped.map(g=>{
+      const rows=g.items.map(item=>{
+        const idx=nextVisible.length;
+        nextVisible.push(item);
+        const extra=item.kind==='paper'?studyRoom.paperSearchStatus(item.id):'';
+        const detailText=extra?(item.detail?item.detail+' · '+extra:extra):item.detail;
+        return `<li><div role="option" id="cmd-opt-${idx}" class="global-search-result" data-global-result="${idx}" data-search-kind="${item.kind}" aria-selected="false">`+
+          `<span class="cmd-item-badge" aria-hidden="true">${item.badge||''}</span>`+
+          `<span class="cmd-item-copy"><span class="cmd-item-title">${esc(item.title)}</span>`+
+          (detailText?`<span class="cmd-item-detail">${esc(detailText)}</span>`:'')+`</span>`+
+          `</div></li>`;
+      }).join('');
+      const rem=g.total-g.items.length;
+      const moreBtn=rem>0?`<button type="button" class="cmd-more-btn" data-global-expand="${g.kind}">顯示更多（另有 ${rem} 筆）</button>`:'';
+      const headLabel=tokens.length?`${g.label}<span>${g.total}</span>`:g.label;
+      return `<section class="global-search-group"><h3>${headLabel}</h3><ul>${rows}</ul>${moreBtn}</section>`;
+    }).join(''):`<div class="cmd-empty"><strong>找不到符合「${esc(input.value.trim())}」的結果</strong><span>試試課程名稱、第 N 堂、考古題或指令關鍵字</span></div>`;
+    visibleItems=nextVisible;
+    if(markup!==previousMarkup){
+      previousMarkup=markup;
+      list.innerHTML=markup;
+      list.scrollTop=scroll;
+    }
+    const nextIdx=prevKey?visibleItems.findIndex(item=>item.key===prevKey):0;
+    setActive(nextIdx>=0?nextIdx:0,Boolean(restoreKey));
   }
   function syncEntry(){
     const blocked=!!studyRoom.searchBlocked();
     trigger.disabled=blocked;
-    trigger.title=blocked?'作答期間暫停全站搜尋':'全站搜尋（Ctrl／⌘ + K）';
+    trigger.title=blocked?'作答期間暫停全站搜尋':`命令面板與全站搜尋（${shortcutLabel}）`;
     if(blocked&&dialog.open)close(false);
   }
   function open(restoreResult=false){
@@ -19152,14 +19580,17 @@ globalSearch=(()=>{
     if(dialog.open){input.focus({preventScroll:true});return;}
     const top=topAppDialog()?.dialog;
     if(top&&!(top===wideDay&&wideDay.dataset.stage==='detail'&&target?.kind==='lesson'))return;
+    if(!accountPanel.hidden)closeAccountPanel(false);
     opener=document.activeElement;
     showAppDialog(dialog,close);
-    refresh();
-    list.scrollTop=savedScroll;
-    ((restoreResult&&buttonFor(selectedKey))||input).focus({preventScroll:true});
+    previousMarkup='';
+    refresh(restoreResult?selectedKey:'');
+    if(restoreResult)list.scrollTop=savedScroll;
+    input.focus({preventScroll:true});
   }
   function close(restoreFocus=true){
     if(!dialog.open)return;
+    clearTimeout(debounceTimer);debounceTimer=0;
     savedScroll=list.scrollTop;
     dialog.close();
     if(restoreFocus&&opener?.isConnected)opener.focus({preventScroll:true});
@@ -19167,8 +19598,9 @@ globalSearch=(()=>{
   }
   function reset(){
     close(false);
-    input.value='';example.hidden=false;savedScroll=0;target=null;selectedKey='';results=[];previousMarkup='';
-    status.textContent='';list.replaceChildren();
+    input.value='';lastRawInput='';clearBtn.hidden=true;savedScroll=0;target=null;selectedKey='';
+    visibleItems=[];previousMarkup='';activeIndex=-1;expandedLimits.clear();
+    status.textContent='';list.replaceChildren();input.removeAttribute('aria-activedescendant');
     $id('global-search-day-return').hidden=true;
     $id('global-search-study-return')?.remove();
   }
@@ -19189,8 +19621,24 @@ globalSearch=(()=>{
     }
   }
   function choose(index){
-    const item=results[index];
+    const item=visibleItems[index];
     if(!item||studyRoom.searchBlocked())return;
+    if(item.kind==='action'||item.kind==='page'){
+      target=null;selectedKey='';
+      close(false);
+      if(wideDay.open)closeDayPanel();
+      item.run();
+      return;
+    }
+    if(item.kind==='course'){
+      if(!S.courses.some(c=>c.id===item.id)){refresh();return;}
+      target=null;selectedKey='';
+      close(false);
+      if(wideDay.open)closeDayPanel();
+      if(isMobile())openPhoneCourse('course',item.id);
+      else openWideCourse(item.id,'course');
+      return;
+    }
     if(item.kind==='lesson'&&!S.calendar[item.date]?.some(lesson=>lesson.id===item.id)){refresh();return;}
     selectedKey=item.key;
     target=item;
@@ -19199,45 +19647,85 @@ globalSearch=(()=>{
     if(item.kind==='lesson')visitLesson(item);
     else if(!studyRoom.openSearchDestination(item)){target=null;open();}
   }
+  function flushAndChoose(){
+    if(debounceTimer||input.value!==lastRawInput){
+      clearTimeout(debounceTimer);debounceTimer=0;
+      refresh();
+    }
+    if(activeIndex>=0&&visibleItems[activeIndex])choose(activeIndex);
+  }
   trigger.addEventListener('click',()=>open());
   $id('global-search-close').addEventListener('click',()=>close());
+  clearBtn.addEventListener('click',()=>{
+    input.value='';expandedLimits.clear();savedScroll=0;list.scrollTop=0;
+    clearTimeout(debounceTimer);debounceTimer=0;
+    refresh();
+    input.focus({preventScroll:true});
+  });
   $id('global-search-day-return').addEventListener('click',()=>open(true));
   $id('study-room').addEventListener('click',event=>{
     if(event.target.closest('#global-search-study-return'))open(true);
   });
   bindWideDialog(dialog,close);
   input.addEventListener('input',event=>{
+    clearBtn.hidden=!input.value;
     if(event.isComposing)return;
-    savedScroll=0;list.scrollTop=0;refresh();
+    expandedLimits.clear();savedScroll=0;list.scrollTop=0;
+    clearTimeout(debounceTimer);
+    debounceTimer=setTimeout(()=>{debounceTimer=0;refresh();},60);
   });
-  input.addEventListener('compositionend',()=>{savedScroll=0;list.scrollTop=0;refresh();});
+  input.addEventListener('compositionend',()=>{
+    expandedLimits.clear();savedScroll=0;list.scrollTop=0;
+    clearTimeout(debounceTimer);debounceTimer=0;
+    refresh();
+  });
+  list.addEventListener('pointerdown',event=>{
+    if(event.target.closest('[data-global-result],[data-global-expand]'))event.preventDefault();
+  });
   list.addEventListener('click',event=>{
-    const button=event.target.closest('[data-global-result]');
-    if(button)choose(Number(button.dataset.globalResult));
+    const expand=event.target.closest('[data-global-expand]');
+    if(expand){
+      const kind=expand.dataset.globalExpand;
+      expandedLimits.set(kind,(expandedLimits.get(kind)||GROUP_LIMIT)+GROUP_STEP);
+      refresh();
+      input.focus({preventScroll:true});
+      return;
+    }
+    const opt=event.target.closest('[data-global-result]');
+    if(opt)choose(Number(opt.dataset.globalResult));
   });
   dialog.addEventListener('keydown',event=>{
     if(event.isComposing||event.keyCode===229)return;
     if(event.key==='Escape'){
       event.preventDefault();close();return;
     }
-    const buttons=resultButtons(),index=buttons.indexOf(document.activeElement);
-    if(event.key==='Enter'&&event.target===input&&buttons.length){
-      event.preventDefault();choose(0);
-    }else if((event.key==='ArrowDown'||event.key==='ArrowUp')&&(index>=0||event.target===input)){
+    if(event.key==='Enter'){
+      if(event.target===input){
+        event.preventDefault();
+        flushAndChoose();
+      }
+      return;
+    }
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
       event.preventDefault();
+      if(debounceTimer||input.value!==lastRawInput){clearTimeout(debounceTimer);debounceTimer=0;refresh();}
+      const len=visibleItems.length;
+      if(!len)return;
       const step=event.key==='ArrowDown'?1:-1;
-      const next=index<0?(step===1?buttons[0]:buttons.at(-1)):buttons[index+step];
-      (next||input).focus();
+      const next=activeIndex<0?(step===1?0:len-1):(activeIndex+step+len)%len;
+      setActive(next,true);
+      input.focus({preventScroll:true});
     }
   });
   document.addEventListener('keydown',event=>{
     if(event.isComposing||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k')return;
     event.preventDefault();
-    open();
+    if(dialog.open)close(true);
+    else open();
   },true);
-  for(const type of ['online','offline'])window.addEventListener(type,refresh);
+  for(const type of ['online','offline'])window.addEventListener(type,()=>refresh());
 
-  return {refresh,reset,syncEntry,
+  return {refresh:()=>refresh(),reset,syncEntry,
     fromLessonDate:date=>target?.kind==='lesson'&&target.date===date,
     fromStudyView:(screen,id,subject)=>target?.kind==='paper'&&screen==='paper'&&target.id===id||
       target?.kind==='knowledge'&&screen==='library'&&target.subject===subject};

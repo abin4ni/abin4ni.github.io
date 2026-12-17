@@ -1006,3 +1006,19 @@
 - **統一週起始日（星期一至星期日）**：依正式授權將 `index.html` 內三處依 `isMobile()` 分支的週起始計算統一為 `startDay = 1`：`weekStartOf(s, startDay = 1)`（L7701）、`monthMarkup()` 之 `weekOffset = 1`（L10585）、`weekMarkup()` 之星期欄標 `WDAYS[(i + 1) % 7]`（L10692）；`sw.js` 快取更新至 `course-tracker-v26`。未更動 `WDAYS`、重複排課星期索引、已存課程日期、資料結構或同步邏輯。
 - **跨裝置與邊界驗收**：隔離 Chrome 以含週日／週一邊界差異資料（排除上週日 `2026-12-13`、納入本週一 `12/14`、今日 `12/17` 與本週日 `12/20`）實測 `320`、`390`、`767`、`768`、`820`、`1180`、`1440px` 與同視窗 `767px ↔ 768px` 動態縮放，全裝置一致顯示 `12/14–12/20`、`5 / 6 堂`、`0 / 3 份`、`2 / 3 項`、`10 題次／5 題不重複`、`2 項任務`，月／週曆欄序與事件定位正確、跨月／跨年日期邊界正確、本機已存資料零變動、零 JS 例外、零水平溢出。
 - 報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-B.4`。Safari 實機、拖曳手勢實機操作與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-C.1.1 Task List Refinement
+
+- **對齊與 Grouped List 精修**：移除 `index.html` 造成 `#today-task-tabs` 右偏 `50px` 的 `--task-text-inset` 縮排，統一標題、膠囊、進度條與群組清單左側基準（`0px`）；將獨立任務列整合為單一圓角群組卡片（`.today-task-group`、`20px` 圓角、細分隔線），完成項目原地淡化不強制重排；行內紅色刪除收納至三點霧面選單（`.today-task-more`／`.today-task-menu`，自動適配彈窗 containing block 與邊緣翻轉）；每日作業新增 `6px` Usage Meters 進度條，待辦清單維持純計數；`sw.js` 快取更新至 `course-tracker-v27`。
+- **隔離 Chrome 驗收**：通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）全部對齊與互動測項（`leftDiff = 0px`、`addCenterDiff = 0px`、手機與桌面末列選單皆 `inViewport / inDialog = true`、原地勾選不重排、編輯／刪除確認／新增／空清單正常、零 JS 例外、零水平溢出）。報告與前後對照 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-C.1.1`。Safari 實機與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-C.2 Command Palette Implementation
+
+- **原地升級 Command Palette（方案 A）**：於 `index.html` 原地升級 `#global-search-dialog` 與 `globalSearch`（未建第二套系統、未改 Header 搜尋按鈕），整合單列搜尋欄、10 項中英文別名快捷操作（無到期題安全回退今日備考）、未排課課程搜尋、精確／前綴優先穩定排序、每類 8 筆上限＋「顯示更多」展開、`60ms` 節流與 `Enter` 同步 flush、`combobox`／`aria-activedescendant` 鍵盤導覽、`Ctrl/Cmd+K` 開關切換、IME 防護、模擬考封鎖與作答草稿保護；`sw.js` 快取更新至 `course-tracker-v28`。
+- **C.1.1 附帶補查修正**：`todayTaskView` 的 `openActionMenu()` 納入 `.bottom-nav` 上緣高度，確保 `320`／`390px` 末列三點選單自動向上翻轉、零重疊。
+- **隔離 Chrome 驗收**：通過 `320`、`390`（淺／深）、`820`、`1180`、`1440`（淺／深）、10 項快捷操作與空資料邊界、未排課課程、返回搜尋還原、`1,051` 筆資料查詢渲染（`17.4 ms`）與展開第 9+ 筆、快速輸入＋立即 `Enter`、IME 防護與手機末列選單避讓（零 JS 例外、零水平溢出）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-C.2`。Safari 實機、實體中文輸入法與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-C.3 Command Palette Release Gate
+
+- **大量結果逐批展開**：將 `globalSearch` 之「顯示更多」由一次展開全部改為每次逐批展開 `20` 筆（`8 → 28 → 48 → …`，`index.html` `+10/-9` 行，零視覺版面更動）；`sw.js` 快取更新至 `course-tracker-v29`。
+- **隔離 Chrome 補查驗收**：`1,051` 堂課首次查詢 `17.8 ms`、第 1／2 次逐批展開分別為 `13.1 ms`／`14.6 ms`；選取第 15 筆課堂後點「返回搜尋」完整還原關鍵字、48 筆展開狀態、`cmd-opt-15` 與捲動位置 `689px`；知識庫章節／考古題返回、新增課程焦點交接、限時模擬考封鎖（`searchBlocked = true`、`#global-search-open` 停用、`Ctrl+K` 阻擋）與手機模擬軟鍵盤視口（`320×380`、`390×420`）全數通過（零 JS 例外、零水平溢出）。報告位於 `D:\Github\Design-QA\Cadenza-V1.8-C.3`。iOS Safari 實機軟鍵盤、實體中文輸入法與正式 Firebase 同步待驗；未自動 Commit／Push／Deploy。
