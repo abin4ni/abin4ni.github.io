@@ -343,6 +343,13 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **基礎圓角（`6 / 12 / 16px`）與巢狀同心圓角**：建立 `--radius-sm: 6px`、`--radius-md: 12px`、`--radius-lg: 16px`，收斂散落小／中／浮動元件圓角；選單項目與彈窗內巢狀容器（`#account-panel` 項目、`.today-task-menu-item`、`.time-ring-menu-item`、`#today-detail-dialog` 內 Goal Rings／任務群組、`#study-batch` 狀態卡／拖放區／清單與 `.tr-focus-guard`）採 `max(0px, calc(R_outer - Padding))` 同心推導。完整保留膠囊導覽、滑動分段控制、圓形關閉鈕、色點、Time Ring／Goal Rings、全圓角按鈕與 V1.4.3 28px 玻璃彈窗／主模組卡片例外。
 - **深色模式四級冷石墨表面層次**：保留 Mist Edition 冷石墨色票與 Mist Teal 點綴，建立 L0 Canvas `#1c1e21` → L1 `#23262a` → L2 `#292c30` → L3 `#31353a`（霧面 `rgba(49,53,58,.92)`）→ L4 `#35393e`（實底備援，玻璃維持 V1.4.3 `.82`/`.93`）的遞進明度與低對比細框（`.07`／`.09`／`.13`／`.14`），消除舊版 `.44`/`.48` 濃黑外影。
 
+### V1.9-B.1 Adaptive Timer Capsule（全站自適應浮動計時膠囊）
+
+- **單一引擎視圖層**：僅訂閱 `window.cadenzaTimeRing`（`subscribe`＋輕量 `onTick` 刷新），不建立第二套計時器或平行狀態；不提供直接結束鈕防誤觸，點擊暫停／繼續直接操作引擎且不展開彈窗，點擊膠囊本體開啟 `#time-ring-focus-dialog` 並保留焦點返回。
+- **L3 霧面全圓角材質**：採用 A.1 L3 浮動語意 Token（`--surface-l3-glass`、`--border-l3`、`--shadow-floating`、`blur(18px) saturate(1.18)`、全圓角 `var(--r-pill)` 例外、`tabular-nums` 等寬數字防寬度跳動）；進行中採 Mist Teal 色點、暫停採中性灰點、`saving`／`recovery` 採語意狀態色與明確待儲存／復原提示，無呼吸燈或高耗能動畫，保留 `prefers-reduced-motion` 與 `prefers-reduced-transparency` 備援。
+- **幾何自適應配置**：手機（`< 768px`）及 Header 右欄可用空間不足（`< 144px`，如 iPad 直向窄視窗）自動採底部置中浮動膠囊（距 `.bottom-nav` 精確 `8px`、含單行省略科名與 `44×44` 觸控操作鈕，同步增加手機捲動末端安全距 `+64px` 並上移 Status Toaster／PWA 橫幅）；iPad 橫向與桌面 Header 空間充裕時停駐於搜尋鈕左側精簡顯示色點、時間與操作鈕，不擠壓品牌、導覽與工具鈕。
+- **靜默避讓規則**：`idle`、今日主頁且 `#today-time-ring` 可見、開啟任何 Modal／Dropdown、手機軟鍵盤（`data-keyboard-viewport`）或限時模擬考進行中皆自動隱藏膠囊，僅切換顯示且絕不影響計時狀態。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

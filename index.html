@@ -2875,7 +2875,7 @@ button.cal-exam:focus-visible{outline:2px solid var(--accent);outline-offset:-2p
   .header-row :is(.wide-tabs,.header-actions) button{min-height:var(--wide-header-target);}
   .app-header .wide-brand{display:inline;}
   .app-header .phone-brand,.app-header .progress-track,
-  .header-actions>:not(.auth-area,#global-search-open),.app-header .phone-header-action{display:none!important;}
+  .header-actions>:not(.auth-area,#global-search-open,#timer-capsule-header-slot),.app-header .phone-header-action{display:none!important;}
   .app-header .header-actions{justify-self:end;}
   .wide-tabs{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;isolation:isolate;
@@ -7267,8 +7267,177 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 @media (forced-colors:active){
   :is(.today-tile,.course-overview-card,.study-focus-card,.study-surface,.study-paper-card,
       #panel-cal,#calendar-day-slot #panel-r,#account-panel,.today-task-menu,.time-ring-menu,
-      .toast,#install-banner,dialog){
+      .toast,#install-banner,dialog,.timer-capsule){
     box-shadow:none;
+  }
+}
+
+/* ═══ Cadenza V1.9-B.1 — Adaptive Timer Capsule (L3 Floating Surface · Full Capsule Exception) ═══ */
+#timer-capsule-header-slot{
+  display:inline-flex;align-items:center;flex:none;min-inline-size:0;
+}
+#timer-capsule-header-slot:empty{display:none;}
+
+.timer-capsule{
+  display:inline-flex;align-items:center;gap:4px;
+  border-radius:var(--r-pill);
+  background:var(--surface-l3);
+  border:1px solid var(--border-l3);
+  color:var(--text);
+  font-family:var(--sans);
+  box-shadow:var(--shadow-floating);
+  user-select:none;
+  min-inline-size:0;
+  transition:opacity 180ms var(--ease,ease),transform 220ms var(--ease-ios,ease);
+}
+.timer-capsule[hidden]{display:none!important;}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .timer-capsule{
+    background:var(--surface-l3-glass);
+    -webkit-backdrop-filter:blur(18px) saturate(1.18);
+    backdrop-filter:blur(18px) saturate(1.18);
+  }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .timer-capsule{
+    background:var(--surface-l4);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .timer-capsule{transition:none;}
+}
+
+/* Bottom floating mode (iPhone default + narrow viewport fallback) */
+.timer-capsule[data-placement="bottom"]{
+  position:fixed;
+  z-index:38;
+  left:50%;
+  bottom:calc(var(--bot-h) - 4px);
+  transform:translateX(-50%);
+  width:fit-content;
+  max-inline-size:min(360px,calc(100vw - 24px));
+  min-block-size:48px;
+  padding:2px 4px 2px 6px;
+}
+@media (min-width:768px){
+  .timer-capsule[data-placement="bottom"]{
+    bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+}
+
+/* Header docked mode (iPad / Desktop when header has room) */
+.timer-capsule[data-placement="header"]{
+  position:static;
+  transform:none;
+  min-block-size:var(--wide-header-target,44px);
+  block-size:var(--wide-header-target,44px);
+  padding:2px 3px 2px 4px;
+  box-shadow:var(--shadow-raised);
+  max-inline-size:210px;
+}
+
+.timer-capsule-main{
+  display:inline-flex;align-items:center;gap:7px;
+  min-inline-size:0;min-block-size:44px;
+  padding:0 6px 0 8px;
+  border:0;border-radius:var(--r-pill);
+  background:transparent;color:inherit;
+  font:inherit;text-align:start;cursor:pointer;
+}
+.timer-capsule[data-placement="header"] .timer-capsule-main{
+  min-block-size:38px;
+  padding:0 4px 0 8px;
+  gap:6px;
+}
+.timer-capsule-main:focus-visible,
+.timer-capsule-act:focus-visible{
+  outline:2px solid var(--ui-focus);
+  outline-offset:-2px;
+}
+@media (hover:hover) and (pointer:fine){
+  .timer-capsule-main:hover{background:var(--sunken);}
+  .timer-capsule-act:hover{background:var(--sunken-h);}
+}
+
+.timer-capsule-dot{
+  inline-size:8px;block-size:8px;border-radius:50%;flex:none;
+  background:var(--text-3);
+}
+.timer-capsule[data-status="running"] .timer-capsule-dot{background:var(--brand-accent);}
+.timer-capsule[data-status="paused"] .timer-capsule-dot{background:var(--text-3);}
+.timer-capsule[data-status="saving"] .timer-capsule-dot{background:var(--danger-c);}
+.timer-capsule[data-status="recovery"] .timer-capsule-dot{background:var(--warn-dot);}
+
+.timer-capsule-time{
+  font-size:.875rem;font-weight:650;line-height:1;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  min-inline-size:7.3ch;
+  text-align:start;
+  flex:none;
+}
+.timer-capsule[data-status="paused"] .timer-capsule-time{color:var(--text-2);}
+.timer-capsule[data-status="saving"] .timer-capsule-time{color:var(--danger-c);min-inline-size:auto;}
+.timer-capsule[data-status="recovery"] .timer-capsule-time{color:var(--warn-c);min-inline-size:auto;}
+
+.timer-capsule-subject{
+  font-size:.8125rem;font-weight:500;color:var(--text-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  min-inline-size:0;max-inline-size:11ch;
+}
+@media (min-width:390px){
+  .timer-capsule-subject{max-inline-size:14ch;}
+}
+.timer-capsule[data-placement="header"] .timer-capsule-subject,
+.timer-capsule[data-placement="header"] .timer-capsule-chevron{
+  display:none;
+}
+
+.timer-capsule-chevron{
+  inline-size:14px;block-size:14px;flex:none;color:var(--text-3);
+}
+
+.timer-capsule-act{
+  display:inline-grid;place-items:center;flex:none;
+  inline-size:44px;block-size:44px;
+  min-inline-size:44px;min-block-size:44px;
+  padding:0;border:0;border-radius:50%;
+  background:var(--sunken);color:var(--text);
+  cursor:pointer;
+}
+.timer-capsule[data-placement="header"] .timer-capsule-act{
+  inline-size:36px;block-size:36px;
+  min-inline-size:36px;min-block-size:36px;
+}
+.timer-capsule-act svg{inline-size:15px;block-size:15px;fill:currentColor;stroke:none;}
+.timer-capsule-act[data-act="retry"] svg,
+.timer-capsule-act[data-act="recover"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.timer-capsule[data-status="saving"] .timer-capsule-act{background:var(--danger-bg);color:var(--danger-c);}
+.timer-capsule[data-status="recovery"] .timer-capsule-act{background:var(--warn-bg);color:var(--warn-c);}
+
+/* Status Toaster, PWA Banner & Mobile Scroll Clearance when bottom capsule is visible */
+@media (max-width:767px){
+  body[data-timer-capsule="bottom"] #toast-container{
+    bottom:calc(var(--bot-h) + 56px);
+  }
+  body[data-timer-capsule="bottom"]:has(#install-banner.show) #toast-container{
+    bottom:calc(var(--bot-h) + 172px);
+  }
+  body[data-timer-capsule="bottom"] #install-banner{
+    bottom:calc(var(--bot-h) + 60px + env(safe-area-inset-bottom,0px));
+  }
+  html:not([data-keyboard-viewport]) body[data-timer-capsule="bottom"] :is(#panel-cal,#panel-r,#panel-l).mob-active:not(:has(#today-task-lists textarea:focus)),
+  html:not([data-keyboard-viewport]) body[data-timer-capsule="bottom"] #study-room:not([hidden]){
+    padding-block-end:calc(var(--sp-6) + var(--bot-h) + 64px);
+    scroll-padding-block-end:calc(var(--bot-h) + 64px);
+  }
+}
+@media (min-width:768px){
+  body[data-timer-capsule="bottom"] #toast-container{
+    bottom:calc(76px + env(safe-area-inset-bottom,0px));
   }
 }
 </style>
@@ -7483,6 +7652,7 @@ onAuthStateChanged(auth,user=>{
       <button type="button" class="btn" data-wide-page-button="study">學習室</button>
     </nav>
     <div class="header-actions">
+      <div id="timer-capsule-header-slot"></div>
       <button type="button" class="btn" id="global-search-open" aria-label="全站搜尋" aria-haspopup="dialog" aria-controls="global-search-dialog" aria-keyshortcuts="Control+K Meta+K" title="全站搜尋（Ctrl／⌘ + K）"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.5 4.5"/></svg></button>
       <!-- Auth area -->
       <div class="auth-area" id="auth-area">
@@ -22112,9 +22282,11 @@ const timeRing=(()=>{
     if(restoreFocus)goalTriggerEl?.focus?.({preventScroll:true});
   }
 
+  const tickListeners=new Set();
   function refreshLiveDisplays(){
     renderToday(false);
     if(focusDialog?.open)renderFocusModal(false);
+    for(const fn of tickListeners){try{fn();}catch{}}
   }
 
   function renderAll(){
@@ -22284,12 +22456,248 @@ const timeRing=(()=>{
     closeFocusModal,
     openGoalDialog,
     subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
+    onTick(fn){tickListeners.add(fn);return()=>tickListeners.delete(fn);},
     // QA-only controllable clock hook (never exposed in UI)
     _setClockForQA(fn){_clockFn=typeof fn==='function'?fn:null;refreshLiveDisplays();},
     _reloadFromStorageForQA(){state=loadDoc(owner);shortFinishConfirm=false;lastCompactStatus='';syncTicker();renderAll();}
   };
 })();
 window.cadenzaTimeRing=timeRing;
+
+// ═══ Cadenza V1.9-B.1 — Adaptive Timer Capsule ═══════════════════════
+// Pure view & control layer over window.cadenzaTimeRing (no second timer or state).
+(()=>{
+  const tr=window.cadenzaTimeRing;
+  if(!tr)return;
+
+  const PAUSE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+  const PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>';
+  const RETRY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  const WARN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+
+  const capsule=document.createElement('div');
+  capsule.id='timer-capsule';
+  capsule.className='timer-capsule';
+  capsule.setAttribute('role','region');
+  capsule.setAttribute('aria-label','專注計時膠囊');
+  capsule.hidden=true;
+  capsule.innerHTML=`
+    <button type="button" class="timer-capsule-main" aria-haspopup="dialog" aria-controls="time-ring-focus-dialog">
+      <span class="timer-capsule-dot" aria-hidden="true"></span>
+      <span class="timer-capsule-time" data-tc-time>00:00:00</span>
+      <span class="timer-capsule-subject" data-tc-subject></span>
+      <svg class="timer-capsule-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="timer-capsule-act" data-tc-act aria-label="暫停計時">${PAUSE_SVG}</button>
+  `;
+  document.body.appendChild(capsule);
+
+  const mainBtn=capsule.querySelector('.timer-capsule-main');
+  const timeEl=capsule.querySelector('[data-tc-time]');
+  const subjectEl=capsule.querySelector('[data-tc-subject]');
+  const actBtn=capsule.querySelector('[data-tc-act]');
+  const headerSlot=$id('timer-capsule-header-slot');
+
+  let currentPlacement='';
+  let lastRenderedTime='';
+  let lastStatus='';
+  let lastSubject='';
+  let syncQueued=false;
+
+  function fmtHMS(ms){
+    const sec=Math.floor(Math.max(0,ms)/1000);
+    const h=Math.floor(sec/3600);
+    const m=Math.floor((sec%3600)/60);
+    const s=sec%60;
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+
+  function isOverlayBlocking(){
+    if(document.documentElement.hasAttribute('data-keyboard-viewport'))return true;
+    if(typeof studyRoom!=='undefined'&&typeof studyRoom.searchBlocked==='function'&&studyRoom.searchBlocked())return true;
+    const examClock=$id('paper-exam-clock');
+    if(examClock&&examClock.getBoundingClientRect().height>0)return true;
+    if(document.querySelector('dialog[open]'))return true;
+    const cb=$id('confirm-backdrop');
+    if(cb&&cb.classList.contains('show'))return true;
+    const md=$id('modal');
+    if(md&&md.style.display!=='none'&&getComputedStyle(md).display!=='none')return true;
+    const ep=$id('exam-popover');
+    if(ep&&ep.classList.contains('show'))return true;
+    const ap=$id('account-panel');
+    if(ap&&!ap.hidden)return true;
+    if(document.querySelector('.today-task-menu:not([hidden]),.time-ring-menu:not([hidden])'))return true;
+    return false;
+  }
+
+  function isPrimaryTimeRingVisible(){
+    const el=$id('today-time-ring');
+    if(!el||el.offsetParent===null)return false;
+    const r=el.getBoundingClientRect();
+    if(r.height<=0||r.width<=0)return false;
+    const headerH=document.querySelector('.app-header')?.getBoundingClientRect().height||48;
+    return r.bottom>(headerH+12)&&r.top<(window.innerHeight-24);
+  }
+
+  function computePlacement(){
+    if(window.innerWidth<768||!headerSlot)return 'bottom';
+    const row=document.querySelector('.app-header .header-row');
+    const nav=document.querySelector('.app-header .wide-tabs');
+    if(!row||!nav)return 'bottom';
+    const rowRect=row.getBoundingClientRect();
+    const navRect=nav.getBoundingClientRect();
+    if(rowRect.width<=0||navRect.width<=0)return 'bottom';
+    const rightSpace=rowRect.right-navRect.right-12;
+    const searchW=$id('global-search-open')?.getBoundingClientRect().width||44;
+    const accountW=$id('account-toggle')?.getBoundingClientRect().width||44;
+    const availForCapsule=rightSpace-searchW-accountW-18;
+    return availForCapsule>=144?'header':'bottom';
+  }
+
+  function applyPlacement(placement){
+    if(currentPlacement===placement)return;
+    currentPlacement=placement;
+    capsule.dataset.placement=placement;
+    if(placement==='header'&&headerSlot){
+      if(capsule.parentElement!==headerSlot)headerSlot.appendChild(capsule);
+    }else{
+      if(capsule.parentElement!==document.body)document.body.appendChild(capsule);
+    }
+  }
+
+  function updateTimeText(){
+    if(capsule.hidden)return;
+    const summary=tr.getSummary();
+    if(!summary||!summary.activeSession)return;
+    const st=summary.status;
+    let nextText='';
+    if(st==='running'||st==='paused'){
+      nextText=fmtHMS(summary.todayStats.sessionActiveMs);
+    }else if(st==='saving'){
+      nextText=currentPlacement==='header'?'待儲存':'待完成儲存';
+    }else if(st==='recovery'){
+      nextText=currentPlacement==='header'?'需復原':'計時待復原';
+    }
+    if(nextText!==lastRenderedTime){
+      lastRenderedTime=nextText;
+      timeEl.textContent=nextText;
+    }
+  }
+
+  function syncCapsule(){
+    syncQueued=false;
+    const summary=tr.getSummary();
+    const st=summary?.status||'idle';
+    const act=summary?.activeSession||null;
+    const visible=Boolean(act&&st!=='idle'&&!isOverlayBlocking()&&!isPrimaryTimeRingVisible());
+
+    if(!visible){
+      if(!capsule.hidden)capsule.hidden=true;
+      if(document.body.hasAttribute('data-timer-capsule')){
+        document.body.removeAttribute('data-timer-capsule');
+      }
+      return;
+    }
+
+    const placement=computePlacement();
+    applyPlacement(placement);
+
+    const subjName=act.subjectName||'未分類';
+    if(lastStatus!==st||lastSubject!==subjName){
+      lastStatus=st;
+      lastSubject=subjName;
+      capsule.dataset.status=st;
+      subjectEl.textContent=subjName;
+      const statusLabel=st==='running'?'學習中':st==='paused'?'已暫停':st==='saving'?'待完成儲存':'計時待復原';
+      mainBtn.setAttribute('aria-label',`${subjName}，${statusLabel}，點擊開啟專注學習面板`);
+      mainBtn.title=`${subjName} · ${statusLabel}`;
+
+      if(st==='running'){
+        actBtn.dataset.act='pause';
+        actBtn.setAttribute('aria-label','暫停計時');
+        actBtn.title='暫停計時';
+        actBtn.innerHTML=PAUSE_SVG;
+      }else if(st==='paused'){
+        actBtn.dataset.act='resume';
+        actBtn.setAttribute('aria-label','繼續計時');
+        actBtn.title='繼續計時';
+        actBtn.innerHTML=PLAY_SVG;
+      }else if(st==='saving'){
+        actBtn.dataset.act='retry';
+        actBtn.setAttribute('aria-label','重試儲存學習紀錄');
+        actBtn.title='重試儲存';
+        actBtn.innerHTML=RETRY_SVG;
+      }else{
+        actBtn.dataset.act='recover';
+        actBtn.setAttribute('aria-label','開啟專注面板檢視復原');
+        actBtn.title='檢視復原';
+        actBtn.innerHTML=WARN_SVG;
+      }
+    }
+
+    if(capsule.hidden)capsule.hidden=false;
+    if(document.body.getAttribute('data-timer-capsule')!==placement){
+      document.body.setAttribute('data-timer-capsule',placement);
+    }
+    lastRenderedTime='';
+    updateTimeText();
+  }
+
+  function scheduleSync(){
+    if(syncQueued)return;
+    syncQueued=true;
+    requestAnimationFrame(syncCapsule);
+  }
+
+  mainBtn.addEventListener('click',()=>{
+    tr.openFocusModal(mainBtn);
+  });
+
+  actBtn.addEventListener('click',event=>{
+    event.stopPropagation();
+    const act=actBtn.dataset.act;
+    if(act==='pause')tr.pauseSession();
+    else if(act==='resume')tr.resumeSession();
+    else if(act==='retry')tr.retrySave();
+    else tr.openFocusModal(mainBtn);
+  });
+
+  // Subscribe to single Time Ring engine & ticker (zero extra intervals)
+  tr.subscribe(scheduleSync);
+  tr.onTick(updateTimeText);
+
+  // Observe layout, page switches, overlays, dialogs & keyboard without subtree polling
+  const attrObs=new MutationObserver(scheduleSync);
+  const obsTargets=[
+    [document.documentElement,['data-keyboard-viewport','data-theme']],
+    [document.body,['data-wide-page']],
+    [$id('panel-r'),['class']],
+    [$id('today-modular'),['data-detail']],
+    [$id('study-room'),['hidden']],
+    [$id('account-panel'),['hidden']],
+    [$id('confirm-backdrop'),['class']],
+    [$id('modal'),['style']],
+    [$id('exam-popover'),['class']]
+  ];
+  for(const [el,attrs] of obsTargets){
+    if(el)attrObs.observe(el,{attributes:true,attributeFilter:attrs});
+  }
+  document.querySelectorAll('dialog').forEach(dlg=>{
+    attrObs.observe(dlg,{attributes:true,attributeFilter:['open']});
+  });
+
+  window.addEventListener('resize',scheduleSync,{passive:true});
+  window.addEventListener('orientationchange',scheduleSync,{passive:true});
+  document.addEventListener('click',()=>queueMicrotask(scheduleSync),true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')queueMicrotask(scheduleSync);},true);
+  const appShell=document.querySelector('.app-shell');
+  if(appShell)appShell.addEventListener('scroll',scheduleSync,{passive:true});
+  const panelR=$id('panel-r');
+  if(panelR)panelR.addEventListener('scroll',scheduleSync,{passive:true});
+  window.addEventListener('scroll',scheduleSync,{passive:true});
+
+  scheduleSync();
+})();
 
 // 本機介面所需的 DOM 已解析，直接初始化，避免等待 Firebase 模組。
 init();

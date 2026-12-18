@@ -1115,3 +1115,14 @@
   - 引用 V1.9-A 原始 19 項計時／故障注入與 6 項統計證據，並於 A.1 基準上補測科目確認（未確認前維持 `idle`＋自動帶入 `course:1`）、專注面板計時中／暫停中／關閉續跑、每日目標滾輪彈窗、`320×720` 超長科名零溢出與 5 視口深淺色掃描（10 / 10 零水平溢出、零 JS 例外與 Console Error）。
   - 報告（含完整 V1.9-B `window.cadenzaTimeRing` 介面與狀態模型交接規格）、`results.json` 與 10 格 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.9-A-Final`。
 - **尚待驗證與下一步**：iPhone／iPad／Mac Safari 實機顯色／觸控／背景喚醒與 PWA `v39` 更新待實機複驗；跨裝置同步、離線衝突、浮動計時膠囊、長時間計時提醒與完整備份整合留待 V1.9-B／Final。本輪停止，**具備進入 V1.9-B 條件**，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-B.1 — Adaptive Timer Capsule
+
+- **單一計時引擎自適應膠囊（`index.html`，`sw.js` `v39 → v40`）**：
+  - 於 `timeRing` 新增輕量 `onTick` 掛鉤共用既有 `250ms` 顯示計時器，實作獨立呈現層 `#timer-capsule`（零第二套計時器或狀態），採用 A.1 L3 霧面材質（`--surface-l3-glass`、`--border-l3`、`--shadow-floating`、`var(--r-pill)`、`tabular-nums`）。
+  - 依實際 `.header-row` 右欄可用幾何寬度自適應配置：Desktop (`1440×900`) 與 iPad 橫向 (`1180×820`) 停駐 Header 搜尋鈕左側（精簡色點＋時間＋操作鈕，零擠壓）；iPhone (`320 / 390px`) 與 Header 空間不足之窄視窗（如 iPad 直向 `820×1180`）自動切換底部置中浮動膠囊（距 `.bottom-nav` `8px`、含單行省略科名與 `44×44` 按鈕），同步清出頁底捲動安全距與 Status Toaster／PWA 橫幅避讓。
+  - 完整實作 `idle`、今日主頁 Time Ring 可見、開啟 Modal／Dropdown、軟鍵盤（`data-keyboard-viewport`）與限時模擬考避讓隱藏（不影響計時），以及 `running`／`paused`／`saving`／`recovery` 狀態提示與操作。
+- **隔離 Chrome 針對性 QA（`D:\Github\Design-QA\Cadenza-V1.9-B.1`）**：
+  - 通過 24 / 24 測項（`320×720`、`390×844`、`820×1180`、`1180×820`、`1440×900` 深淺色、0 JS 例外、0 Console Error、零水平溢出、`widthDiff = 0px`、`gapAboveBottomNav = 8px`、`toastGapAboveCapsule = 10px`、重整恢復、`saving` 寫入失敗與重試、帳號隔離、限時模擬考與軟鍵盤避讓）。
+  - 報告、`results.json`、10 格 `contact-sheet.png` 與獨立差異 `v1.9-b.1.diff` 位於 `D:\Github\Design-QA\Cadenza-V1.9-B.1`；已同步更新 `DESIGN.md`。
+- **待實機與停止狀態**：iPhone／iPad／Mac Safari 實機 `-webkit-backdrop-filter`、`safe-area-inset-bottom`、實機軟鍵盤與 PWA `v39 → v40` 更新待實機複驗；跨裝置同步、離線衝突與長時間計時提醒留待 V1.9-B.2／B.3。本輪停止，未自動 Commit／Push／Deploy／Release。
