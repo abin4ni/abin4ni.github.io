@@ -1201,3 +1201,14 @@
   - `ALL PASS = true`：今日摘要／課程／學習室卡皆實測 `matrix(1.02, 0, 0, 1.02, 0, 0)`、`centerDriftPx <= 0.6px`、原背景不變、陰影與邊框升階；深／淺 Soft Inset 無描邊無外影且色點齊平；Usage Meters 點擊切換 `0/12堂完成 ↔ 12堂未完成` 正常；內部列／固定面板／Reduced Motion 零縮放；`320 / 390 / 820 / 1180 / 1440px` 五視口零水平溢出、0 JS／Console 錯誤。
   - 交付 `report.md`、`results.json`、6 格 Before / After `contact-sheet.png` 與 `v1.9-b.2-r.1-b.diff`，已同步收錄至 `DESIGN.md`。
 - **待實機與停止狀態**：iPhone／iPad Safari 實機觸控與 PWA `v46 → v47` 更新待實機複驗；本輪停止，等待使用者與 ChatGPT 驗收，不提前進入 R.1-C，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2-R.1-C — Minimal Controls & Capsule Proportions
+
+- **極簡無框控制與膠囊比例精修（`index.html` 純 CSS、`sw.js` `v47 → v48`，完整保留未提交之 B.3／R.1-A／R.1-B）**：
+  - **Header 搜尋與頭像**：搜尋改為 `18px` 無框透明圖示（Hover 淡同色系回饋），頭像收斂為 `32px` 無外環純圓照片，兩者 `44×44px` 中心齊平（`centerDiffY = 0px`）且零重疊。
+  - **新增加號與三點選單**：`#today-task-add` 採 `36px` 無描邊柔色圓底（`::before`）搭配 `44×44px` 觸控區；三點選單改為透明純圖示與 `44×44px` 觸控區。
+  - **月／週舒展膠囊（`#panel-cal .view-toggle`）**：外層 `102×38px`（`r=19px`）、左右各 `48×32px`（`r=16px`）、四邊等距 `3px`、透明 `::after` 擴展 `44px` 觸控高且零重疊，清除舊版 `.vt-btn.active::after` 殘留底線，完整保留 `pillMotion`。
+  - **帳號面板 Compact Theme Switch（`#account-panel .account-theme`）**：外層 `92×32px`、滑塊高 `28px`（垂直內距 `2px`）、`16px` 太陽／月亮圖示，優先保護雙選項各 `44×44px` 非重疊操作區並保留 `pillMotion`。
+- **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R.1-C`）**：
+  - `ALL R.1-C PASS = true`：五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色零水平溢出、0 JS／Console 錯誤；交付 `report.md`、`results.json`、6 格局部 Before / After `contact-sheet.png` 與 `v1.9-b.2-r.1-c.diff`，已同步收錄至 `DESIGN.md`。
+- **待實機與停止狀態**：iPhone／iPad Safari 實機觸控與 PWA `v47 → v48` 更新待實機複驗；本輪停止，等待使用者與 ChatGPT 驗收，不提前進入 R.1-D，未自動 Commit／Push／Deploy／發布 Rules。

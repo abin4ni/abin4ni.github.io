@@ -7780,6 +7780,125 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
     transition:none !important;
   }
 }
+
+/* ── Cadenza V1.9-B.2-R.1-C: Minimal Controls & Capsule Proportions ── */
+.header-actions{align-items:center;}
+
+/* 1. Header Search & Account Avatar: Frameless minimal controls with 44x44 hit targets */
+#global-search-open,
+#account-toggle{
+  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  border-radius:50%;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  transition:background-color 150ms ease;
+}
+#global-search-open svg{width:18px;height:18px;}
+#account-toggle svg{width:20px;height:20px;}
+#account-photo{
+  width:32px;height:32px;border-radius:50%;object-fit:cover;
+  border:0 !important;box-shadow:none !important;
+}
+#global-search-open:active,
+#account-toggle:active{background:var(--row-active-bg) !important;}
+#global-search-open:focus-visible,
+#account-toggle:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+@media (hover:hover) and (pointer:fine){
+  #global-search-open:hover,
+  #account-toggle:hover{background:var(--row-hover-bg) !important;}
+}
+
+/* 2. Add Plus (36px subtle circle inside 44x44 hit area) & Frameless Three-dot Menus */
+#today-task-add{
+  position:relative;isolation:isolate;
+  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  border:0 !important;border-radius:50%;
+  background:transparent !important;box-shadow:none !important;
+  color:var(--brand-accent-text,var(--text)) !important;
+  font-size:18px;line-height:1;display:grid;place-items:center;
+}
+#today-task-add::before{
+  content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;
+  background:var(--brand-accent-subtle,var(--soft-inset-surface));
+  border:0;transition:background-color 150ms ease;
+}
+#today-task-add:active::before{background:var(--row-active-bg);}
+#today-task-add:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+@media (hover:hover) and (pointer:fine){
+  #today-task-add:hover::before{filter:brightness(.96);}
+}
+
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn){
+  min-width:44px;min-height:44px;padding:0;border-radius:50%;
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  transition:background-color 150ms ease;
+}
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):active{background:var(--row-active-bg) !important;}
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+@media (hover:hover) and (pointer:fine){
+  :is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):hover{background:var(--row-hover-bg) !important;}
+}
+
+/* 3. Stretched Month/Week Segmented Control (102x38px outer / 48x32px inner / 3px inset / >=44px hit) */
+#panel-cal .view-toggle{
+  box-sizing:border-box;
+  width:102px;min-width:102px;
+  height:38px;min-height:38px !important;
+  padding:3px !important;gap:0 !important;
+  border-radius:19px !important;
+  display:grid;grid-template-columns:repeat(2,48px);align-items:center;
+  overflow:visible;
+}
+#panel-cal .view-toggle::after{border-radius:19px !important;}
+#panel-cal .view-toggle::before{border-radius:16px !important;}
+#panel-cal .cal-head .view-toggle .vt-btn{
+  position:relative;
+  width:48px;min-width:48px;
+  height:32px;min-height:32px !important;
+  padding:0 !important;margin:0;
+  display:grid;place-items:center;line-height:1;
+  border-radius:16px;
+}
+#panel-cal .cal-head .view-toggle .vt-btn::after{
+  content:"" !important;position:absolute !important;
+  inset-block:-6px !important;inset-inline:0 !important;
+  width:auto !important;height:auto !important;
+  background:transparent !important;border:0 !important;
+  box-shadow:none !important;transform:none !important;
+}
+
+/* 4. Account Panel Compact Theme Switch (92x32px outer / 44x28px inner / 2px v-inset / 44x44 non-overlapping hit) */
+#account-panel .account-theme{
+  box-sizing:border-box;
+  width:92px;min-width:92px;
+  height:32px;min-height:32px !important;
+  padding:2px !important;gap:0 !important;
+  border-radius:16px !important;
+  display:grid;grid-template-columns:repeat(2,44px);align-items:center;
+  box-shadow:none !important;
+  overflow:visible;
+}
+#account-panel .account-theme::after{
+  border-radius:16px !important;
+  box-shadow:inset 0 0 0 1px var(--border-l1) !important;
+}
+#account-panel .account-theme::before{
+  border-radius:14px !important;
+  box-shadow:none !important;
+}
+#account-panel .account-theme button{
+  position:relative;
+  width:44px;min-width:44px;
+  height:28px;min-height:28px !important;
+  padding:0 !important;margin:0;
+  display:grid;place-items:center;
+  border-radius:14px;
+}
+#account-panel .account-theme button::after{
+  content:"";position:absolute;inset-block:-8px;inset-inline:0;
+}
+#account-panel .account-theme button svg{width:16px;height:16px;}
 </style>
 <!-- Firebase SDK -->
 <script type="module">

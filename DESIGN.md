@@ -383,6 +383,15 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **Soft Inset 柔和內嵌群組（方案 B）**：`24px` 外層 Day Panel 內之當日課程（`.day-course-list`）與提醒事項（`#day-course-memos:has(.memo-card)`）採無完整描邊（`border: 0`）、零外影與接近外卡明度之 `--soft-inset-surface`（深色 `#25282C`、淺色 `#F3F5F7`），消除卡中卡描邊衝突；群組採協調之 `12px` 圓角，內部 `4px` 內縮之互動列維持同心 `8px` 圓角與色點垂直齊平。
 - **無障礙與觸控保護**：遵循 `@media (prefers-reduced-motion:reduce)` 停用縮放與過渡；觸控裝置不套用 Hover 縮放防殘留。
 
+### V1.9-B.2-R.1-C Minimal Controls & Capsule Proportions（長期設計規範）
+
+- **極簡無框工具控制（44×44px 觸控區分離）**：
+  - **Header 搜尋（`#global-search-open`）**：`18px` 圖示、預設透明無描邊無外影，Hover 才呈現極淡 `--row-hover-bg`，保留 `44×44px` 操作區與 `:focus-visible`。
+  - **Header 頭像（`#account-toggle` / `#account-photo`）**：`32px` 圓形頭像、無額外圓環與雙重邊框，`44×44px` 操作區與搜尋中心齊平且零重疊。
+  - **新增加號（`#today-task-add`）與三點選單（`.time-ring-more` 等）**：加號採 `36px` 同色系無描邊圓底（`::before`）搭配 `44×44px` 操作區；三點選單採透明純圖示與 `44×44px` 操作區。
+- **舒展式月／週膠囊（`#panel-cal .view-toggle`）**：外層 `102×38px`（`r=19px`）、左右選項各 `48×32px`（`r=16px`）、等距 `3px` 內距，透過透明 `::after` 垂直擴展至 `44px` 操作高度（不重疊），完整保留 `pillMotion` 物理動畫。
+- **帳號面板 Compact Theme Switch（`#account-panel .account-theme`）**：外層高 `32px`（`92×32px`、`r=16px`）、滑塊高 `28px`（垂直內距 `2px`）、`16px` 圖示，各選項維持獨立非重疊 `44×44px` 操作區並保留 `pillMotion`。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
