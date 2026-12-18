@@ -1092,3 +1092,14 @@
   - 透過隔離 Chrome（阻斷所有 Firebase／外部網路、合成資料與 QA 專用可控時鐘）全數通過 19 項計時／故障注入／多分頁／帳號隔離驗收、6 項統計與目標歷史驗收、`320×720`／`390×844`（淺／深）／`820×1180`／`1180×820`／`1440×900`（淺／深）布局量測（全視口零水平溢出、含超長科名、無外框 `rgba(0,0,0,0)`／`0px`／`none`、間距 `32px`、按鈕 `44px`、玻璃彈窗 `rgba(251,252,253,.70)`＋`28px` 圓角）及今日／課程非退化檢查，零 JS 例外與 Console Error。
   - 報告（含 V1.9-B 介面摘要）、`results.json` 與 6 格 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.9-A`。
 - **未驗證與停止狀態**：真實 iPhone／iPad／Mac Safari 實機觸控、背景喚醒、`-webkit-backdrop-filter` 實機顯色與 PWA 更新（`v37 → v38`）待實機複驗；全站浮動膠囊、Firebase 跨裝置同步、歷史紀錄與完整備份整合依規格留待 V1.9-B／C／Final。本輪停止並等待 ChatGPT 視覺與技術審查，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-A.1 — Visual Hierarchy & Design System Refinement
+
+- **全站視覺層級與設計系統精修（`index.html` 純 CSS、`sw.js` `v38 → v39`，基準 `HEAD` `ca55884` V1.9-A）**：
+  - 依本機最新規範 `~/WebDesignStandards/001-elevation-radius.md`（DS-001）與既有 `DESIGN.md`／`COLOR_DESIGN.md`，建立共用四級視覺層級（`--surface-l1..l4`、`--border-l1..l4`）、多層陰影系統（`--shadow-flat`／`--shadow-raised`／`--shadow-floating`／`--shadow-overlay`）與三種基礎圓角（`--radius-sm: 6px`、`--radius-md: 12px`、`--radius-lg: 16px`），並將 `--card-radius: 28px` 統一至深淺色根層級（修正深色 `#panel-cal` 與側欄原 `18px` 不一致）。
+  - 導入巢狀同心圓角公式（`max(0px, calc(R_outer - Padding))`）至 `#account-panel`、`.today-task-menu`、`.time-ring-menu` 子項及 `28px` 彈窗內子容器（Goal Rings、任務群組、`#study-batch` 狀態卡／拖放區／清單、`.tr-focus-guard`）；深色模式改採冷石墨四級明度（`#1c1e21 → #23262a → #292c30 → #31353a → #35393e`）＋低對比細框與克制陰影，取代舊版 `.44`/`.48` 濃黑外影。
+  - 完整保留 V1.4.3 真實霧面玻璃、滑動膠囊 `pillMotion`、V1.8-R.2 `8/16/32px` 比例間距、Time Ring 無外框設計與全站功能／資料層，零更動任何 JS 狀態機、Firebase schema 或儲存鍵。
+- **隔離 Chrome 視覺與五視口驗收（`D:\Github\Design-QA\Cadenza-V1.9-A.1`）**：
+  - 對照 `HEAD` (`ca55884`) 與本輪工作目錄，於 `320×720`、`390×844`、`820×1180`、`1180×820`、`1440×900` 深淺色共 10 組全數通過：零水平溢出、零 JS 例外／Console 錯誤、Time Ring 維持無外框、`pillReady: true`、L2／L3／L4 層級與巢狀圓角數值吻合。
+  - 產出 `report.md`（含前後 Token 對照表）、`results.json`、12 組前後對照 `contact-sheet.png` 與本輪獨立差異 `v1.9-a.1.diff`；已同步更新 `DESIGN.md` 與本檔。
+- **未驗證與停止狀態**：iPhone／iPad／Mac Safari 實機 `-webkit-backdrop-filter` 顯色、系統降透明度及真實 PWA 更新（`v38 → v39`）待實機複驗；本輪停止，暫不進入 V1.9-B，等待使用者與 ChatGPT 完成 V1.9-A + A.1 整合驗收；未自動 Commit／Push／Deploy／Release。

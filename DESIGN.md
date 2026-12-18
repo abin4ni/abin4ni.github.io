@@ -333,6 +333,16 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
   - 跨午夜計算採用本機日曆日期（`localDateKey`，與全站行事曆及週回顧一致），透過 `splitSegmentsByLocalDate()` 將每段有效學習區段依當地午夜邊界精確拆分至各日並固化於 `dailyBreakdown`；已完成紀錄不因後續更換裝置時區而追溯重分類（跨裝置多時區同步完整政策留待 V1.9-B）。
   - 本輪採獨立版本化本機儲存鍵 `cadenza-time-ring-v1:<owner>`（`guest`／`uid:<uid>`）單鍵原子提交，搭配 `cadenza-time-ring-v1:lock:<owner>` 與 `storage` 監聽防護同瀏覽器多分頁競爭與帳號切換隔離；不修改 `course-tracker-v1`、`studyos-learning-v1`、Firebase schema、`syncJournal` 或 `cadenza-backup-recovery-v1`，並於帳號備份區與匯入彈窗明確標示本階段備份尚未包含專注計時紀錄。
 
+### V1.9-A.1 Visual Hierarchy & Design System Refinement
+
+- **四級視覺層級（Elevation System，對齊本機 `~/WebDesignStandards/001-elevation-radius.md` DS-001）**：
+  - **L1 Flat（`--surface-l1`、`--shadow-flat: none`）**：頁底平鋪內容、表單輸入欄（移除淺色搜尋欄多餘卡片陰影）、巢狀平鋪區塊與 Time Ring 無外框區（`#today-time-ring`），僅於必要處使用低對比細框（`--border-l1`）。
+  - **L2 Raised Card（`--surface-l2`、`--shadow-raised`）**：今日摘要卡、行事曆主面板與側欄、我的課程卡片（含 Usage Meters）、學習室模組卡片與歷屆試卷卡，採淺色接觸＋環境雙層柔影與深色微弱頂部高光＋極輕接觸影；深淺色統一 `--card-radius: 28px`（修正深色 `#panel-cal` 與側欄原為 `18px` 之不一致），巢狀於詳情面板／彈窗內時維持 `--shadow-flat` 避免陰影疊加。
+  - **L3 Popover / Floating（`--surface-l3` / `--surface-l3-glass`、`--shadow-floating`）**：`#account-panel`、`.today-task-menu`、`.time-ring-menu`、`.paper-actions-menu-panel` 統一收斂為 `16px`（`--radius-lg`）與三層柔影（接觸＋過渡＋環境）；`.toast` 與 `#install-banner` 共用 `--shadow-floating` 與 `--border-l3`，深色採更明亮之 `#31353a` / `rgba(49,53,58,.92)` 霧面材質明確區分於 L2 `#292c30`。
+  - **L4 Modal / Dialog（`--surface-l4`、`--shadow-overlay`）**：完整保留 V1.4.3 真實霧面玻璃（底板透明度、`backdrop-filter`、`28px` 圓角、遮罩、堆疊順序與降透明備援），統一收斂為多層彈窗陰影與高光細邊。
+- **基礎圓角（`6 / 12 / 16px`）與巢狀同心圓角**：建立 `--radius-sm: 6px`、`--radius-md: 12px`、`--radius-lg: 16px`，收斂散落小／中／浮動元件圓角；選單項目與彈窗內巢狀容器（`#account-panel` 項目、`.today-task-menu-item`、`.time-ring-menu-item`、`#today-detail-dialog` 內 Goal Rings／任務群組、`#study-batch` 狀態卡／拖放區／清單與 `.tr-focus-guard`）採 `max(0px, calc(R_outer - Padding))` 同心推導。完整保留膠囊導覽、滑動分段控制、圓形關閉鈕、色點、Time Ring／Goal Rings、全圓角按鈕與 V1.4.3 28px 玻璃彈窗／主模組卡片例外。
+- **深色模式四級冷石墨表面層次**：保留 Mist Edition 冷石墨色票與 Mist Teal 點綴，建立 L0 Canvas `#1c1e21` → L1 `#23262a` → L2 `#292c30` → L3 `#31353a`（霧面 `rgba(49,53,58,.92)`）→ L4 `#35393e`（實底備援，玻璃維持 V1.4.3 `.82`/`.93`）的遞進明度與低對比細框（`.07`／`.09`／`.13`／`.14`），消除舊版 `.44`/`.48` 濃黑外影。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

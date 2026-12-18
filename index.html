@@ -7011,6 +7011,266 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 @media (prefers-reduced-motion:reduce){
   .time-ring-trigger{transition:none;}
 }
+
+/* ═══ Cadenza V1.9-A.1 — Visual Hierarchy, Layered Shadows, Radii & Dark Mode Surfaces ═══
+   Aligned with DS-001 (~/WebDesignStandards/001-elevation-radius.md) + Frosted Modular · Mist Edition.
+   Preserves V1.4.3 Frosted Glass, pillMotion, V1.8-R.2 1:2:4 form spacing, and V1.9-A frameless Time Ring. */
+:root{
+  /* Base Radius Scale (DS-001) */
+  --radius-sm:6px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  /* Protected Cadenza Frosted Modular Card & Modal Radius (unified across light & dark) */
+  --card-radius:28px;
+  --r-xs:var(--radius-sm);
+  --r-tag:var(--radius-sm);
+
+  /* Four-Level Surface & Border Hierarchy (Light Mode) */
+  --surface-l1:var(--sunken);
+  --surface-l2:var(--card-glass,var(--surface));
+  --surface-l3:rgba(251,252,253,.94);
+  --surface-l3-glass:rgba(251,252,253,.90);
+  --surface-l4:var(--elevated);
+  --surface-rim:rgba(255,255,255,.86);
+  --border-l1:var(--border-lt);
+  --border-l2:var(--border-lt);
+  --border-l3:rgba(21,27,32,.11);
+  --border-l4:var(--border-lt);
+
+  /* Layered Shadow System (DS-001 · Contact + Mid Transition + Ambient) */
+  --shadow-contact:0 1px 2px rgba(21,27,32,.04);
+  --shadow-ambient:0 4px 12px rgba(21,27,32,.055);
+  --shadow-flat:none;
+  --shadow-raised:inset 0 1px 0 var(--surface-rim),
+    0 1px 2px rgba(21,27,32,.04),
+    0 4px 12px rgba(21,27,32,.055);
+  --shadow-floating:inset 0 1px 0 var(--surface-rim),
+    0 1px 2px rgba(21,27,32,.04),
+    0 4px 12px rgba(21,27,32,.06),
+    0 12px 32px rgba(21,27,32,.08);
+  --shadow-overlay:inset 0 1px 0 var(--calendar-dialog-highlight,rgba(255,255,255,.42)),
+    0 8px 24px rgba(21,27,32,.08),
+    0 20px 56px rgba(21,27,32,.13);
+
+  /* Map legacy elevation aliases onto shared tokens */
+  --card-light:var(--shadow-raised);
+  --shadow-sm:var(--shadow-contact);
+  --shadow:var(--shadow-raised);
+  --shadow-md:var(--shadow-floating);
+  --shadow-lg:var(--shadow-overlay);
+  --shadow-pop:var(--shadow-floating);
+}
+
+:root[data-theme=dark]{
+  /* Four-Level Surface Hierarchy (Dark Mode · Cold Graphite Luminance Steps) */
+  --surface-l1:#23262a;
+  --surface-l2:#292c30;
+  --surface-l3:#31353a;
+  --surface-l3-glass:rgba(49,53,58,.92);
+  --surface-l4:#35393e;
+  --surface-rim:rgba(240,242,244,.065);
+  --border-l1:rgba(240,242,244,.07);
+  --border-l2:rgba(240,242,244,.09);
+  --border-l3:rgba(240,242,244,.13);
+  --border-l4:rgba(240,242,244,.14);
+
+  /* Restrained Dark Mode Shadows (prioritize surface luminance & fine borders over heavy black) */
+  --shadow-contact:0 1px 2px rgba(0,0,0,.16);
+  --shadow-ambient:0 4px 12px rgba(0,0,0,.18);
+  --shadow-flat:none;
+  --shadow-raised:inset 0 1px 0 var(--surface-rim),
+    0 1px 2px rgba(0,0,0,.16);
+  --shadow-floating:inset 0 1px 0 rgba(240,242,244,.10),
+    0 2px 6px rgba(0,0,0,.18),
+    0 10px 26px rgba(0,0,0,.26);
+  --shadow-overlay:inset 0 1px 0 var(--calendar-dialog-highlight,rgba(255,255,255,.10)),
+    0 8px 24px rgba(0,0,0,.22),
+    0 20px 52px rgba(0,0,0,.30);
+
+  --card-light:var(--shadow-raised);
+  --shadow-sm:var(--shadow-contact);
+  --shadow:var(--shadow-raised);
+  --shadow-md:var(--shadow-floating);
+  --shadow-lg:var(--shadow-overlay);
+  --shadow-pop:var(--shadow-floating);
+}
+
+/* ── L1 Flat Surface: remove unnecessary outer shadows from form inputs & nested flat blocks ── */
+:root[data-theme=light] input[type=search]:not(:focus){
+  box-shadow:var(--shadow-flat);
+}
+#today-time-ring{
+  background:transparent;border:0;box-shadow:var(--shadow-flat);
+}
+:is(.paper-question-context,.paper-review-note,.paper-answer-key-values div,.control-rows,.paper-review-answers > div){
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-flat);
+}
+.paper-exam-grid .btn{border-radius:var(--radius-sm);}
+.paper-choice-code{border-radius:var(--radius-sm);}
+textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
+
+/* ── L2 Raised Cards: unified elevation & consistent 28px module radius across Light & Dark ── */
+:root[data-theme=light] .today-modular{
+  --today-summary-shadow:var(--shadow-raised);
+}
+:root[data-theme=dark] .today-modular{
+  --today-summary-fill:var(--surface-l2);
+  --today-summary-shadow:var(--shadow-raised);
+}
+:root[data-theme=dark] .today-tile[data-featured]{
+  --today-primary-shadow:inset 0 1px 0 rgba(128,170,167,.18),
+    0 1px 2px rgba(0,0,0,.18),
+    0 4px 12px rgba(0,0,0,.16);
+}
+:is(.course-overview-card.wide-course-row,.study-focus-card,.study-surface,.study-paper-card,
+    #study-home-cards .study-picker-card,.study-session-card,#panel-cal,#calendar-day-slot #panel-r){
+  border-radius:var(--card-radius);
+  border-color:var(--border-l2);
+  box-shadow:var(--shadow-raised);
+}
+:root[data-theme=dark] :is(.course-overview-card.wide-course-row,.study-focus-card,.study-surface,
+    .study-paper-card,#study-home-cards .study-picker-card,.study-session-card,
+    #panel-cal,#calendar-day-slot #panel-r,#panel-r .day-course-list,#today-tasks-slot,
+    #panel-r .study-brief-card,#course-list,#wide-memo-grid .memo-card,#day-course-memos .memo-card){
+  background-color:var(--surface-l2);
+  border-color:var(--border-l2);
+  border-radius:var(--card-radius);
+  box-shadow:var(--shadow-raised);
+}
+.course-card-open{border-radius:var(--radius-md);}
+/* Prevent shadow stacking for cards nested inside detail panes or modals */
+#panel-r .today-detail-pane :is(.day-course-list,.study-brief-card,#day-course-memos .memo-card,.weekly-rings-card){
+  box-shadow:var(--shadow-flat);
+}
+.weekly-rings-card{
+  border-radius:var(--radius-lg);
+  border-color:var(--border-l2);
+  box-shadow:var(--shadow-raised);
+}
+#today-detail-dialog .weekly-rings-card,
+#today-detail-dialog .today-task-items .memo-checklist.today-task-group{
+  border-radius:max(0px,calc(var(--card-radius) - var(--sp-4)));
+}
+#panel-r .today-detail-pane .today-task-items .memo-checklist.today-task-group{
+  border-radius:var(--radius-lg);
+  border-color:var(--border-l2);
+}
+@media(min-width:768px){
+  #today-detail-dialog .today-task-items .memo-checklist.today-task-group{
+    border-radius:max(0px,calc(var(--card-radius) - var(--sp-4)));
+  }
+}
+
+/* ── L3 Popover / Floating Surfaces: unified radius (16px), concentric children & layered shadow ── */
+#account-panel{
+  --popover-radius:var(--radius-lg);
+  --popover-pad:8px;
+  padding:var(--popover-pad);
+  border-radius:var(--popover-radius) !important;
+  background-color:var(--surface-l3);
+  border:1px solid var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+#account-panel :is(#account-export,#account-import,#account-settings,#account-login,#account-signout){
+  border-radius:max(0px,calc(var(--popover-radius) - var(--popover-pad)));
+}
+.today-task-menu,
+.time-ring-menu,
+:root[data-theme=dark] .today-task-menu,
+:root[data-theme=dark] .time-ring-menu{
+  --popover-radius:var(--radius-lg);
+  --popover-pad:6px;
+  padding:var(--popover-pad);
+  border-radius:var(--popover-radius);
+  background:var(--surface-l3);
+  border:1px solid var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+:root[data-theme=dark] #account-panel{
+  border-color:var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+.today-task-menu-item,
+.time-ring-menu-item{
+  border-radius:max(0px,calc(var(--popover-radius) - var(--popover-pad)));
+}
+.paper-actions-menu-panel{
+  --popover-radius:var(--radius-lg);
+  --popover-pad:6px;
+  border-radius:var(--popover-radius);
+  background:var(--surface-l3);
+  border:1px solid var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+.toast{
+  border-color:var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+:root[data-theme=dark] .toast{
+  background:var(--surface-l3-glass);
+  border-color:var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+#install-banner{
+  border-color:var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+:root[data-theme=dark] #install-banner{
+  background:rgba(49,53,58,.88);
+  border-color:var(--border-l3);
+  box-shadow:var(--shadow-floating);
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-theme=light] :is(#account-panel,.today-task-menu,.time-ring-menu,.paper-actions-menu-panel){
+    background:var(--surface-l3-glass);
+    -webkit-backdrop-filter:blur(18px) saturate(1.18);
+    backdrop-filter:blur(18px) saturate(1.18);
+  }
+  :root[data-theme=dark] :is(#account-panel,.today-task-menu,.time-ring-menu,.paper-actions-menu-panel){
+    background:var(--surface-l3-glass);
+    -webkit-backdrop-filter:blur(18px) saturate(1.18);
+    backdrop-filter:blur(18px) saturate(1.18);
+  }
+}
+
+/* ── L4 Modal / Dialog: unified overlay shadow & concentric inner containers (V1.4.3 glass preserved) ── */
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+  border-color:var(--border-l4);
+  box-shadow:var(--shadow-overlay);
+}
+#today-detail-dialog{
+  border-color:var(--border-l4);
+  box-shadow:var(--shadow-overlay);
+}
+:is(dialog.local-dialog,#confirm-dialog,#paper-exam-map-dialog):not([data-calendar-glass]):not([data-course-glass]){
+  background-color:var(--surface-l4);
+  border-color:var(--border-l4);
+  box-shadow:var(--shadow-overlay);
+}
+/* Concentric nested containers inside 28px dialogs (28px - 16px = 12px = --radius-md) */
+:is(#study-batch-guard,#study-batch-dropzone,#study-batch-status-card,#study-batch-list,.tr-focus-guard){
+  border-radius:max(0px,calc(var(--card-radius) - var(--sp-4)));
+}
+
+/* Reduced transparency / high contrast / forced-colors safety */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  :root[data-theme] :is(#account-panel,.today-task-menu,.time-ring-menu,.paper-actions-menu-panel){
+    background:var(--surface-l4);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  :root[data-theme] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+    --calendar-dialog-fill:var(--surface-l4);
+  }
+}
+@media (forced-colors:active){
+  :is(.today-tile,.course-overview-card,.study-focus-card,.study-surface,.study-paper-card,
+      #panel-cal,#calendar-day-slot #panel-r,#account-panel,.today-task-menu,.time-ring-menu,
+      .toast,#install-banner,dialog){
+    box-shadow:none;
+  }
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
