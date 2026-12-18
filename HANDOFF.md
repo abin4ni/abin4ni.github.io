@@ -1062,3 +1062,13 @@
 - **移除範圍（`index.html` `-298 / +15` 行，淨減 `283` 行）**：移除課程卡片與待排卡之 `draggable="true"`／`ondragstart`／`ondragend`、`.drag-icon`、`<div id="drag-ghost">`、月／週格之 `ondragover`／`ondragleave`／`ondrop`／`data-drop-date`／`data-drop-time`、`S.dragCourseId`、課程拖曳函式（`dragStart`、`dragEnd`、`dragOver`、`dragLeave`、`drop`、`dropWithAnimation`）、平板 Pointer Events 課程拖曳 IIFE（`_ptStart`／`_ptMove`／`_ptEnd`／`_showPlaceholder`／`_removePlaceholder` 與 4 個全域 `pointer*` 監聽＋全域 `dragover` ghost 監聽），以及所有不再使用之 `.is-draggable`／`.dragging`／`.drag-over`／`.drag-placeholder`／`#drag-ghost` CSS。已確認無舊版彈窗位置拖曳程式。
 - **完整保留共用機制**：課程日期／時間編輯與移動（`openLessonReschedule`、`#reschedule-dialog`、`#day-edit-dialog`）、快速排課與重複排課、手機點選排課（`tapTodo`／`tapCourseId`）、月／週曆水平滑動手勢（`swipeBody`）、滑動膠囊物理動畫（`pillMotion`）、Import Queue（`#study-batch-dropzone`）與備份還原（`#backup-drop`）之檔案拖放。
 - **輕量三裝置驗收（隔離 Chrome：`1440`／`820`／`390`）**：零 `[draggable="true"]` 與 `#drag-ghost`、改期移動課堂後行事曆／Usage Meters／Goal Rings 正常更新、快速排課與備份檔案拖放正常、滑動膠囊 `[data-pill-ready]` 正常、零水平溢出、零 JS 例外；`sw.js` 遞增至 `course-tracker-v35`；已更新 `DESIGN.md` 與 Final 驗收報告。未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-R.1 — Real Device Refinement
+
+- **四項實機精修（`index.html` `+359 / -178` 行，`sw.js` 遞增至 `course-tracker-v36`）**：
+  1. **編輯課堂**：將 `#day-edit-date` 與 `#reschedule-date` 包入 `.date-field` 並收斂全站 `input[type=date]` 尺寸與外觀，`#day-edit-form` 改單欄 `minmax(0, 1fr)`、統一欄位邊框與右箭頭、移除關閉鈕觸控焦點外框（保留 `:focus-visible`）並接入 V1.4.3 霧面玻璃。
+  2. **當日課程**：以共用對齊變數建立外側、科目色點與文字三條垂直基準線（`0px` 差）；「當日課程」與「已完成 X / Y 堂」同列左右對齊，提醒事項卡片保留前置留白對齊色點與文字，課程分隔線不橫跨勾選區，`#day-panel-close` 改中性樣式。
+  3. **時間設定（方案 A：Single Active Picker）**：改為置中 V1.4.3 霧面玻璃單一滾輪設計（全裝置一致），右上角中性 `×`、重用 `pillMotion` 之開始／結束摘要滑動膠囊、單一 5 列小時／分鐘滾輪配連續水平 Mist Teal 選定帶、真實課程長度與獨立「清除結束時間」，嚴格區分 `00:00` 與未設定且切換分頁不互覆。
+  4. **Command Palette（Compact Frosted Search）**：正式接入 V1.4.3 霧面玻璃並採 `height: fit-content` 使空搜尋依預設 4 項單行快捷操作自然收縮（`390×844` 僅 `327.5px`），其餘 6 項收納於「所有操作（另有 6 項）」展開／收合並保護 `aria-activedescendant`，手機上限 `75dvh` 與軟鍵盤避讓，完整保留 10 項直接搜尋與 V1.8-C.2／C.3 防護。
+- **隔離 Chrome 驗收（`320 / 390 / 820 / 1180 / 1440px` 深淺色）**：五種視口編輯課堂左右緣差皆 `0.00px`、當日課程三條對齊線差皆 `0.00px`、彈窗與頁面零水平溢出、真實玻璃透色像素實測通過（`ΔR = +25.1`、`ΔB = +21.1`）、時間設定（`00:00`／`23:59`／未定／獨立清除結束／無效阻擋／鍵盤）與 Command Palette（4↔10 切換／搜尋／IME／模擬軟鍵盤／`Ctrl+K`）全數通過、零 JS 例外與 Console Error。報告、`results.json` 與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-R.1`。
+- **待驗與停止狀態**：真實 iPhone／iPad／Mac Safari 實機（原生日期選擇器、實機軟鍵盤、`-webkit-backdrop-filter` 顯色與滾輪觸控慣性）及正式 Firebase 待實機確認；本輪停止，未自動 Commit／Push／Deploy／Release。

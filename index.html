@@ -2293,28 +2293,40 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 #panel-r .day-panel-close{flex-shrink:0;width:44px;height:44px;margin:0;}
 #panel-r .day-schedule-entry{margin:0 0 16px;}
 #panel-r #day-schedule-open{width:100%;min-height:44px;border-radius:var(--r-pill);font-size:15px;}
-#panel-r .day-panel-shell{gap:20px;padding-bottom:8px;}
-#panel-r .day-panel-section{gap:var(--sp-2);}
-#panel-r :is(.day-panel-main,#today-tasks-slot,.study-brief,.day-panel-notes){gap:var(--sp-1);}
+#panel-r .day-panel-shell{
+  --day-card-pad:12px;
+  --day-check-col:44px;
+  --day-dot-col:8px;
+  --day-col-gap:6px;
+  gap:22px;padding-bottom:8px;
+}
+#panel-r .day-panel-section{gap:10px;}
+#panel-r :is(.day-panel-main,#today-tasks-slot,.study-brief,.day-panel-notes){gap:10px;}
+#panel-r .day-panel-head-row{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;
+}
+#panel-r .day-panel-head-row .lesson-progress-caption{margin:0;font-size:var(--ui-caption);color:var(--text-2);font-variant-numeric:tabular-nums;}
 #panel-r .day-panel-main .lesson-progress{margin-block-end:var(--sp-1);}
 #panel-r #study-brief-more{margin-block-start:0;}
 #panel-r .day-panel-title{margin:0;font-size:17px;line-height:1.35;font-weight:700;color:var(--text);letter-spacing:-.01em;}
 #panel-r .day-panel-main{
-  --lesson-check:44px;
-  --lesson-mark:var(--sp-2);
-  --lesson-gap:var(--sp-1);
-  --lesson-leading:calc(var(--card-inset) + var(--lesson-check) + var(--lesson-mark) + 2 * var(--lesson-gap));
+  --lesson-check:var(--day-check-col,44px);
+  --lesson-mark:var(--day-dot-col,10px);
+  --lesson-gap:var(--day-col-gap,6px);
+  --lesson-leading:0px;
 }
-#panel-r .day-panel-main:has(.day-lesson-list) > :is(.day-panel-title,.lesson-progress){
-  margin-inline-start:var(--lesson-leading);
-}
-#panel-r .day-panel-main .lesson-progress{margin-inline-end:var(--card-inset);}
-#panel-r .day-completed-list{padding-inline:var(--card-inset);}
-#panel-r .day-course-list{gap:0;background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-lg);padding-inline:var(--sp-3);min-width:0;}
+#panel-r .day-panel-main .lesson-progress{margin-inline-end:0;}
+#panel-r .day-completed-list{padding-inline:0;}
+#panel-r .day-course-list{gap:0;background:var(--surface);border:1px solid var(--border-lt);border-radius:var(--r-lg);padding-inline:var(--day-card-pad,12px);min-width:0;}
 #panel-r .day-card{
   padding:8px 0;margin:0;border:0;border-radius:0;box-shadow:none;background:none;transform:none;
 }
-#panel-r .day-course-list>*+*{border-top:1px solid var(--border-lt);}
+#panel-r .day-course-list>.day-lesson+.day-lesson{border-top:0;}
+#panel-r .day-course-list>.day-lesson+.day-lesson::before{
+  content:'';position:absolute;top:0;inset-inline-start:calc(var(--day-check-col,44px) + var(--day-col-gap,6px));inset-inline-end:0;
+  height:1px;background:var(--border-lt);pointer-events:none;
+}
+#panel-r .day-course-list>:not(.day-lesson)+*{border-top:1px solid var(--border-lt);}
 #panel-r .day-card-head{
   display:grid;grid-template-columns:44px 8px minmax(0,1fr);align-items:center;
   gap:6px;margin:0;
@@ -3250,16 +3262,19 @@ html:is([data-ipad],[data-phone-touch]) #panel-cal .cal-nav button:not(.jump-tod
 #phone-course-dialog[data-calendar-schedule]{min-inline-size:0;}
 #calendar-schedule-panel,#day-schedule-form,#repeat-schedule-form .form-group,.date-field{min-inline-size:0;max-inline-size:100%;}
 #calendar-schedule-panel #day-schedule-form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);margin-top:0;}
-.date-field{position:relative;}
-input[type=date]{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%;}
-input[type=date]::-webkit-date-and-time-value{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;}
-.date-field-icon{display:none;}
-@supports (-webkit-touch-callout:none){
-  .date-field>input[type=date]{-webkit-appearance:none;appearance:none;padding-inline-end:2.5rem;}
-  .date-field-icon{
-    display:block;position:absolute;inset-inline-end:.75rem;inset-block-start:0;
-    width:1rem;height:var(--field-height);stroke:currentColor;fill:none;stroke-width:1.6;pointer-events:none;
-  }
+.date-field{position:relative;display:block;width:100%;min-inline-size:0;max-inline-size:100%;}
+input[type=date]{
+  box-sizing:border-box;display:block;width:100%;inline-size:100%;min-inline-size:0;max-inline-size:100%;
+  -webkit-appearance:none;appearance:none;
+}
+input[type=date]::-webkit-date-and-time-value{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+.date-field>input[type=date]{padding-inline-end:2.5rem;}
+.date-field>input[type=date]::-webkit-calendar-picker-indicator{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;
+}
+.date-field-icon{
+  display:block;position:absolute;inset-inline-end:.75rem;inset-block-start:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--text-3);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
 }
 #day-schedule-number{margin:0 0 10px;color:var(--text-2);font-size:var(--ui-caption);}
 #day-schedule-number:empty{display:none;}
@@ -3295,11 +3310,15 @@ body:has(#lesson-time-dialog[open]) #phone-course-dialog[data-calendar-schedule]
 #panel-r .day-completed-list .day-lesson{border-top:1px solid var(--border-lt);}
 
 #day-edit-panel [hidden]{display:none!important;}
-#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
-#day-edit-panel h2{margin:0;font-size:1.25rem;overflow-wrap:anywhere;}
-#day-edit-form input,#day-edit-panel #lesson-time-input,#day-edit-time-trigger{width:100%;min-height:44px;}
-#day-edit-form .day-edit-field+.day-edit-field{margin-top:12px;}
+#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;}
+#day-edit-panel h2{margin:0;font-size:1.25rem;overflow-wrap:anywhere;outline:none;}
+#day-edit-form{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;}
+#day-edit-form .day-edit-field{min-width:0;max-width:100%;}
+#day-edit-form input,#day-edit-panel #lesson-time-input,#day-edit-time-trigger{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;}
+#day-edit-form :is(input,select,textarea,.schedule-time-trigger){border:1px solid var(--border-lt);}
+#day-edit-form .day-edit-field+.day-edit-field{margin-top:16px;}
 #day-edit-form input[type=date]{min-width:0;}
+#day-edit-dialog :is(.popup-close):focus:not(:focus-visible){outline:none;box-shadow:none;}
 #wide-day[data-stage=edit] #panel-r > :not(#day-edit-panel){display:none;}
 
 #wide-memo-area{margin-top:24px;border-top:1px solid var(--border-lt);padding:16px 0;}
@@ -3324,8 +3343,74 @@ body:has(#memo-modal[open]) #wide-day #day-panel-close{visibility:hidden;}
 #exam-popover .pop-row .pop-clear{margin:0;padding-inline:8px;}
 #quick-submit{width:auto;}
 body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-close,#reschedule-form .popup-close){visibility:hidden;}
-#lesson-time-dialog .makeup-head{justify-content:flex-start;}
+#lesson-time-dialog{width:min(360px,calc(100vw - 32px));max-width:calc(100vw - 32px);}
+#lesson-time-dialog .makeup-head{justify-content:space-between;align-items:center;margin-bottom:12px;}
+#lesson-time-dialog h2{margin:0;outline:none;}
 #lesson-time-dialog .popup-close{margin:0;}
+#lesson-time-dialog .popup-close:focus:not(:focus-visible){outline:none;box-shadow:none;}
+#lesson-time-tabs.time-seg-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0 0 12px;
+  gap:4px;overflow:visible;
+}
+#lesson-time-tabs.time-seg-tabs>button{
+  display:grid;justify-items:center;align-content:center;gap:2px;width:100%;min-height:52px;padding:6px 10px;
+  border:0;background:transparent;box-shadow:none;
+  text-align:center;line-height:1.25;
+}
+.time-seg-label{font-size:11px;font-weight:500;color:var(--text-2);letter-spacing:.01em;}
+.time-seg-val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);}
+.time-seg-tabs>button[aria-pressed=true] .time-seg-label{color:var(--brand-accent-text);}
+.time-seg-tabs>button[aria-pressed=true] .time-seg-val{color:var(--text);}
+.time-seg-val.is-unset{font-size:13px;font-weight:500;color:var(--text-3);}
+.time-wheel-headers{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 4px;
+  text-align:center;font-size:var(--ui-caption);font-weight:600;color:var(--text-2);
+}
+.time-wheel-stage{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+  border-radius:16px;background:var(--sunken);border:1px solid var(--border-lt);overflow:hidden;
+}
+.time-wheel-band{
+  position:absolute;left:8px;right:8px;top:calc(50% - 20px);height:40px;
+  border-radius:10px;background:var(--brand-accent-subtle,var(--accent-tint));
+  pointer-events:none;z-index:0;transition:opacity 160ms ease;
+}
+:root[data-theme=dark] .time-wheel-band{background:rgba(128,170,167,.16);}
+.time-wheel-stage[data-unset] .time-wheel-band{opacity:.42;}
+.time-wheel-colon{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
+  font-size:18px;font-weight:700;color:var(--brand-accent-text);
+  pointer-events:none;z-index:2;transition:opacity 160ms ease;
+}
+.time-wheel-stage[data-unset] .time-wheel-colon{opacity:.45;color:var(--text-3);}
+#lesson-time-dialog .picker-wheel{
+  position:relative;z-index:1;height:200px;border-radius:0;background:transparent;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 18%,#000 38%,#000 62%,rgba(0,0,0,.45) 82%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 18%,#000 38%,#000 62%,rgba(0,0,0,.45) 82%,transparent 100%);
+}
+#lesson-time-dialog .picker-wheel:focus:not(:focus-visible){outline:none;box-shadow:none;}
+#lesson-time-dialog .picker-wheel:focus-visible{outline:2px solid var(--brand-accent);outline-offset:-3px;border-radius:14px;}
+#lesson-time-dialog .picker-wheel-row{
+  height:40px;font-size:16px;font-weight:500;color:var(--text-2);opacity:.62;
+  background:transparent;transition:color 120ms ease,opacity 120ms ease;
+}
+#lesson-time-dialog .picker-wheel-row[aria-selected=true]{
+  background:transparent;color:var(--text);opacity:1;font-size:19px;font-weight:700;
+}
+.time-picker-meta{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;
+  min-height:36px;margin:10px 0 0;padding:0 2px;
+  font-size:var(--ui-caption);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.time-picker-meta .is-warn{color:var(--danger);}
+.time-end-clear{
+  min-height:32px;padding:4px 10px;border:1px solid var(--border-lt);border-radius:var(--r-pill);
+  background:transparent;color:var(--text-2);font:inherit;font-size:var(--ui-caption);font-weight:500;cursor:pointer;
+}
+.time-end-clear[hidden]{display:none;}
+.time-end-clear:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+@media(hover:hover){.time-end-clear:hover{background:var(--sunken);color:var(--text);}}
+#lesson-time-form .dialog-actions{margin-top:14px;}
 /* 課程備忘錄入口卡片：色點與名稱首行對齊、統一內距與間距、預覽使用次要字色（只改樣式） */
 .memo-card{--mc-name:var(--ui-list);--mc-pv:var(--ui-caption);padding:var(--sp-3);gap:6px;align-items:stretch;overflow:hidden;}
 .memo-card-head{display:flex;align-items:flex-start;gap:var(--sp-2);min-width:0;}
@@ -3333,9 +3418,18 @@ body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-clo
   padding-inline-start:var(--memo-leading);
 }
 #wide-memo-title:has(~ #wide-memo-grid [data-memo-course]),
-#memo-area:has([data-memo-course]) .memo-area-title,
-#panel-r .day-panel-notes:has([data-memo-course]) > .day-panel-title{
+#memo-area:has([data-memo-course]) .memo-area-title{
   padding-inline-start:calc(var(--card-inset) + var(--memo-leading));
+}
+#panel-r #day-course-memos .memo-card{
+  padding-inline:var(--day-card-pad,12px);
+}
+#panel-r #day-course-memos .memo-card-head{
+  display:grid;grid-template-columns:var(--day-dot-col,10px) minmax(0,1fr);column-gap:var(--day-col-gap,6px);align-items:start;
+  padding-inline-start:calc(var(--day-check-col,44px) + var(--day-col-gap,6px));
+}
+#panel-r #day-course-memos .memo-card > :is(.memo-preview,.memo-empty,.memo-card-summary){
+  padding-inline-start:calc(var(--day-check-col,44px) + var(--day-dot-col,10px) + 2 * var(--day-col-gap,6px));
 }
 .memo-card-head .dot{flex:none;margin:calc((var(--ui-card-leading) * var(--mc-name) - 9px) / 2) 0 0;}
 .memo-card-name{min-width:0;font-size:var(--mc-name);line-height:var(--ui-card-leading);text-wrap:balance;white-space:normal;overflow-wrap:anywhere;}
@@ -3429,9 +3523,11 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 @media(max-width:767px){
   #day-panel-close{
     display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0 0 0 auto;
-    border-radius:50%;background:var(--sunken);
+    border-radius:50%;background:var(--sunken);color:var(--text-2);
   }
 }
+#day-panel-close{color:var(--text-2);background:var(--sunken);}
+#day-panel-close:focus:not(:focus-visible){outline:none;box-shadow:none;}
 
 .account-controls{position:relative;}
 #account-panel{right:0;}
@@ -4200,8 +4296,8 @@ dialog[data-app-dialog][open]::backdrop { animation: studyos-fade-in 140ms ease-
 #global-search-open:disabled {opacity:.45;cursor:default;}
 #global-search-dialog[open] {
   display:flex;flex-direction:column;gap:0;padding:0;
-  width:min(36rem,calc(100vw - 32px));max-height:min(38rem,calc(100dvh - 48px));
-  overflow:hidden;border-radius:22px;
+  width:min(35rem,calc(100vw - 32px));height:fit-content;max-height:min(36rem,calc(100dvh - 48px));
+  overflow:hidden;border-radius:28px;
 }
 #global-search-dialog .sr-only {
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;
@@ -4243,7 +4339,7 @@ dialog[data-app-dialog][open]::backdrop { animation: studyos-fade-in 140ms ease-
 }
 .global-search-group ul {list-style:none;margin:0;padding:0;display:grid;gap:2px;}
 .global-search-result {
-  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;
   border:0;border-radius:12px;background:transparent;color:var(--text);
   font:inherit;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
   transition:background var(--t);
@@ -4252,7 +4348,7 @@ dialog[data-app-dialog][open]::backdrop { animation: studyos-fade-in 140ms ease-
   flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
   background:var(--sunken);color:var(--text-2);font-size:12px;font-weight:600;
 }
-.cmd-item-badge svg {width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.cmd-item-badge svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;}
 .cmd-item-copy {flex:1 1 auto;min-width:0;display:grid;gap:1px;}
 .cmd-item-title {font-size:var(--ui-list);font-weight:500;line-height:1.35;color:var(--text);}
 .cmd-item-detail {font-size:var(--ui-caption);line-height:1.35;color:var(--text-2);}
@@ -4300,9 +4396,14 @@ dialog[data-app-dialog][open]::backdrop { animation: studyos-fade-in 140ms ease-
 @media(max-width:767px) {
   #global-search-dialog[open] {
     width:calc(100vw - 20px);
-    max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - 16px);
-    margin:max(10px,env(safe-area-inset-top)) auto auto;
-    border-radius:20px;
+    height:fit-content;
+    max-height:min(75dvh,calc(100dvh - max(16px,env(safe-area-inset-top)) - 16px));
+    inset-block:max(10px,env(safe-area-inset-top)) auto;
+    margin:0 auto;
+    border-radius:24px;
+  }
+  :root[data-keyboard-viewport] #global-search-dialog[open] {
+    max-height:calc(var(--keyboard-viewport-height,75dvh) - max(16px,env(safe-area-inset-top)) - 12px);
   }
   .cmd-bar {padding:6px 8px 6px 12px;}
   #global-search-close {
@@ -6321,7 +6422,7 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 .cal-lesson-summary::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;flex:none;}
 #panel-r[data-day-context=calendar] .day-lesson-details{grid-template-columns:minmax(0,1fr) 44px;}
 #panel-r[data-day-context=calendar] .day-lesson-pencil{grid-area:1/2;}
-#panel-r[data-day-context=calendar] .day-lesson-copy{grid-area:1/1;}
+#panel-r[data-day-context=calendar] .day-lesson-copy{grid-area:1/1;padding-inline-start:0;}
 @media (max-width:767px){
   #panel-cal .cal-grid .date-num{margin-inline:auto;}
 }
@@ -6330,7 +6431,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -6353,6 +6454,9 @@ dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{
     -webkit-backdrop-filter:blur(4px) saturate(1.12);backdrop-filter:blur(4px) saturate(1.12);
   }
+  #global-search-dialog[data-course-glass][data-app-dialog]{
+    -webkit-backdrop-filter:blur(20px) saturate(1.35);backdrop-filter:blur(20px) saturate(1.35);
+  }
 }
 body:has(#lesson-time-dialog:is([data-calendar-glass],[data-course-glass])[open]) :is(#wide-day,#day-edit-dialog,#phone-course-dialog)[data-calendar-glass][open]::backdrop,
 dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
@@ -6361,9 +6465,10 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active){
   :root[data-theme] dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]{--calendar-dialog-fill:var(--elevated);}
   dialog:is([data-calendar-glass],[data-course-glass])[data-app-dialog]::backdrop{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
+  #global-search-dialog[data-course-glass][data-app-dialog]{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -7208,7 +7313,7 @@ onAuthStateChanged(auth,user=>{
   <h2 id="global-search-title" class="sr-only">命令面板與全站搜尋</h2>
   <div class="cmd-bar">
     <svg class="cmd-bar-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
-    <input id="global-search-query" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="global-search-results" aria-label="搜尋課堂、知識庫、考古題或執行指令" placeholder="搜尋課堂、知識庫、考古題或執行指令…">
+    <input id="global-search-query" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="global-search-results" aria-label="搜尋或輸入指令" placeholder="搜尋或輸入指令…">
     <button type="button" id="global-search-clear" aria-label="清除搜尋" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
     <button type="button" class="btn" id="global-search-close" aria-label="關閉搜尋"><span class="cmd-close-desk">Esc</span><span class="cmd-close-mob">取消</span></button>
   </div>
@@ -7237,18 +7342,21 @@ onAuthStateChanged(auth,user=>{
 <dialog id="day-edit-dialog" class="local-dialog" aria-labelledby="day-edit-title">
   <section id="day-edit-panel" hidden>
     <div class="day-edit-head">
-      <h2 id="day-edit-title">編輯課堂</h2>
-      <button type="button" id="day-edit-close" class="btn popup-close" autofocus aria-label="取消編輯並返回當日課程"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      <h2 id="day-edit-title" tabindex="-1">編輯課堂</h2>
+      <button type="button" id="day-edit-close" class="btn popup-close" aria-label="取消編輯並返回當日課程"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
     </div>
     <form id="day-edit-form" novalidate>
       <div class="day-edit-field">
         <label for="day-edit-date">日期</label>
-        <input id="day-edit-date" type="date" required aria-describedby="day-edit-date-error">
+        <div class="date-field">
+          <input id="day-edit-date" type="date" required aria-describedby="day-edit-date-error">
+          <svg class="date-field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
         <p id="day-edit-date-error" class="schedule-time-error" role="alert"></p>
       </div>
       <div class="day-edit-field">
         <label id="day-edit-time-label" for="day-edit-time-trigger">時間</label>
-        <button type="button" id="day-edit-time-trigger" class="schedule-time-trigger" aria-labelledby="day-edit-time-label day-edit-time-trigger" aria-haspopup="dialog" aria-controls="lesson-time-dialog">未定時間</button>
+        <button type="button" id="day-edit-time-trigger" class="schedule-time-trigger" aria-labelledby="day-edit-time-label day-edit-time-trigger" aria-haspopup="dialog" aria-controls="lesson-time-dialog"><span id="day-edit-time-text">未定時間</span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
       <div id="day-edit-conflicts" class="schedule-conflicts" aria-live="polite"></div>
       <label class="day-edit-field study-field" for="day-edit-content">
@@ -7266,32 +7374,36 @@ onAuthStateChanged(auth,user=>{
   </section>
 </dialog>
 <dialog id="lesson-time-dialog" class="local-dialog" aria-labelledby="lesson-time-title">
-  <div class="makeup-head"><button type="button" class="btn popup-close" id="lesson-time-close" aria-label="關閉時間設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><h2 id="lesson-time-title">時間設定</h2></div>
-  <form id="lesson-time-form">
-    <div class="lesson-time-fields">
-      <fieldset class="lesson-time-field" id="lesson-field">
-        <legend>開始</legend>
-        <div class="picker-wheel-grid" hidden>
-          <div class="picker-wheel-column"><span>小時</span><div id="lesson-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="開始小時"></div></div>
-          <div class="picker-wheel-column"><span>分鐘</span><div id="lesson-minute-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="開始分鐘"></div></div>
-        </div>
-        <p class="time-unset" hidden>未設定</p>
-        <input id="lesson-time-input" type="text" aria-label="開始" placeholder="例如 19:00" autocomplete="off" aria-describedby="lesson-time-error">
-      </fieldset>
-      <fieldset class="lesson-time-field" id="lesson-end-field">
-        <legend>結束（選填）</legend>
-        <div class="picker-wheel-grid" hidden>
-          <div class="picker-wheel-column"><span>小時</span><div id="lesson-end-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="結束（選填）小時"></div></div>
-          <div class="picker-wheel-column"><span>分鐘</span><div id="lesson-end-minute-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="結束（選填）分鐘"></div></div>
-        </div>
-        <p class="time-unset" hidden>未設定</p>
-        <input id="lesson-end-input" type="text" aria-label="結束（選填）" placeholder="例如 20:30" autocomplete="off" aria-describedby="lesson-time-error">
-      </fieldset>
+  <div class="makeup-head">
+    <h2 id="lesson-time-title" tabindex="-1">時間設定</h2>
+    <button type="button" class="btn popup-close" id="lesson-time-close" aria-label="關閉時間設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <form id="lesson-time-form" novalidate>
+    <div class="study-mode-options time-seg-tabs" id="lesson-time-tabs" data-pill-key="lesson-time-tabs" role="group" aria-label="選擇開始或結束時間">
+      <button type="button" id="lesson-tab-start" data-time-tab="start" aria-pressed="true">
+        <span class="time-seg-label">開始</span>
+        <strong class="time-seg-val" id="lesson-start-preview">未設定</strong>
+      </button>
+      <button type="button" id="lesson-tab-end" data-time-tab="end" aria-pressed="false">
+        <span class="time-seg-label">結束（選填）</span>
+        <strong class="time-seg-val is-unset" id="lesson-end-preview">未設定</strong>
+      </button>
+    </div>
+    <div class="time-wheel-headers" aria-hidden="true"><span>小時</span><span>分鐘</span></div>
+    <div class="time-wheel-stage" id="lesson-wheel-stage" data-unset>
+      <div class="time-wheel-band" aria-hidden="true"></div>
+      <span class="time-wheel-colon" aria-hidden="true">:</span>
+      <div id="lesson-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="小時"></div>
+      <div id="lesson-minute-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="分鐘"></div>
+    </div>
+    <div class="time-picker-meta">
+      <span id="lesson-time-duration" aria-live="polite">尚未設定時間</span>
+      <button type="button" class="time-end-clear" id="lesson-end-clear" hidden>清除結束時間</button>
     </div>
     <p id="lesson-time-error" class="schedule-time-error" role="alert"></p>
     <div class="day-schedule-actions dialog-actions">
       <button type="button" class="btn btn-sand" id="lesson-time-clear">清除時間</button>
-      <button class="btn btn-primary">確認</button>
+      <button type="submit" class="btn btn-primary" id="lesson-time-confirm">確認</button>
     </div>
   </form>
 </dialog>
@@ -7454,7 +7566,10 @@ onAuthStateChanged(auth,user=>{
     <div class="makeup-head"><h2 id="reschedule-title">改期</h2><button type="button" class="btn popup-close" aria-label="取消改期" onclick="closeLessonReschedule()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
     <p id="reschedule-original"></p>
     <label for="reschedule-date">新日期</label>
-    <input type="date" id="reschedule-date" required autofocus aria-describedby="reschedule-message"/>
+    <div class="date-field">
+      <input type="date" id="reschedule-date" required aria-describedby="reschedule-message"/>
+      <svg class="date-field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </div>
     <div id="reschedule-time-slot"></div>
     <p class="course-plan-message is-error" id="reschedule-message" role="alert"></p>
     <div class="day-schedule-actions dialog-actions">
@@ -10365,7 +10480,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#lesson-time-dialog,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -11720,41 +11835,48 @@ function touchWheelLayout(){
 }
 
 // Keep just the rows around the current scroll position in the DOM.
-function createPickerWheel(element,min,max,format){
-  const rowHeight=44;
+function createPickerWheel(element,min,max,format,options={}){
+  const rowHeight=options.rowHeight||44;
+  const padRows=options.padRows??1;
   const track=document.createElement('div');
   track.className='picker-wheel-track';
-  track.style.height=((max-min+3)*rowHeight)+'px';
+  track.style.height=((max-min+1+padRows*2)*rowHeight)+'px';
   element.append(track);
   let selected=min;
   let touching=false;
   let timer;
   let hasSelection=true;
+  let silent=false;
   function paint(force=false){
     const center=Math.max(min,Math.min(max,min+Math.round(element.scrollTop/rowHeight)));
     if(!force&&center===selected&&track.firstChild)return;
+    const changed=center!==selected;
     selected=center;
     const rows=[];
-    for(let value=Math.max(min,center-4);value<=Math.min(max,center+4);value++){
+    for(let value=Math.max(min,center-padRows-3);value<=Math.min(max,center+padRows+3);value++){
       const row=document.createElement('div');
       row.className='picker-wheel-row';
       row.dataset.value=value;
       row.id=element.id+'-'+value;
       row.setAttribute('role','option');
       row.setAttribute('aria-selected',String(hasSelection&&value===center));
-      row.style.top=((value-min+1)*rowHeight)+'px';
+      row.style.top=((value-min+padRows)*rowHeight)+'px';
       row.textContent=format(value);
       rows.push(row);
     }
     track.replaceChildren(...rows);
     if(hasSelection)element.setAttribute('aria-activedescendant',element.id+'-'+center);
     else element.removeAttribute('aria-activedescendant');
+    if(changed&&!silent&&options.onChange)options.onChange(selected);
   }
-  function set(value){
+  function set(value,isSilent=false){
     clearTimeout(timer);
     const bounded=Math.max(min,Math.min(max,value));
+    const prevSilent=silent;
+    silent=isSilent;
     element.scrollTop=(bounded-min)*rowHeight;
-    paint();
+    paint(true);
+    silent=prevSilent;
   }
   function snap(){
     if(!touching)set(min+Math.round(element.scrollTop/rowHeight));
@@ -11772,13 +11894,16 @@ function createPickerWheel(element,min,max,format){
   },{passive:true});
   element.addEventListener('click',event=>{
     const y=event.clientY-element.getBoundingClientRect().top;
-    set(min+Math.floor((element.scrollTop+y)/rowHeight)-1);
+    const target=min+Math.floor((element.scrollTop+y)/rowHeight)-padRows;
+    set(target);
+    if(options.onInteract)options.onInteract(selected);
   });
   element.addEventListener('keydown',event=>{
     const delta={ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10}[event.key];
     if(delta===undefined&&event.key!=='Home'&&event.key!=='End')return;
     event.preventDefault();
     set(event.key==='Home'?min:event.key==='End'?max:selected+delta);
+    if(options.onInteract)options.onInteract(selected);
   });
   return {
     set,
@@ -11793,62 +11918,106 @@ function createPickerWheel(element,min,max,format){
 
 const lessonTimeDialog=$id('lesson-time-dialog');
 const lessonTimeError=$id('lesson-time-error');
+const lessonWheelStage=$id('lesson-wheel-stage');
+const lessonStartPreview=$id('lesson-start-preview');
+const lessonEndPreview=$id('lesson-end-preview');
+const lessonTimeDuration=$id('lesson-time-duration');
+const lessonEndClear=$id('lesson-end-clear');
+const lessonTabStart=$id('lesson-tab-start');
+const lessonTabEnd=$id('lesson-tab-end');
 let lessonTimeDraft=null;
+let lessonWheelSyncing=false;
 function padTime(value){return String(value).padStart(2,'0');}
-function createLessonTimeField(prefix,inputId){
-  const field=$id(prefix+'-field');
-  const input=$id(inputId);
-  const wheels=field.querySelector('.picker-wheel-grid');
-  const unset=field.querySelector('.time-unset');
-  const hour=createPickerWheel($id(prefix+'-hour-wheel'),0,23,padTime);
-  const minute=createPickerWheel($id(prefix+'-minute-wheel'),0,59,padTime);
-  let chosen=false;
-  function select(value){
-    chosen=value;
-    hour.showSelection(value);
-    minute.showSelection(value);
-    unset.hidden=wheels.hidden||value;
-  }
-  function reset(time,useWheels){
-    input.hidden=useWheels;
-    input.value=time;
-    wheels.hidden=!useWheels;
-    if(useWheels){
-      const valid=/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time);
-      const [h,m]=(valid?time:'00:00').split(':').map(Number);
-      hour.set(h);
-      minute.set(m);
-      select(valid);
-    }else unset.hidden=true;
-  }
-  function mark(){
-    if(lessonTimeDraft&&!wheels.hidden&&!chosen)select(true);
-    lessonTimeError.textContent='';
-  }
-  for(const wheel of wheels.querySelectorAll('.picker-wheel')){
-    wheel.addEventListener('click',mark);
-    wheel.addEventListener('keydown',event=>{
-      if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key))mark();
-    });
-    wheel.addEventListener('scroll',()=>{
-      if(hour.value||minute.value)mark();
-    },{passive:true});
-  }
-  input.addEventListener('input',()=>{lessonTimeError.textContent='';});
-  return {
-    reset,
-    focus(){(wheels.hidden?input:wheels.querySelector('.picker-wheel')).focus({preventScroll:true});},
-    read(){
-      if(!wheels.hidden)return chosen||hour.value||minute.value?padTime(hour.value)+':'+padTime(minute.value):'';
-      const text=input.value.trim();
-      if(!text)return '';
-      const parts=text.match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])$/);
-      return parts?parts[1].padStart(2,'0')+':'+parts[2]:null;
-    }
-  };
+function validHHMM(value){return /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);}
+function hhmmToMin(value){
+  const [h,m]=value.split(':').map(Number);
+  return h*60+m;
 }
-const lessonStartField=createLessonTimeField('lesson','lesson-time-input');
-const lessonEndField=createLessonTimeField('lesson-end','lesson-end-input');
+function commitActiveWheelValue(){
+  if(!lessonTimeDraft||lessonWheelSyncing)return;
+  const val=padTime(lessonHourWheel.value)+':'+padTime(lessonMinuteWheel.value);
+  if(lessonTimeDraft.active==='start')lessonTimeDraft.start=val;
+  else lessonTimeDraft.end=val;
+  lessonTimeError.textContent='';
+  renderLessonTimeUI(false);
+}
+const lessonHourWheel=createPickerWheel($id('lesson-hour-wheel'),0,23,padTime,{
+  rowHeight:40,padRows:2,
+  onChange:commitActiveWheelValue,
+  onInteract:commitActiveWheelValue
+});
+const lessonMinuteWheel=createPickerWheel($id('lesson-minute-wheel'),0,59,padTime,{
+  rowHeight:40,padRows:2,
+  onChange:commitActiveWheelValue,
+  onInteract:commitActiveWheelValue
+});
+function syncWheelsToActive(){
+  if(!lessonTimeDraft)return;
+  const activeVal=lessonTimeDraft.active==='start'?lessonTimeDraft.start:lessonTimeDraft.end;
+  const isSet=validHHMM(activeVal);
+  const [h,m]=(isSet?activeVal:'00:00').split(':').map(Number);
+  lessonWheelSyncing=true;
+  lessonHourWheel.showSelection(isSet);
+  lessonMinuteWheel.showSelection(isSet);
+  lessonHourWheel.set(h,true);
+  lessonMinuteWheel.set(m,true);
+  lessonWheelSyncing=false;
+  lessonWheelStage.toggleAttribute('data-unset',!isSet);
+  const prefix=lessonTimeDraft.active==='start'?'開始':'結束（選填）';
+  $id('lesson-hour-wheel').setAttribute('aria-label',prefix+'小時');
+  $id('lesson-minute-wheel').setAttribute('aria-label',prefix+'分鐘');
+}
+function renderLessonTimeUI(syncWheels=true){
+  if(!lessonTimeDraft)return;
+  const {start,end,active}=lessonTimeDraft;
+  lessonTabStart.setAttribute('aria-pressed',String(active==='start'));
+  lessonTabEnd.setAttribute('aria-pressed',String(active==='end'));
+  lessonStartPreview.textContent=start||'未設定';
+  lessonStartPreview.classList.toggle('is-unset',!start);
+  lessonEndPreview.textContent=end||'未設定';
+  lessonEndPreview.classList.toggle('is-unset',!end);
+  const activeVal=active==='start'?start:end;
+  const isSet=validHHMM(activeVal);
+  lessonHourWheel.showSelection(isSet);
+  lessonMinuteWheel.showSelection(isSet);
+  lessonWheelStage.toggleAttribute('data-unset',!isSet);
+  lessonEndClear.hidden=!end;
+  lessonTimeDuration.classList.remove('is-warn');
+  if(start&&end){
+    const diff=hhmmToMin(end)-hhmmToMin(start);
+    if(diff>0){
+      const hrs=Math.floor(diff/60),mins=diff%60;
+      lessonTimeDuration.textContent='課程長度 '+(hrs?hrs+' 小時 ':'')+(mins?mins+' 分鐘':'');
+    }else{
+      lessonTimeDuration.textContent='結束時間須晚於開始時間';
+      lessonTimeDuration.classList.add('is-warn');
+    }
+  }else if(end&&!start){
+    lessonTimeDuration.textContent='請先設定開始時間';
+    lessonTimeDuration.classList.add('is-warn');
+  }else if(start){
+    lessonTimeDuration.textContent='僅設定開始時間';
+  }else{
+    lessonTimeDuration.textContent='尚未設定時間';
+  }
+  if(syncWheels)syncWheelsToActive();
+}
+function setLessonTimeTab(tab){
+  if(!lessonTimeDraft||lessonTimeDraft.active===tab)return;
+  lessonTimeDraft.active=tab;
+  lessonTimeError.textContent='';
+  renderLessonTimeUI(true);
+}
+$id('lesson-time-tabs').addEventListener('click',event=>{
+  const btn=event.target.closest('[data-time-tab]');
+  if(btn)setLessonTimeTab(btn.dataset.timeTab);
+});
+lessonEndClear.addEventListener('click',()=>{
+  if(!lessonTimeDraft)return;
+  lessonTimeDraft.end='';
+  lessonTimeError.textContent='';
+  renderLessonTimeUI(lessonTimeDraft.active==='end');
+});
 function closeLessonTime(){
   const opener=lessonTimeDraft?.opener;
   lessonTimeDraft=null;
@@ -11857,40 +12026,38 @@ function closeLessonTime(){
 }
 function openLessonTime(times,apply,opener){
   const {time,endTime}=lessonTimes(times);
-  const useWheels=touchWheelLayout();
-  lessonTimeDraft={opener,apply,useWheels};
+  lessonTimeDraft={opener,apply,start:validHHMM(time)?time:'',end:validHHMM(endTime)?endTime:'',active:'start'};
   lessonTimeError.textContent='';
   showAppDialog(lessonTimeDialog,closeLessonTime);
-  lessonStartField.reset(time,useWheels);
-  lessonEndField.reset(endTime,useWheels);
-  lessonStartField.focus();
+  renderLessonTimeUI(true);
+  pillMotion.mount(lessonTimeDialog);
+  $id('lesson-time-title').focus({preventScroll:true});
 }
 $id('lesson-time-close').addEventListener('click',closeLessonTime);
 bindWideDialog(lessonTimeDialog,closeLessonTime);
 $id('lesson-time-clear').addEventListener('click',()=>{
   if(!lessonTimeDraft)return;
-  lessonStartField.reset('',lessonTimeDraft.useWheels);
-  lessonEndField.reset('',lessonTimeDraft.useWheels);
+  lessonTimeDraft.start='';
+  lessonTimeDraft.end='';
   lessonTimeError.textContent='';
+  renderLessonTimeUI(true);
 });
 $id('lesson-time-form').addEventListener('submit',event=>{
   event.preventDefault();
   if(!lessonTimeDraft)return;
-  const time=lessonStartField.read(),endTime=lessonEndField.read();
-  let message='',field;
-  if(time===null||endTime===null){
-    message='請輸入有效時間，例如 9:05 或 09:05。';
-    field=time===null?lessonStartField:lessonEndField;
-  }else if(endTime&&!time){
+  const time=lessonTimeDraft.start,endTime=lessonTimeDraft.end;
+  let message='',targetTab='';
+  if(endTime&&!time){
     message='請先設定開始時間。';
-    field=lessonStartField;
+    targetTab='start';
   }else if(endTime&&endTime<=time){
     message='結束時間必須晚於開始時間。';
-    field=lessonEndField;
+    targetTab='end';
   }
   if(message){
     lessonTimeError.textContent=message;
-    field.focus();
+    if(targetTab&&lessonTimeDraft.active!==targetTab)setLessonTimeTab(targetTab);
+    $id('lesson-hour-wheel').focus({preventScroll:true});
     return;
   }
   const {apply}=lessonTimeDraft;
@@ -12260,7 +12427,7 @@ function openDayEdit(date,id,makeup=false){
   renderDayEditConflicts();
   dayEditDate.removeAttribute('aria-invalid');
   $id('day-edit-date-error').textContent='';
-  dayEditTimeTrigger.textContent=lessonTimeLabel(times)||'未定時間';
+  ($id('day-edit-time-text')||dayEditTimeTrigger).textContent=lessonTimeLabel(times)||'未定時間';
   dayEditPanel.hidden=false;
   $id('day-edit-close').setAttribute('aria-label',makeup?'取消編輯並返回補課清單':'取消編輯並返回當日課程');
   if(makeup){
@@ -12274,7 +12441,7 @@ function openDayEdit(date,id,makeup=false){
     wideDay.setAttribute('aria-labelledby','day-edit-title');
     wideDay.scrollTop=0;
   }else showAppDialog(dayEditDialog,()=>finishDayEdit());
-  $id('day-edit-close').focus({preventScroll:true});
+  $id('day-edit-title').focus({preventScroll:true});
 }
 function reportMissingDayEditLesson(){
   finishDayEdit();
@@ -12352,7 +12519,7 @@ dayEditTimeTrigger.addEventListener('click',()=>{
   if(!dayEditDraft)return;
   openLessonTime(dayEditDraft.times,times=>{
     dayEditDraft.times=times;
-    dayEditTimeTrigger.textContent=lessonTimeLabel(times)||'未定時間';
+    ($id('day-edit-time-text')||dayEditTimeTrigger).textContent=lessonTimeLabel(times)||'未定時間';
     renderDayEditConflicts();
   },dayEditTimeTrigger);
 });
@@ -13116,11 +13283,13 @@ function renderDayPanel(){
   </details>`:'';
 
   const taskFocus=todayTaskView?.root.contains(document.activeElement)?document.activeElement:null;
-  const lessonHeading=`${onToday?'':'<h3 class="day-panel-title">當日課程</h3>'}
-      ${dayTotal?`<div class="lesson-progress">
+  const lessonHeading=onToday
+    ? (dayTotal?`<div class="lesson-progress">
         <p class="lesson-progress-caption" role="status">已完成 ${dayDone}／${dayTotal} 堂</p>
-        <progress class="lesson-progress-bar" aria-label="${onToday?'今日':'當日'}課堂進度" max="${dayTotal}" value="${dayDone}"></progress>
-      </div>`:`<p class="lesson-progress-caption">${onToday?'今天沒有排課。':'這天還沒有課堂。'}</p>`}`;
+        <progress class="lesson-progress-bar" aria-label="今日課堂進度" max="${dayTotal}" value="${dayDone}"></progress>
+      </div>`:`<p class="lesson-progress-caption">今天沒有排課。</p>`)
+    : `<div class="day-panel-head-row"><h3 class="day-panel-title">當日課程</h3>`+
+      (dayTotal?`<p class="lesson-progress-caption" role="status">已完成 ${dayDone} / ${dayTotal} 堂</p>`:`<p class="lesson-progress-caption">這天還沒有課堂。</p>`)+`</div>`;
   const lessons=`<section class="day-panel-section day-panel-main">
       ${onToday&&pending.length?'':lessonHeading}
       ${pending.length?`<div class="day-course-list day-lesson-list">
@@ -19877,7 +20046,7 @@ globalSearch=(()=>{
     knowledge:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="6" cy="7.5" r="1.6"/><circle cx="18" cy="7.5" r="1.6"/><circle cx="6" cy="16.5" r="1.6"/><circle cx="18" cy="16.5" r="1.6"/></svg>'
   };
   let visibleItems=[],target=null,opener=null,savedScroll=0,selectedKey='',previousMarkup='';
-  let activeIndex=-1,debounceTimer=0,lastRawInput='';
+  let activeIndex=-1,debounceTimer=0,lastRawInput='',showAllActions=false;
   const expandedLimits=new Map();
   const normalized=value=>String(value??'').normalize('NFKC').toLocaleLowerCase('zh-Hant').replace(/\s+/g,' ').trim();
   const compact=value=>normalized(value).replace(/\s/g,'');
@@ -19886,42 +20055,42 @@ globalSearch=(()=>{
 
   function buildCommands(){
     const brief=studyRoom.todayReviewBrief?.()||{due:0,active:false};
-    const reviewDetail=brief.active?'接續進行中的今日複習':brief.due>0?`今日有 ${brief.due} 題到期複習`:'目前無到期題 · 前往今日備考';
+    const reviewHint=brief.active?'進行中':brief.due>0?`${brief.due} 題到期`:'';
     return [
-      {kind:'action',id:'cmd-review',badge:BADGE_ICONS.review,title:'開始／接續今日複習',detail:reviewDetail,terms:['review','study','due','複習','到期','備考','繼續'],run:()=>{
+      {kind:'action',primary:true,id:'cmd-review',badge:BADGE_ICONS.review,title:'今日複習',detail:'',hint:reviewHint,terms:['review','study','due','複習','到期','備考','繼續','開始','接續今日複習'],run:()=>{
         if(brief.active||brief.due>0){studyRoom.resumeTodayReview();}
         else{if(isMobile())mobileTab('day');else setWidePage('today');openTodayDetail('study');}
       }},
-      {kind:'action',id:'cmd-schedule',badge:BADGE_ICONS.plus,title:'快速排課',detail:'開啟行事曆排課視窗',terms:['schedule','add lesson','排課','安排課程','行事曆'],run:()=>{
+      {kind:'action',primary:true,id:'cmd-schedule',badge:BADGE_ICONS.plus,title:'快速排課',detail:'',terms:['schedule','add lesson','排課','安排課程','行事曆'],run:()=>{
         if(isMobile())mobileTab('cal');else setWidePage('calendar');
         openCalendarSchedule();
       }},
-      {kind:'action',id:'cmd-add-course',badge:BADGE_ICONS.plus,title:'新增課程',detail:'建立新科目與堂數',terms:['new course','add course','新增課程','建立課程','科目'],run:()=>{
+      {kind:'action',primary:true,id:'cmd-add-course',badge:BADGE_ICONS.plus,title:'新增課程',detail:'',terms:['new course','add course','新增課程','建立課程','科目'],run:()=>{
         if(isMobile())openPhoneCourse('manual');else openWideCourse(null,'add');
       }},
-      {kind:'page',id:'cmd-today',badge:BADGE_ICONS.today,title:'開啟今日',detail:'今日總覽與待辦清單',terms:['today','day','今日','今天'],run:()=>{
-        if(isMobile())mobileTab('day');else setWidePage('today');
-        openTodayDetail('');
-      }},
-      {kind:'page',id:'cmd-weekly',badge:BADGE_ICONS.ring,title:'開啟本週回顧',detail:'Goal Rings 與每週統計',terms:['weekly','week','goal','rings','本週回顧','週統計'],run:()=>{
+      {kind:'page',primary:true,id:'cmd-weekly',badge:BADGE_ICONS.ring,title:'本週回顧',detail:'',terms:['weekly','week','goal','rings','本週回顧','週統計','開啟本週回顧'],run:()=>{
         if(isMobile())mobileTab('day');else setWidePage('today');
         openTodayDetail('weekly');
       }},
-      {kind:'page',id:'cmd-calendar',badge:BADGE_ICONS.cal,title:'開啟行事曆',detail:'月／週課表檢視',terms:['calendar','cal','month','week','行事曆','課表'],run:()=>{
+      {kind:'page',primary:false,id:'cmd-today',badge:BADGE_ICONS.today,title:'今日',detail:'',terms:['today','day','今日','今天','開啟今日','待辦'],run:()=>{
+        if(isMobile())mobileTab('day');else setWidePage('today');
+        openTodayDetail('');
+      }},
+      {kind:'page',primary:false,id:'cmd-calendar',badge:BADGE_ICONS.cal,title:'行事曆',detail:'',terms:['calendar','cal','month','week','行事曆','課表','開啟行事曆'],run:()=>{
         if(isMobile())mobileTab('cal');else setWidePage('calendar');
       }},
-      {kind:'page',id:'cmd-courses',badge:BADGE_ICONS.course,title:'開啟我的課程',detail:'課程進度與詳情',terms:['courses','course','我的課程','課程列表'],run:()=>{
+      {kind:'page',primary:false,id:'cmd-courses',badge:BADGE_ICONS.course,title:'我的課程',detail:'',terms:['courses','course','我的課程','課程列表','開啟我的課程'],run:()=>{
         if(isMobile())mobileTab('course');else setWidePage('courses');
       }},
-      {kind:'page',id:'cmd-study',badge:BADGE_ICONS.study,title:'開啟學習室',detail:'知識庫與考古題總覽',terms:['study','room','學習室','練習'],run:()=>{
+      {kind:'page',primary:false,id:'cmd-study',badge:BADGE_ICONS.study,title:'學習室',detail:'',terms:['study','room','學習室','練習','開啟學習室'],run:()=>{
         openTodayPractice();
         studyRoom.openStudyMode('overview');
       }},
-      {kind:'page',id:'cmd-papers',badge:BADGE_ICONS.paper,title:'開啟考古題',detail:'歷屆試卷與模擬考',terms:['paper','papers','exam','考古題','試卷','模擬考'],run:()=>{
+      {kind:'page',primary:false,id:'cmd-papers',badge:BADGE_ICONS.paper,title:'考古題',detail:'',terms:['paper','papers','exam','考古題','試卷','模擬考','開啟考古題'],run:()=>{
         openTodayPractice();
         studyRoom.openStudyMode('papers');
       }},
-      {kind:'page',id:'cmd-knowledge',badge:BADGE_ICONS.knowledge,title:'開啟知識庫',detail:'依科目與章節瀏覽',terms:['knowledge','library','知識庫','章節'],run:()=>{
+      {kind:'page',primary:false,id:'cmd-knowledge',badge:BADGE_ICONS.knowledge,title:'知識庫',detail:'',terms:['knowledge','library','知識庫','章節','開啟知識庫'],run:()=>{
         openTodayPractice();
         studyRoom.openStudyMode('knowledge');
       }}
@@ -20008,14 +20177,14 @@ globalSearch=(()=>{
     const prevKey=restoreKey||(activeIndex>=0&&visibleItems[activeIndex]?.key)||'';
     let grouped=[],totalMatches=0,summary='';
     if(!tokens.length){
-      const actions=cmds.filter(c=>c.kind==='action').map(item=>({...item,key:resultKey(item)}));
-      const pages=cmds.filter(c=>c.kind==='page').map(item=>({...item,key:resultKey(item)}));
+      const primary=cmds.filter(c=>c.primary).map(item=>({...item,key:resultKey(item)}));
+      const secondary=cmds.filter(c=>!c.primary).map(item=>({...item,key:resultKey(item)}));
       grouped=[
-        {kind:'action',label:'快捷操作',items:actions,total:actions.length},
-        {kind:'page',label:'前往頁面',items:pages,total:pages.length}
+        {kind:'quick',label:'快捷操作',items:showAllActions?[...primary,...secondary]:primary,total:cmds.length,
+          toggleAll:true,hiddenCount:secondary.length}
       ];
-      totalMatches=actions.length+pages.length;
-      summary='快捷操作與導覽';
+      totalMatches=showAllActions?cmds.length:primary.length;
+      summary=showAllActions?`所有操作（${cmds.length} 項）`:'快捷操作';
     }else{
       const matches=item=>{
         const fields=[item.title,item.detail,...(item.terms||[])].map(compact);
@@ -20057,10 +20226,13 @@ globalSearch=(()=>{
           `<span class="cmd-item-badge" aria-hidden="true">${item.badge||''}</span>`+
           `<span class="cmd-item-copy"><span class="cmd-item-title">${esc(item.title)}</span>`+
           (detailText?`<span class="cmd-item-detail">${esc(detailText)}</span>`:'')+`</span>`+
+          (item.hint?`<span class="cmd-item-hint">${esc(item.hint)}</span>`:'')+
           `</div></li>`;
       }).join('');
       const rem=g.total-g.items.length;
-      const moreBtn=rem>0?`<button type="button" class="cmd-more-btn" data-global-expand="${g.kind}">顯示更多（另有 ${rem} 筆）</button>`:'';
+      const moreBtn=g.toggleAll
+        ?`<button type="button" class="cmd-more-btn" id="cmd-all-actions-toggle" data-cmd-toggle-all aria-expanded="${showAllActions}">${showAllActions?'收合其他操作':`所有操作（另有 ${g.hiddenCount} 項）`}</button>`
+        :rem>0?`<button type="button" class="cmd-more-btn" data-global-expand="${g.kind}">顯示更多（另有 ${rem} 筆）</button>`:'';
       const headLabel=tokens.length?`${g.label}<span>${g.total}</span>`:g.label;
       return `<section class="global-search-group"><h3>${headLabel}</h3><ul>${rows}</ul>${moreBtn}</section>`;
     }).join(''):`<div class="cmd-empty"><strong>找不到符合「${esc(input.value.trim())}」的結果</strong><span>試試課程名稱、第 N 堂、考古題或指令關鍵字</span></div>`;
@@ -20086,6 +20258,7 @@ globalSearch=(()=>{
     if(top&&!(top===wideDay&&wideDay.dataset.stage==='detail'&&target?.kind==='lesson'))return;
     if(!accountPanel.hidden)closeAccountPanel(false);
     opener=document.activeElement;
+    if(!restoreResult)showAllActions=false;
     showAppDialog(dialog,close);
     previousMarkup='';
     refresh(restoreResult?selectedKey:'');
@@ -20103,7 +20276,7 @@ globalSearch=(()=>{
   function reset(){
     close(false);
     input.value='';lastRawInput='';clearBtn.hidden=true;savedScroll=0;target=null;selectedKey='';
-    visibleItems=[];previousMarkup='';activeIndex=-1;expandedLimits.clear();
+    visibleItems=[];previousMarkup='';activeIndex=-1;showAllActions=false;expandedLimits.clear();
     status.textContent='';list.replaceChildren();input.removeAttribute('aria-activedescendant');
     $id('global-search-day-return').hidden=true;
     $id('global-search-study-return')?.remove();
@@ -20184,9 +20357,17 @@ globalSearch=(()=>{
     refresh();
   });
   list.addEventListener('pointerdown',event=>{
-    if(event.target.closest('[data-global-result],[data-global-expand]'))event.preventDefault();
+    if(event.target.closest('[data-global-result],[data-global-expand],[data-cmd-toggle-all]'))event.preventDefault();
   });
   list.addEventListener('click',event=>{
+    const toggleAll=event.target.closest('[data-cmd-toggle-all]');
+    if(toggleAll){
+      showAllActions=!showAllActions;
+      refresh();
+      if(!showAllActions&&activeIndex>=visibleItems.length)setActive(Math.max(0,visibleItems.length-1),false);
+      input.focus({preventScroll:true});
+      return;
+    }
     const expand=event.target.closest('[data-global-expand]');
     if(expand){
       const kind=expand.dataset.globalExpand;

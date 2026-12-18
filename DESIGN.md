@@ -304,6 +304,13 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **備份還原安全邊界（`#backup-import-dialog`）**：接入 V1.4.3 `data-course-glass` 霧面玻璃（`28px` 圓角、不套用 5 MB 題庫限制、維持單檔還原），於預覽區顯示還原資料摘要與「`先匯出目前資料`」提醒；確認還原改採「前置檢查 → 寫入課表 → 延後同步寫入學習資料（失敗自動復原原課表並驗證）→ 雙重成功後才提交記憶體與雲端同步」流程，若復原本身亦失敗則鎖定盲目重試並露出安全匯出入口。
 - **D.2 局部視覺與邊界修正**：不更動全站 V1.4.3 材質 Token，僅微調 `#study-batch` 狀態卡／清單襯底與淺色手機 `#study-batch-body` 閱讀層提升可讀性；於 `#study-batch` 與 `#backup-import-dialog` 內將 `#toast-container` 上移至 `bottom: calc(108px + env(safe-area-inset-bottom, 0px))` 徹底避讓底部操作列；補齊知識庫目標章節刪除檢查與背景資料異動暫停確認。
 
+### V1.8-R.1 Real Device Refinement（iPhone 實機四項精修）
+
+- **編輯課堂表單與日期欄（`#day-edit-dialog`、`#reschedule-dialog`）**：以 `.date-field` 與全站 `input[type=date]` 尺寸收斂修正 iOS Safari 原生日期欄右側溢出，`#day-edit-form` 採單欄 `minmax(0, 1fr)` 使日期、時間、內容、學習室科目與章節左右邊界完全齊平（`0px` 差），日期與時間皆配低調右箭頭；移除關閉鈕觸控焦點框（保留 `:focus-visible`）並統一接入 V1.4.3 霧面玻璃。
+- **當日課程內外三基準對齊（`#panel-r`）**：以共用變數（`--day-card-pad`、`--day-check-col`、`--day-dot-col`、`--day-col-gap`）建立外側邊、科目色點與文字三條垂直基準線（`0px` 差）；「當日課程」靠左與「已完成 X / Y 堂」同列靠右，提醒事項卡片保留前置留白對齊色點與文字（不加虛假勾選鈕），課程分隔線不橫跨勾選區，關閉 `×` 收斂為中性樣式。
+- **時間設定 Single Active Picker（`#lesson-time-dialog`，方案 A）**：改採置中 V1.4.3 霧面玻璃單一滾輪設計（手機／iPad／桌面共用）：右上角中性 `×`、重用 `pillMotion` 之開始／結束摘要滑動膠囊（獨立草稿、`tabular-nums`、切換不覆寫且未設定結束不自動寫入 `00:00`）、單一 5 列小時／分鐘滾輪配連續水平 Mist Teal 選定帶與自然漸淡遮罩、真實課程長度與獨立「清除結束時間」，完整保留 `00:00` 有效時間語意與既有驗證規則。
+- **Command Palette Compact Frosted Search（`#global-search-dialog`）**：正式接入 V1.4.3 霧面玻璃（實測真實透色）並改採 `height: fit-content` 使空搜尋依預設 4 項單行快捷操作（`今日複習`、`快速排課`、`新增課程`、`本週回顧`）自然收縮；其餘 6 項收納於原面板「所有操作（另有 6 項）」可展開／收合並保護 `aria-activedescendant`；縮短提示為「搜尋或輸入指令…」，手機上限 `75dvh` 並依 `--keyboard-viewport-height` 避讓軟鍵盤，完整保留全部 10 項直接搜尋與 V1.8-C.2／C.3 防護機制。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
