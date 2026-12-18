@@ -6284,7 +6284,7 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 }
 @media (max-width:767px){
   #panel-r .today-reminders-open{width:100%;}
-  #panel-r .today-modular[data-detail] :is(.today-summary-grid,.today-reminders-open){display:none;}
+  #panel-r .today-modular[data-detail] :is(.time-ring-section,.today-summary-grid,.today-reminders-open){display:none;}
 }
 @media (min-width:768px) and (max-width:1259px){
   .today-summary-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
@@ -6446,7 +6446,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -6483,7 +6483,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   #global-search-dialog[data-course-glass][data-app-dialog]{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -6829,6 +6829,188 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 #study-room .paper-archive-heading{margin-block:0 var(--sp-3);}
 #paper-query{min-block-size:44px;border-radius:var(--r-pill);border-color:var(--border-lt);box-shadow:none;}
 #paper-query:focus{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+
+/* ── Cadenza V1.9-A: Time Ring Foundation (Frameless Compact + Frosted Modals) ── */
+.account-backup-note{
+  margin:var(--sp-2) 0 0;font-size:var(--ui-caption,.8125rem);line-height:1.4;color:var(--text-3);
+}
+.time-ring-section{
+  --tr-unit:var(--sp-2,8px);
+  background:transparent;border:0;box-shadow:none;padding:0;
+  margin-block-end:calc(var(--form-section-gap,32px) - var(--today-gap,14px));
+  min-inline-size:0;max-inline-size:29rem;position:relative;
+}
+.time-ring-compact{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  gap:calc(var(--tr-unit) * 2);min-inline-size:0;
+}
+.time-ring-trigger{
+  appearance:none;background:transparent;border:0;padding:0;margin:0;
+  display:grid;place-items:center;inline-size:118px;block-size:118px;flex:none;
+  border-radius:50%;cursor:pointer;color:var(--text);
+  transition:transform var(--motion-release-dur,.18s) var(--motion-spring,ease);
+}
+.time-ring-trigger:active{transform:scale(.975);}
+.time-ring-trigger:focus-visible{outline:2px solid var(--ui-focus);outline-offset:4px;}
+.time-ring-svg{display:block;inline-size:100%;block-size:100%;}
+.time-ring-svg text{font-family:var(--sans);font-variant-numeric:tabular-nums;}
+.time-ring-info{
+  display:grid;gap:var(--tr-unit);min-inline-size:0;align-content:center;
+}
+.time-ring-info-top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:var(--tr-unit);min-inline-size:0;
+}
+.time-ring-meta-stack{display:grid;gap:3px;min-inline-size:0;}
+.time-ring-primary-line{
+  display:flex;align-items:center;gap:6px;min-inline-size:0;
+  font-size:var(--ui-list,.9375rem);font-weight:var(--ui-bold,600);color:var(--text);
+  line-height:1.35;
+}
+.time-ring-primary-text{
+  min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.time-ring-elapsed-compact{
+  font-size:1.375rem;font-weight:var(--ui-bold,700);line-height:1.18;letter-spacing:-.01em;
+  color:var(--text);font-variant-numeric:tabular-nums;
+}
+.time-ring-sub-line{
+  display:flex;align-items:center;gap:6px;min-inline-size:0;
+  font-size:var(--ui-caption,.8125rem);color:var(--text-2);line-height:1.4;
+}
+.time-ring-sub-text{
+  min-inline-size:0;overflow-wrap:anywhere;
+}
+.time-ring-state-dot{
+  inline-size:7px;block-size:7px;border-radius:50%;flex:none;background:var(--text-3);
+}
+.time-ring-state-dot.is-running{background:var(--brand-accent);}
+.time-ring-state-dot.is-paused{background:var(--text-2);}
+.time-ring-state-dot.is-warn{background:var(--warn-c,#9A6518);}
+.time-ring-state-dot.is-error{background:var(--danger-c,#A33129);}
+.time-ring-subject-dot{
+  inline-size:9px;block-size:9px;border-radius:50%;flex:none;background:var(--text-3);
+}
+.time-ring-more-wrap{position:relative;flex:none;margin-block-start:-6px;margin-inline-end:-8px;}
+.time-ring-more{
+  display:inline-flex;align-items:center;justify-content:center;
+  inline-size:44px;block-size:44px;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--text-2);cursor:pointer;
+}
+.time-ring-more svg{inline-size:18px;block-size:18px;fill:currentColor;stroke:none;}
+.time-ring-more:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+.time-ring-more[aria-expanded=true]{background:var(--segment-press);color:var(--text);}
+@media(hover:hover){.time-ring-more:hover{background:var(--segment-press);color:var(--text);}}
+.time-ring-menu{
+  position:absolute;inset-block-start:calc(100% + 4px);inset-inline-end:0;z-index:20;
+  min-inline-size:164px;padding:6px;border-radius:18px;border:1px solid var(--border-lt);
+  background:var(--elevated);box-shadow:0 10px 28px rgba(21,27,32,.14);
+}
+:root[data-theme=dark] .time-ring-menu{box-shadow:0 12px 30px rgba(0,0,0,.36);}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-theme=light] .time-ring-menu{background:rgba(251,252,253,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+  :root[data-theme=dark] .time-ring-menu{background:rgba(41,44,48,.90);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+}
+.time-ring-menu[hidden]{display:none;}
+.time-ring-menu-item{
+  display:flex;align-items:center;inline-size:100%;min-block-size:44px;padding:8px 14px;
+  border:0;border-radius:12px;background:transparent;color:var(--text);font:inherit;
+  font-size:var(--ui-label,.875rem);font-weight:500;text-align:start;cursor:pointer;
+}
+.time-ring-menu-item:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;background:var(--segment-press);}
+@media(hover:hover){.time-ring-menu-item:hover{background:var(--segment-press);}}
+.time-ring-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--tr-unit);margin-block-start:4px;
+}
+.time-ring-actions .btn{
+  min-block-size:44px;border-radius:var(--r-pill);padding-inline:18px;
+}
+@media (max-width:359px){
+  .time-ring-compact{gap:12px;}
+  .time-ring-trigger{inline-size:112px;block-size:112px;}
+  .time-ring-elapsed-compact{font-size:1.2rem;}
+  .time-ring-actions .btn{padding-inline:14px;}
+}
+
+/* ── Time Ring Dialogs (V1.4.3 Frosted Glass + V1.8-R.2 1:2:4 Proportional Spacing) ── */
+#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog{
+  --form-unit:var(--sp-2,8px);
+  --form-label-gap:var(--form-unit);
+  --form-field-gap:calc(var(--form-unit) * 2);
+  --form-section-gap:calc(var(--form-unit) * 4);
+  width:min(420px,calc(100% - 32px));
+  max-height:min(88dvh,720px);
+  padding:clamp(18px,3vw,24px);
+}
+#time-ring-subject-dialog .makeup-head,
+#time-ring-focus-dialog .makeup-head,
+#time-ring-goal-dialog .makeup-head{
+  margin-block-end:var(--form-field-gap);
+}
+#time-ring-subject-title:focus:not(:focus-visible),
+#time-ring-focus-title:focus:not(:focus-visible),
+#time-ring-goal-title:focus:not(:focus-visible){outline:none;}
+.tr-form{display:grid;gap:var(--form-field-gap);}
+.tr-field-group{display:grid;gap:var(--form-label-gap);min-inline-size:0;}
+.tr-field-group label{font-size:var(--ui-label,.875rem);font-weight:var(--ui-bold,600);color:var(--text-2);margin:0;}
+.tr-subject-preview{
+  display:inline-flex;align-items:center;gap:8px;min-block-size:36px;padding:6px 12px;
+  border-radius:var(--r-pill);background:var(--sunken);color:var(--text);
+  font-size:var(--ui-label,.875rem);font-weight:500;max-inline-size:100%;min-inline-size:0;
+}
+.tr-subject-preview-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0;}
+.tr-hint{margin:0;font-size:var(--ui-caption,.8125rem);color:var(--text-2);line-height:1.45;}
+.tr-error{margin:0;font-size:var(--ui-caption,.8125rem);color:var(--danger-c);line-height:1.4;}
+.tr-error:empty{display:none;}
+.tr-dialog-actions{
+  display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--form-label-gap);
+  margin-block-start:var(--form-section-gap);
+}
+.tr-dialog-actions .btn{min-block-size:44px;border-radius:var(--r-pill);padding-inline:18px;}
+
+/* Focus Learning Modal */
+.tr-focus-body{display:grid;justify-items:center;gap:var(--form-field-gap);text-align:center;min-inline-size:0;inline-size:100%;}
+.tr-focus-subject{
+  display:inline-flex;align-items:center;gap:8px;max-inline-size:100%;min-inline-size:0;overflow:hidden;
+  padding:6px 14px;border-radius:var(--r-pill);background:var(--sunken);
+  font-size:var(--ui-label,.875rem);font-weight:var(--ui-bold,600);color:var(--text);
+}
+.tr-focus-subject-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0;}
+.tr-focus-ring-wrap{inline-size:min(220px,64vw);block-size:min(220px,64vw);}
+.tr-focus-status{
+  display:inline-flex;align-items:center;gap:6px;margin:0;
+  font-size:var(--ui-label,.875rem);font-weight:600;color:var(--text-2);
+}
+.tr-focus-summary{
+  margin:0;font-size:var(--ui-caption,.8125rem);color:var(--text-2);
+  font-variant-numeric:tabular-nums;line-height:1.45;
+}
+.tr-focus-guard{
+  inline-size:100%;padding:14px 16px;border-radius:18px;
+  border:1px solid var(--border-lt);background:var(--sunken);
+  display:grid;gap:12px;text-align:start;
+}
+.tr-focus-guard[hidden]{display:none;}
+.tr-focus-guard-msg{margin:0;font-size:var(--ui-label,.875rem);color:var(--text);line-height:1.45;}
+.tr-focus-guard-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;}
+.tr-focus-guard-actions .btn{min-block-size:44px;border-radius:var(--r-pill);padding-inline:14px;}
+.tr-focus-controls{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;inline-size:100%;
+  margin-block-start:var(--form-label-gap);
+}
+.tr-focus-controls .btn{min-block-size:44px;min-inline-size:112px;border-radius:var(--r-pill);padding-inline:20px;}
+
+/* Daily Goal Modal */
+.tr-goal-preview{
+  margin:0;text-align:center;font-size:1.125rem;font-weight:var(--ui-bold,700);
+  color:var(--text);font-variant-numeric:tabular-nums;
+}
+.tr-goal-range-hint{
+  margin:0;text-align:center;font-size:var(--ui-caption,.8125rem);color:var(--text-2);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .time-ring-trigger{transition:none;}
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -7063,6 +7245,7 @@ onAuthStateChanged(auth,user=>{
                 <button type="button" class="btn" id="account-export">匯出備份</button>
                 <button type="button" class="btn" id="account-import">匯入備份</button>
               </div>
+              <p class="account-backup-note">目前備份僅含課表與學習室資料，尚未包含專注計時紀錄（僅本機儲存）。</p>
             </div>
             <button type="button" class="btn" id="account-settings">同步設定</button>
             <button type="button" class="btn" id="account-login">Google 登入同步</button>
@@ -7423,6 +7606,60 @@ onAuthStateChanged(auth,user=>{
   </form>
 </dialog>
 
+<dialog id="time-ring-subject-dialog" class="local-dialog" aria-labelledby="time-ring-subject-title">
+  <div class="makeup-head">
+    <h2 id="time-ring-subject-title" tabindex="-1">選擇學習科目</h2>
+    <button type="button" class="btn popup-close" id="time-ring-subject-close" aria-label="關閉選擇學習科目"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <form id="time-ring-subject-form" class="tr-form" novalidate>
+    <div class="tr-field-group">
+      <label for="time-ring-subject-select">本次學習科目</label>
+      <select id="time-ring-subject-select"></select>
+    </div>
+    <div class="tr-subject-preview" aria-live="polite">
+      <span class="time-ring-subject-dot" id="time-ring-subject-dot"></span>
+      <span class="tr-subject-preview-name" id="time-ring-subject-name">未分類</span>
+    </div>
+    <p class="tr-hint">開始計時後不可更換科目；如需切換，請先結束並儲存本次紀錄。</p>
+    <p id="time-ring-subject-error" class="tr-error" role="alert"></p>
+    <div class="tr-dialog-actions">
+      <button type="button" class="btn btn-sand" id="time-ring-subject-cancel">取消</button>
+      <button type="submit" class="btn btn-primary" id="time-ring-subject-start">開始學習</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="time-ring-focus-dialog" class="local-dialog" aria-labelledby="time-ring-focus-title">
+  <div class="makeup-head">
+    <h2 id="time-ring-focus-title" tabindex="-1">專注學習</h2>
+    <button type="button" class="btn popup-close" id="time-ring-focus-close" aria-label="關閉專注學習面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <div class="tr-focus-body" id="time-ring-focus-body"></div>
+</dialog>
+
+<dialog id="time-ring-goal-dialog" class="local-dialog" aria-labelledby="time-ring-goal-title">
+  <div class="makeup-head">
+    <h2 id="time-ring-goal-title" tabindex="-1">每日學習目標</h2>
+    <button type="button" class="btn popup-close" id="time-ring-goal-close" aria-label="關閉每日學習目標"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <form id="time-ring-goal-form" class="tr-form" novalidate>
+    <p class="tr-goal-preview" id="time-ring-goal-preview" aria-live="polite">每日目標 2 小時 00 分</p>
+    <div class="time-wheel-headers" aria-hidden="true"><span>小時</span><span>分鐘</span></div>
+    <div class="time-wheel-stage" id="time-ring-goal-stage">
+      <div class="time-wheel-band" aria-hidden="true"></div>
+      <span class="time-wheel-colon" aria-hidden="true">:</span>
+      <div id="time-ring-goal-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="目標小時"></div>
+      <div id="time-ring-goal-min-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="目標分鐘"></div>
+    </div>
+    <p class="tr-goal-range-hint">支援 30 分鐘至 12 小時（每 15 分鐘一階），超過目標仍可繼續計時。</p>
+    <p id="time-ring-goal-error" class="tr-error" role="alert"></p>
+    <div class="tr-dialog-actions">
+      <button type="button" class="btn btn-sand" id="time-ring-goal-disable">關閉目標</button>
+      <button type="submit" class="btn btn-primary" id="time-ring-goal-save">儲存目標</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="calendar-jump" class="local-dialog" aria-labelledby="calendar-jump-title">
   <div class="makeup-head"><h2 id="calendar-jump-title">選擇年月</h2><button type="button" class="btn popup-close" data-local-close aria-label="關閉年月選擇"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
   <form id="calendar-jump-form">
@@ -7488,6 +7725,7 @@ onAuthStateChanged(auth,user=>{
     <p id="backup-scope-summary" class="study-meta"></p>
     <p>匯入會覆蓋現有課程、課表和備忘錄，已登入時也會同步到雲端。建議還原前先匯出目前資料作為備份。</p>
     <p id="backup-learning-note" hidden>此備份也會覆蓋本機知識庫及練習進度。</p>
+    <p class="account-backup-note">注意：目前備份與還原尚未包含專注計時（Time Ring）紀錄，計時資料仍保留於本機。</p>
     <div style="margin-top:8px;"><button type="button" class="btn btn-sand" id="backup-export-first">先匯出目前資料</button></div>
   </div>
   <div class="day-schedule-actions dialog-actions">
@@ -8538,6 +8776,7 @@ window.onFirebaseLogin=function(user){
   reconcileBackupRecovery('uid:'+user.uid);
   scheduleSearchLoading=true;
   studyRoom.switchAccount(user.uid);
+  timeRing?.switchOwner('uid:'+user.uid);
   document.getElementById('account-login').hidden=true;
   const accountPhoto=document.getElementById('account-photo');
   accountPhoto.hidden=!user.photoURL;
@@ -8586,6 +8825,7 @@ window.onFirebaseLogin=function(user){
 window.onFirebaseLogout=function(){
   scheduleSearchLoading=false;
   studyRoom.switchAccount(null);
+  timeRing?.switchOwner('guest');
   document.getElementById('account-login').hidden=false;
   document.getElementById('account-name').textContent='尚未登入';
   document.getElementById('account-photo').hidden=true;
@@ -10538,7 +10778,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -13168,6 +13408,7 @@ function todayDetailHTML(details){
 }
 function todayModularHTML(details,pending){
   return `<div class="today-modular" id="today-modular" ${pending?'data-pending-lessons':''}>
+    <section id="today-time-ring" class="time-ring-section" aria-label="今日專注學習"></section>
     <div class="today-summary-grid" role="group" aria-label="今日摘要">
       ${Object.entries(todayModules).map(([key,title])=>`<button type="button" class="today-tile" data-today-open="${key}" aria-expanded="false" aria-controls="today-detail-${key}">
         <span class="today-tile-head"><span class="today-tile-title">${title}</span>${todayChevron}</span>
@@ -13388,6 +13629,7 @@ function renderDayPanel(){
   refreshStudyBrief();
   refreshWeeklyReview();
   todayTaskView?.mount(taskFocus);
+  timeRing?.renderToday();
   if(onToday&&replacedFocus&&document.activeElement===document.body){
     const equivalent=active.id&&$id(active.id);
     const tile=active.dataset.todayOpen&&el.querySelector(`[data-today-open="${active.dataset.todayOpen}"]`);
@@ -20532,6 +20774,1262 @@ window.addEventListener('pageshow',updateStudyReviewDay);
     requestAnimationFrame(()=>event.target.querySelectorAll(selector).forEach(size));
   });
 }
+
+// ── Cadenza V1.9-A: Time Ring Foundation ──────────────────────────
+const timeRing=(()=>{
+  const SCHEMA_VERSION=1;
+  const KEY_PREFIX='cadenza-time-ring-v1:';
+  const LOCK_PREFIX='cadenza-time-ring-v1:lock:';
+  const STUDY_COLORS=['#7a8c6e','#6b8fa8','#c4924a','#5a7a8a','#9e7b8a'];
+  const UNCATEGORIZED={id:'uncategorized',source:'none',name:'未分類',color:'#8B949E'};
+  const TAB_ID='tab-'+Math.random().toString(36).slice(2,10)+'-'+Date.now().toString(36);
+  const MIN_GOAL_MIN=30;
+  const MAX_GOAL_MIN=720;
+  const SHORT_SESSION_MS=60000;
+  const BACKWARD_ANOMALY_MS=60000;
+
+  let _clockFn=null;
+  const nowMs=()=>_clockFn?Number(_clockFn()):Date.now();
+  const dateKeyOf=ms=>localDateKey(new Date(ms));
+  const tzOffsetOf=ms=>new Date(ms).getTimezoneOffset();
+  const timeZoneName=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'local';}catch{return 'local';}};
+  const makeSessionId=()=>{
+    try{if(crypto?.randomUUID)return 'tr-'+crypto.randomUUID();}catch{}
+    return 'tr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  };
+  const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const storageKey=owner=>KEY_PREFIX+owner;
+  const lockKey=owner=>LOCK_PREFIX+owner;
+  const currentOwnerId=()=>window._fbUser?.uid?'uid:'+window._fbUser.uid:'guest';
+
+  function freshDoc(owner){
+    return {
+      schemaVersion:SCHEMA_VERSION,
+      owner,
+      updatedAt:nowMs(),
+      lastSubjectId:null,
+      dailyGoal:{enabled:false,minutes:null,updatedAt:null},
+      goalHistory:[],
+      activeSession:null,
+      sessions:[]
+    };
+  }
+
+  function formatHM(ms){
+    const totalMin=Math.floor(Math.max(0,ms)/60000);
+    const h=Math.floor(totalMin/60);
+    const m=totalMin%60;
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  }
+  function formatHMS(ms){
+    const totalSec=Math.floor(Math.max(0,ms)/1000);
+    const h=Math.floor(totalSec/3600);
+    const m=Math.floor((totalSec%3600)/60);
+    const s=totalSec%60;
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+  function formatGoalLabel(minutes){
+    if(!Number.isFinite(minutes)||minutes<=0)return '未設定';
+    const h=Math.floor(minutes/60);
+    const m=minutes%60;
+    if(h>0&&m>0)return `${h}小時 ${m}分`;
+    if(h>0)return `${h}小時`;
+    return `${m}分鐘`;
+  }
+  function formatRemainingLabel(ms){
+    const totalMin=Math.ceil(Math.max(0,ms)/60000);
+    if(totalMin<=0)return '已達今日目標';
+    const h=Math.floor(totalMin/60);
+    const m=totalMin%60;
+    if(h>0&&m>0)return `還差 ${h}小時 ${m}分`;
+    if(h>0)return `還差 ${h}小時`;
+    return `還差 ${m}分鐘`;
+  }
+
+  // Split valid active segments across local calendar midnights.
+  function splitSegmentsByLocalDate(segments,refNow){
+    const map={};
+    if(!Array.isArray(segments))return map;
+    for(const seg of segments){
+      if(!isObj(seg))continue;
+      const s=Number(seg.startMs);
+      const e=(seg.endMs===null||seg.endMs===undefined)?refNow:Number(seg.endMs);
+      if(!Number.isFinite(s)||!Number.isFinite(e)||e<=s)continue;
+      let cursor=s;
+      let guard=0;
+      while(cursor<e&&guard<366){
+        guard++;
+        const d=new Date(cursor);
+        const key=localDateKey(d);
+        let nextMid=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0,0).getTime();
+        if(!Number.isFinite(nextMid)||nextMid<=cursor)nextMid=cursor+86400000;
+        const sliceEnd=Math.min(e,nextMid);
+        map[key]=(map[key]||0)+(sliceEnd-cursor);
+        cursor=sliceEnd;
+      }
+    }
+    return map;
+  }
+
+  function computeActiveMs(segments,refNow){
+    if(!Array.isArray(segments))return 0;
+    let total=0;
+    for(const seg of segments){
+      if(!isObj(seg))continue;
+      const s=Number(seg.startMs);
+      const e=(seg.endMs===null||seg.endMs===undefined)?refNow:Number(seg.endMs);
+      if(!Number.isFinite(s)||!Number.isFinite(e)||e<=s)continue;
+      total+=(e-s);
+    }
+    return total;
+  }
+
+  function sanitizeSessions(list){
+    if(!Array.isArray(list))return [];
+    const seen=new Set();
+    const out=[];
+    for(const item of list){
+      if(!isObj(item)||typeof item.id!=='string'||!item.id||seen.has(item.id))continue;
+      if(!Number.isFinite(item.activeMs)||item.activeMs<=0)continue;
+      seen.add(item.id);
+      const cleanBreakdown={};
+      if(isObj(item.dailyBreakdown)){
+        for(const [k,v] of Object.entries(item.dailyBreakdown)){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(v)&&v>0&&v<=86400000){
+            cleanBreakdown[k]=v;
+          }
+        }
+      }
+      out.push({...item,dailyBreakdown:cleanBreakdown});
+    }
+    return out;
+  }
+
+  function sanitizeActiveSession(raw,owner){
+    if(!isObj(raw)||typeof raw.id!=='string'||!raw.id)return null;
+    if(raw.owner&&raw.owner!==owner)return null;
+    const validStatus=['running','paused','saving','recovery'].includes(raw.status)?raw.status:'recovery';
+    const segs=Array.isArray(raw.segments)?raw.segments.filter(s=>isObj(s)&&Number.isFinite(Number(s.startMs))).map(s=>({
+      startMs:Number(s.startMs),
+      endMs:(s.endMs===null||s.endMs===undefined)?null:Number(s.endMs)
+    })):[];
+    const session={
+      id:raw.id,
+      status:validStatus,
+      owner,
+      tabId:typeof raw.tabId==='string'?raw.tabId:TAB_ID,
+      subjectId:typeof raw.subjectId==='string'?raw.subjectId:UNCATEGORIZED.id,
+      subjectName:typeof raw.subjectName==='string'&&raw.subjectName?raw.subjectName:UNCATEGORIZED.name,
+      subjectColor:typeof raw.subjectColor==='string'&&raw.subjectColor?raw.subjectColor:UNCATEGORIZED.color,
+      startedAt:Number.isFinite(Number(raw.startedAt))?Number(raw.startedAt):nowMs(),
+      endedAt:Number.isFinite(Number(raw.endedAt))?Number(raw.endedAt):null,
+      segments:segs,
+      pausedMs:Number.isFinite(Number(raw.pausedMs))&&Number(raw.pausedMs)>=0?Number(raw.pausedMs):0,
+      pausedAt:Number.isFinite(Number(raw.pausedAt))?Number(raw.pausedAt):null,
+      lastKnownNowMs:Number.isFinite(Number(raw.lastKnownNowMs))?Number(raw.lastKnownNowMs):nowMs(),
+      startDateKey:typeof raw.startDateKey==='string'?raw.startDateKey:dateKeyOf(nowMs()),
+      tzOffsetMin:Number.isFinite(Number(raw.tzOffsetMin))?Number(raw.tzOffsetMin):tzOffsetOf(nowMs()),
+      timeZone:typeof raw.timeZone==='string'?raw.timeZone:timeZoneName(),
+      note:typeof raw.note==='string'?raw.note:'',
+      createdAt:Number.isFinite(Number(raw.createdAt))?Number(raw.createdAt):nowMs(),
+      updatedAt:Number.isFinite(Number(raw.updatedAt))?Number(raw.updatedAt):nowMs(),
+      recoveryReason:typeof raw.recoveryReason==='string'?raw.recoveryReason:null,
+      saveError:typeof raw.saveError==='string'?raw.saveError:null
+    };
+    // Detect clock backward anomaly on running session
+    const curNow=nowMs();
+    if(session.status==='running'){
+      const lastSeg=session.segments[session.segments.length-1];
+      if(!lastSeg||lastSeg.endMs!==null){
+        session.status='recovery';
+        session.recoveryReason='偵測到不完整的計時區段，請確認是否儲存或捨棄';
+      }else if(curNow<lastSeg.startMs-BACKWARD_ANOMALY_MS||curNow<session.lastKnownNowMs-BACKWARD_ANOMALY_MS){
+        session.status='recovery';
+        session.recoveryReason='偵測到系統時間異常倒退，已暫停累計以保護紀錄';
+      }
+    }
+    return session;
+  }
+
+  function loadDoc(owner){
+    let raw=null;
+    try{raw=localStorage.getItem(storageKey(owner));}catch{return freshDoc(owner);}
+    if(!raw)return freshDoc(owner);
+    try{
+      const parsed=JSON.parse(raw);
+      if(!isObj(parsed)||parsed.schemaVersion!==SCHEMA_VERSION||(parsed.owner&&parsed.owner!==owner)){
+        const rec=freshDoc(owner);
+        rec.activeSession={
+          id:makeSessionId(),
+          status:'recovery',
+          owner,
+          tabId:TAB_ID,
+          subjectId:UNCATEGORIZED.id,
+          subjectName:UNCATEGORIZED.name,
+          subjectColor:UNCATEGORIZED.color,
+          startedAt:nowMs(),
+          endedAt:null,
+          segments:[],
+          pausedMs:0,
+          pausedAt:null,
+          lastKnownNowMs:nowMs(),
+          startDateKey:dateKeyOf(nowMs()),
+          tzOffsetMin:tzOffsetOf(nowMs()),
+          timeZone:timeZoneName(),
+          note:'',
+          createdAt:nowMs(),
+          updatedAt:nowMs(),
+          recoveryReason:'本機計時資料格式異常，已進入安全復原狀態',
+          saveError:null
+        };
+        return rec;
+      }
+      const goal=isObj(parsed.dailyGoal)?parsed.dailyGoal:{};
+      const goalMin=Number(goal.minutes);
+      const goalEnabled=Boolean(goal.enabled&&Number.isFinite(goalMin)&&goalMin>=MIN_GOAL_MIN&&goalMin<=MAX_GOAL_MIN);
+      return {
+        schemaVersion:SCHEMA_VERSION,
+        owner,
+        updatedAt:Number.isFinite(Number(parsed.updatedAt))?Number(parsed.updatedAt):nowMs(),
+        lastSubjectId:typeof parsed.lastSubjectId==='string'?parsed.lastSubjectId:null,
+        dailyGoal:{enabled:goalEnabled,minutes:goalEnabled?goalMin:null,updatedAt:goal.updatedAt||null},
+        goalHistory:Array.isArray(parsed.goalHistory)?parsed.goalHistory.filter(isObj):[],
+        activeSession:sanitizeActiveSession(parsed.activeSession,owner),
+        sessions:sanitizeSessions(parsed.sessions)
+      };
+    }catch{
+      const rec=freshDoc(owner);
+      rec.activeSession={
+        id:makeSessionId(),
+        status:'recovery',
+        owner,
+        tabId:TAB_ID,
+        subjectId:UNCATEGORIZED.id,
+        subjectName:UNCATEGORIZED.name,
+        subjectColor:UNCATEGORIZED.color,
+        startedAt:nowMs(),
+        endedAt:null,
+        segments:[],
+        pausedMs:0,
+        pausedAt:null,
+        lastKnownNowMs:nowMs(),
+        startDateKey:dateKeyOf(nowMs()),
+        tzOffsetMin:tzOffsetOf(nowMs()),
+        timeZone:timeZoneName(),
+        note:'',
+        createdAt:nowMs(),
+        updatedAt:nowMs(),
+        recoveryReason:'本機計時資料毀損，已進入安全復原狀態',
+        saveError:null
+      };
+      return rec;
+    }
+  }
+
+  function writeLock(owner,active){
+    try{
+      if(!active){
+        localStorage.removeItem(lockKey(owner));
+      }else{
+        localStorage.setItem(lockKey(owner),JSON.stringify({
+          tabId:TAB_ID,sessionId:active.id,status:active.status,updatedAt:nowMs()
+        }));
+      }
+    }catch{/* Best-effort cross-tab lock */}
+  }
+
+  function readDiskConflict(owner,expectedSessionId){
+    try{
+      const raw=localStorage.getItem(storageKey(owner));
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(isObj(parsed)&&isObj(parsed.activeSession)&&parsed.activeSession.id&&parsed.activeSession.id!==expectedSessionId){
+          return parsed.activeSession;
+        }
+      }
+      const lockRaw=localStorage.getItem(lockKey(owner));
+      if(lockRaw){
+        const lock=JSON.parse(lockRaw);
+        if(isObj(lock)&&lock.sessionId&&lock.sessionId!==expectedSessionId&&lock.tabId!==TAB_ID){
+          return lock;
+        }
+      }
+    }catch{}
+    return null;
+  }
+
+  function persistDoc(doc){
+    const payload=JSON.stringify({...doc,updatedAt:nowMs()});
+    localStorage.setItem(storageKey(doc.owner),payload);
+    writeLock(doc.owner,doc.activeSession);
+    return true;
+  }
+
+  let owner=currentOwnerId();
+  let state=loadDoc(owner);
+  let tickTimer=null;
+  let finishingLock=false;
+  let shortFinishConfirm=false;
+  let lastCompactStatus='';
+  const listeners=new Set();
+
+  function notifyListeners(){
+    const snap=getSummary();
+    for(const fn of listeners){try{fn(snap);}catch{}}
+  }
+
+  // ── Subject Catalog (reuses S.courses + non-duplicate studyRoom.librarySubjects) ──
+  function getSubjectCatalog(){
+    const items=[];
+    const seenNames=new Set();
+    if(Array.isArray(S?.courses)){
+      for(const c of S.courses){
+        if(!c||!c.id||!c.name)continue;
+        items.push({id:'course:'+c.id,source:'course',name:c.name,color:c.color||PALETTE[0]});
+        seenNames.add(c.name);
+      }
+    }
+    const libNames=typeof studyRoom?.librarySubjects==='function'?studyRoom.librarySubjects():[];
+    libNames.forEach((name,idx)=>{
+      if(!name||seenNames.has(name))return;
+      items.push({id:'library:'+name,source:'library',name,color:STUDY_COLORS[idx%STUDY_COLORS.length]});
+      seenNames.add(name);
+    });
+    return items;
+  }
+
+  function resolveSubjectById(id){
+    if(!id||id===UNCATEGORIZED.id)return {...UNCATEGORIZED};
+    const found=getSubjectCatalog().find(item=>item.id===id);
+    return found?{...found}:{...UNCATEGORIZED};
+  }
+
+  function defaultSubjectForStart(){
+    if(state.lastSubjectId&&state.lastSubjectId!==UNCATEGORIZED.id){
+      const found=getSubjectCatalog().find(item=>item.id===state.lastSubjectId);
+      if(found)return found;
+    }
+    return {...UNCATEGORIZED};
+  }
+
+  function getLastStudiedSubject(){
+    if(state.lastSubjectId){
+      const current=getSubjectCatalog().find(item=>item.id===state.lastSubjectId);
+      if(current)return current;
+      const hist=[...state.sessions].reverse().find(s=>s.subjectId===state.lastSubjectId);
+      if(hist)return {id:hist.subjectId,name:hist.subjectName,color:hist.subjectColor||UNCATEGORIZED.color};
+      if(state.lastSubjectId===UNCATEGORIZED.id)return {...UNCATEGORIZED};
+    }
+    const lastRec=state.sessions[state.sessions.length-1];
+    if(lastRec)return {id:lastRec.subjectId,name:lastRec.subjectName,color:lastRec.subjectColor||UNCATEGORIZED.color};
+    return null;
+  }
+
+  // ── Stats & Ring Geometry ──────────────────────────────────────
+  function getTodayStats(){
+    const now=nowMs();
+    const todayKey=dateKeyOf(now);
+    const seen=new Set();
+    let completedTodayMs=0;
+    for(const s of state.sessions){
+      if(!s||!s.id||seen.has(s.id))continue;
+      seen.add(s.id);
+      if(Number.isFinite(s.startedAt)&&s.startedAt>now+60000)continue;
+      const ms=Number(s.dailyBreakdown?.[todayKey]);
+      if(Number.isFinite(ms)&&ms>0&&ms<=86400000)completedTodayMs+=ms;
+    }
+    let activeTodayMs=0;
+    let sessionActiveMs=0;
+    const act=state.activeSession;
+    if(act){
+      const effNow=act.status==='running'?now:(act.endedAt||act.pausedAt||now);
+      sessionActiveMs=computeActiveMs(act.segments,effNow);
+      if(!seen.has(act.id)&&['running','paused','saving'].includes(act.status)){
+        const bd=splitSegmentsByLocalDate(act.segments,effNow);
+        activeTodayMs=Number(bd[todayKey])||0;
+      }
+    }
+    const todayMs=completedTodayMs+activeTodayMs;
+    const goalEnabled=Boolean(state.dailyGoal?.enabled&&Number.isFinite(state.dailyGoal.minutes)&&state.dailyGoal.minutes>=MIN_GOAL_MIN);
+    const goalMinutes=goalEnabled?state.dailyGoal.minutes:null;
+    const goalMs=goalEnabled?goalMinutes*60000:0;
+    const pct=goalEnabled&&goalMs>0?Math.round((todayMs/goalMs)*100):null;
+    const filledTicks=goalEnabled&&goalMs>0?Math.min(60,Math.round(Math.min(1,todayMs/goalMs)*60)):0;
+    const remainingMs=goalEnabled?Math.max(0,goalMs-todayMs):null;
+    const goalReached=goalEnabled&&todayMs>=goalMs;
+    return {
+      todayKey,todayMs,completedTodayMs,activeTodayMs,sessionActiveMs,
+      goalEnabled,goalMinutes,goalMs,pct,filledTicks,remainingMs,goalReached
+    };
+  }
+
+  function buildRingSvg({size,filledTicks,goalEnabled,centerPrimary,centerSecondary,ariaLabel}){
+    const vb=size==='large'?220:124;
+    const cx=vb/2,cy=vb/2;
+    const r=size==='large'?94:52;
+    const tickLen=size==='large'?14:8.5;
+    const sw=size==='large'?2.8:2.15;
+    let lines='';
+    for(let i=0;i<60;i++){
+      const a=((i/60)*360-90)*(Math.PI/180);
+      const x1=(cx+Math.cos(a)*(r-tickLen/2)).toFixed(2);
+      const y1=(cy+Math.sin(a)*(r-tickLen/2)).toFixed(2);
+      const x2=(cx+Math.cos(a)*(r+tickLen/2)).toFixed(2);
+      const y2=(cy+Math.sin(a)*(r+tickLen/2)).toFixed(2);
+      const active=goalEnabled&&i<filledTicks;
+      lines+=`<line data-tr-tick="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${active?'var(--brand-accent)':'var(--ring-track)'}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    }
+    const pSize=size==='large'?31:20;
+    const sSize=size==='large'?12.5:11;
+    const pY=size==='large'?cy-2:cy-1;
+    const sY=size==='large'?cy+22:cy+17;
+    return `<svg class="time-ring-svg" viewBox="0 0 ${vb} ${vb}" fill="none" role="img" aria-label="${esc(ariaLabel)}">${lines}<text data-tr-center-primary x="${cx}" y="${pY}" text-anchor="middle" fill="var(--text)" font-size="${pSize}" font-weight="700">${esc(centerPrimary)}</text><text data-tr-center-secondary x="${cx}" y="${sY}" text-anchor="middle" fill="${goalEnabled?'var(--brand-accent-text,var(--brand-accent))':'var(--text-2)'}" font-size="${sSize}" font-weight="600">${esc(centerSecondary)}</text></svg>`;
+  }
+
+  function updateSvgInPlace(svg,filledTicks,goalEnabled,centerPrimary,centerSecondary,ariaLabel){
+    if(!svg)return false;
+    svg.setAttribute('aria-label',ariaLabel);
+    const ticks=svg.querySelectorAll('line[data-tr-tick]');
+    if(ticks.length!==60)return false;
+    for(let i=0;i<60;i++){
+      ticks[i].setAttribute('stroke',goalEnabled&&i<filledTicks?'var(--brand-accent)':'var(--ring-track)');
+    }
+    const p=svg.querySelector('[data-tr-center-primary]');
+    const s=svg.querySelector('[data-tr-center-secondary]');
+    if(p)p.textContent=centerPrimary;
+    if(s){
+      s.textContent=centerSecondary;
+      s.setAttribute('fill',goalEnabled?'var(--brand-accent-text,var(--brand-accent))':'var(--text-2)');
+    }
+    return true;
+  }
+
+  // ── Display Refresh Timer (display only, never source of truth) ──
+  function stopTicker(){
+    if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  }
+  function syncTicker(){
+    if(state.activeSession?.status==='running'){
+      if(!tickTimer)tickTimer=setInterval(onTick,250);
+    }else{
+      stopTicker();
+    }
+  }
+  function onTick(){
+    if(state.activeSession?.status!=='running'){stopTicker();return;}
+    const cur=nowMs();
+    const act=state.activeSession;
+    const lastSeg=act.segments[act.segments.length-1];
+    if(!lastSeg||lastSeg.endMs!==null||cur<lastSeg.startMs-BACKWARD_ANOMALY_MS||cur<act.lastKnownNowMs-BACKWARD_ANOMALY_MS){
+      act.status='recovery';
+      act.recoveryReason='偵測到系統時間異常倒退，已暫停累計以保護紀錄';
+      try{persistDoc(state);}catch{}
+      stopTicker();
+      renderAll();
+      return;
+    }
+    if(cur>act.lastKnownNowMs)act.lastKnownNowMs=cur;
+    refreshLiveDisplays();
+  }
+
+  // ── Core State Transitions ─────────────────────────────────────
+  function startSession(subjectId){
+    if(state.activeSession){
+      toast({type:'warning',title:'目前已有進行中的計時',detail:'請先結束目前計時再開始新的學習',key:'tr-dup-start'});
+      return {ok:false,reason:'already_active'};
+    }
+    const conflict=readDiskConflict(owner,null);
+    if(conflict){
+      state=loadDoc(owner);
+      syncTicker();
+      renderAll();
+      toast({type:'warning',title:'其他分頁正在計時中',detail:'已同步目前進行中的計時狀態，避免重複建立紀錄',key:'tr-tab-conflict'});
+      return {ok:false,reason:'multi_tab_conflict'};
+    }
+    const subj=resolveSubjectById(subjectId);
+    const now=nowMs();
+    const nextActive={
+      id:makeSessionId(),
+      status:'running',
+      owner,
+      tabId:TAB_ID,
+      subjectId:subj.id,
+      subjectName:subj.name,
+      subjectColor:subj.color,
+      startedAt:now,
+      endedAt:null,
+      segments:[{startMs:now,endMs:null}],
+      pausedMs:0,
+      pausedAt:null,
+      lastKnownNowMs:now,
+      startDateKey:dateKeyOf(now),
+      tzOffsetMin:tzOffsetOf(now),
+      timeZone:timeZoneName(),
+      note:'',
+      createdAt:now,
+      updatedAt:now,
+      recoveryReason:null,
+      saveError:null
+    };
+    const nextDoc={...state,activeSession:nextActive,lastSubjectId:subj.id,updatedAt:now};
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({type:'error',title:'無法開始計時',detail:'本機儲存空間不足，請稍後再試',persist:true,key:'tr-start-err'});
+      return {ok:false,reason:'storage_error',error:err};
+    }
+    state=nextDoc;
+    shortFinishConfirm=false;
+    syncTicker();
+    renderAll();
+    notifyListeners();
+    return {ok:true,sessionId:nextActive.id};
+  }
+
+  function pauseSession(){
+    const act=state.activeSession;
+    if(!act||act.status!=='running')return {ok:false,reason:'not_running'};
+    const now=nowMs();
+    const lastSeg=act.segments[act.segments.length-1];
+    if(lastSeg&&lastSeg.endMs===null){
+      lastSeg.endMs=Math.max(lastSeg.startMs,now);
+    }
+    act.status='paused';
+    act.pausedAt=now;
+    act.lastKnownNowMs=Math.max(act.lastKnownNowMs,now);
+    act.updatedAt=now;
+    try{persistDoc(state);}catch{}
+    syncTicker();
+    renderAll();
+    notifyListeners();
+    return {ok:true};
+  }
+
+  function resumeSession(){
+    const act=state.activeSession;
+    if(!act||act.status!=='paused')return {ok:false,reason:'not_paused'};
+    const conflict=readDiskConflict(owner,act.id);
+    if(conflict){
+      act.status='recovery';
+      act.recoveryReason='偵測到其他分頁的計時變更，請確認狀態後再操作';
+      renderAll();
+      toast({type:'warning',title:'偵測到多分頁計時衝突',detail:'已進入安全復原狀態以保護紀錄',key:'tr-tab-conflict'});
+      return {ok:false,reason:'multi_tab_conflict'};
+    }
+    const now=nowMs();
+    if(Number.isFinite(act.pausedAt)&&now>act.pausedAt){
+      act.pausedMs+=(now-act.pausedAt);
+    }
+    act.pausedAt=null;
+    act.segments.push({startMs:now,endMs:null});
+    act.status='running';
+    act.lastKnownNowMs=Math.max(act.lastKnownNowMs,now);
+    act.updatedAt=now;
+    shortFinishConfirm=false;
+    try{persistDoc(state);}catch{}
+    syncTicker();
+    renderAll();
+    notifyListeners();
+    return {ok:true};
+  }
+
+  function freezeActiveForFinish(now){
+    const act=state.activeSession;
+    if(!act)return 0;
+    if(act.status==='running'){
+      const lastSeg=act.segments[act.segments.length-1];
+      if(lastSeg&&lastSeg.endMs===null)lastSeg.endMs=Math.max(lastSeg.startMs,now);
+      act.status='paused';
+      act.pausedAt=now;
+      act.updatedAt=now;
+    }else if(act.status==='paused'&&Number.isFinite(act.pausedAt)&&now>act.pausedAt){
+      act.pausedMs+=(now-act.pausedAt);
+      act.pausedAt=now;
+    }
+    return computeActiveMs(act.segments,now);
+  }
+
+  function commitFinish({force=false}={}){
+    if(finishingLock)return {ok:false,reason:'busy'};
+    const act=state.activeSession;
+    if(!act)return {ok:false,reason:'no_session'};
+    finishingLock=true;
+    try{
+      const now=nowMs();
+      const closedSegs=act.segments
+        .map(seg=>({startMs:seg.startMs,endMs:seg.endMs===null?Math.max(seg.startMs,now):seg.endMs}))
+        .filter(seg=>seg.endMs>seg.startMs);
+      const activeMs=computeActiveMs(closedSegs,now);
+      if(activeMs<=0){
+        const nextDoc={...state,activeSession:null,updatedAt:now};
+        try{persistDoc(nextDoc);}catch{}
+        state=nextDoc;
+        shortFinishConfirm=false;
+        syncTicker();
+        closeFocusModal();
+        renderAll();
+        notifyListeners();
+        toast({type:'info',title:'未建立學習紀錄',detail:'有效學習時間為 0，已結束計時',key:'tr-zero-discard'});
+        return {ok:true,discarded:true,reason:'zero'};
+      }
+      if(!force&&activeMs<SHORT_SESSION_MS){
+        act.segments=closedSegs;
+        act.status='paused';
+        act.pausedAt=now;
+        act.endedAt=now;
+        try{persistDoc(state);}catch{}
+        shortFinishConfirm=true;
+        syncTicker();
+        openFocusModal();
+        renderAll();
+        return {ok:false,needsShortConfirm:true,activeMs};
+      }
+      const endedAt=act.endedAt||now;
+      const dailyBreakdown=splitSegmentsByLocalDate(closedSegs,endedAt);
+      const record={
+        id:act.id,
+        owner:state.owner,
+        subjectId:act.subjectId,
+        subjectName:act.subjectName,
+        subjectColor:act.subjectColor,
+        startedAt:act.startedAt,
+        endedAt,
+        segments:closedSegs,
+        activeMs,
+        pausedMs:act.pausedMs||0,
+        dailyBreakdown,
+        startDateKey:act.startDateKey||dateKeyOf(act.startedAt),
+        endDateKey:dateKeyOf(endedAt),
+        tzOffsetMin:act.tzOffsetMin??tzOffsetOf(endedAt),
+        timeZone:act.timeZone||timeZoneName(),
+        note:act.note||'',
+        createdAt:act.createdAt||act.startedAt,
+        updatedAt:now
+      };
+      const existing=state.sessions.some(s=>s.id===record.id);
+      const nextSessions=existing?state.sessions:[...state.sessions,record];
+      const nextDoc={
+        ...state,
+        activeSession:null,
+        lastSubjectId:record.subjectId,
+        sessions:nextSessions,
+        updatedAt:now
+      };
+      try{
+        persistDoc(nextDoc);
+      }catch(err){
+        act.segments=closedSegs;
+        act.status='saving';
+        act.endedAt=endedAt;
+        act.saveError=err?.name==='QuotaExceededError'
+          ?'本機儲存空間不足，本次紀錄已暫留，請清理空間後重試。'
+          :'本機寫入失敗，本次紀錄已暫留，請稍後重試。';
+        act.updatedAt=now;
+        shortFinishConfirm=false;
+        // Best-effort persist pending saving status if possible
+        try{localStorage.setItem(storageKey(state.owner),JSON.stringify(state));}catch{}
+        syncTicker();
+        renderAll();
+        notifyListeners();
+        toast({type:'error',title:'本機儲存失敗',detail:'本次學習紀錄已暫留，可稍後重試儲存',persist:true,key:'tr-save-error'});
+        return {ok:false,reason:'save_failed',error:err};
+      }
+      state=nextDoc;
+      shortFinishConfirm=false;
+      syncTicker();
+      closeFocusModal();
+      renderAll();
+      notifyListeners();
+      toast({
+        type:'success',
+        title:'已儲存學習紀錄（本機）',
+        detail:`${record.subjectName} · ${formatHMS(record.activeMs)}`,
+        key:'tr-saved-'+record.id
+      });
+      return {ok:true,record};
+    }finally{
+      finishingLock=false;
+    }
+  }
+
+  function finishSession({force=false}={}){
+    const act=state.activeSession;
+    if(!act)return {ok:false,reason:'no_session'};
+    if(act.status==='saving')return retrySave();
+    const now=nowMs();
+    freezeActiveForFinish(now);
+    return commitFinish({force});
+  }
+
+  function retrySave(){
+    const act=state.activeSession;
+    if(!act||act.status!=='saving')return {ok:false,reason:'not_saving'};
+    return commitFinish({force:true});
+  }
+
+  function discardActiveSession(){
+    const act=state.activeSession;
+    if(!act)return {ok:false,reason:'no_session'};
+    const nextDoc={...state,activeSession:null,updatedAt:nowMs()};
+    try{persistDoc(nextDoc);}catch{}
+    state=nextDoc;
+    shortFinishConfirm=false;
+    syncTicker();
+    closeFocusModal();
+    renderAll();
+    notifyListeners();
+    toast({type:'info',title:'已捨棄本次計時紀錄',key:'tr-discarded'});
+    return {ok:true};
+  }
+
+  function setDailyGoal(enabled,minutes){
+    const now=nowMs();
+    const todayKey=dateKeyOf(now);
+    const validMin=enabled&&Number.isFinite(Number(minutes))?Math.max(MIN_GOAL_MIN,Math.min(MAX_GOAL_MIN,Math.round(Number(minutes)))):null;
+    const nextGoal={enabled:Boolean(enabled&&validMin),minutes:validMin,updatedAt:now};
+    const nextHistory=[...(state.goalHistory||[])];
+    const idx=nextHistory.findIndex(h=>h.effectiveDate===todayKey);
+    const entry={effectiveDate:todayKey,enabled:nextGoal.enabled,minutes:nextGoal.minutes,updatedAt:now,tzOffsetMin:tzOffsetOf(now)};
+    if(idx>=0)nextHistory[idx]=entry;
+    else nextHistory.push(entry);
+    nextHistory.sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
+    const nextDoc={...state,dailyGoal:nextGoal,goalHistory:nextHistory,updatedAt:now};
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({type:'error',title:'無法儲存每日目標',detail:'本機儲存空間不足',persist:true,key:'tr-goal-err'});
+      return {ok:false,error:err};
+    }
+    state=nextDoc;
+    renderAll();
+    notifyListeners();
+    toast({
+      type:'success',
+      title:nextGoal.enabled?'已更新每日學習目標':'已關閉每日學習目標',
+      detail:nextGoal.enabled?`每日目標 ${formatGoalLabel(nextGoal.minutes)}`:'圓環將僅顯示真實累計時間',
+      key:'tr-goal-saved'
+    });
+    return {ok:true,dailyGoal:nextGoal};
+  }
+
+  // ── Account Switch Isolation ───────────────────────────────────
+  function switchOwner(nextOwner){
+    const normalized=nextOwner||'guest';
+    if(normalized===owner)return;
+    // Safely preserve outgoing owner's active session under outgoing owner's key
+    if(state.activeSession){
+      try{persistDoc(state);}catch{}
+    }
+    stopTicker();
+    closeSubjectDialog(false);
+    closeFocusModal(false);
+    closeGoalDialog(false);
+    owner=normalized;
+    state=loadDoc(owner);
+    shortFinishConfirm=false;
+    lastCompactStatus='';
+    syncTicker();
+    renderAll();
+    notifyListeners();
+  }
+
+  // ── Frameless Compact UI Renderer (Today Page) ─────────────────
+  let menuOpen=false;
+  function closeMenu(){
+    menuOpen=false;
+    const root=$id('today-time-ring');
+    if(!root)return;
+    const btn=root.querySelector('.time-ring-more');
+    const menu=root.querySelector('.time-ring-menu');
+    if(btn)btn.setAttribute('aria-expanded','false');
+    if(menu)menu.hidden=true;
+  }
+
+  function renderToday(forceRebuild=false){
+    const root=$id('today-time-ring');
+    if(!root)return;
+    const stats=getTodayStats();
+    const act=state.activeSession;
+    const status=act?act.status:'idle';
+    const centerPrimary=formatHM(stats.todayMs);
+    const centerSecondary=stats.goalEnabled?`${stats.pct}%`:'今日累計';
+    const ringAria=stats.goalEnabled
+      ?`今日累計 ${centerPrimary}，已達每日目標 ${stats.pct}%，點擊開啟專注學習面板`
+      :`今日累計 ${centerPrimary}，尚未設定每日目標，點擊開啟專注學習面板`;
+
+    // Fast in-place update when structure matches (zero layout jump / zero focus loss)
+    if(!forceRebuild&&lastCompactStatus===status&&root.querySelector('.time-ring-compact')){
+      updateSvgInPlace(root.querySelector('.time-ring-svg'),stats.filledTicks,stats.goalEnabled,centerPrimary,centerSecondary,ringAria);
+      const elapsedEl=root.querySelector('[data-tr-compact-elapsed]');
+      if(elapsedEl)elapsedEl.textContent=formatHMS(stats.sessionActiveMs);
+      const remEl=root.querySelector('[data-tr-compact-rem]');
+      if(remEl&&status==='idle'){
+        remEl.textContent=stats.goalEnabled?formatRemainingLabel(stats.remainingMs):'尚未設定每日目標';
+      }
+      return;
+    }
+
+    lastCompactStatus=status;
+    menuOpen=false;
+    const ringSvg=buildRingSvg({
+      size:'compact',filledTicks:stats.filledTicks,goalEnabled:stats.goalEnabled,
+      centerPrimary,centerSecondary,ariaLabel:ringAria
+    });
+
+    let metaHtml='';
+    let actionHtml='';
+    if(status==='idle'){
+      const goalLine=stats.goalEnabled?`每日目標 ${formatGoalLabel(stats.goalMinutes)}`:'每日目標 未設定';
+      const remLine=stats.goalEnabled?formatRemainingLabel(stats.remainingMs):'點擊右上選單可設定目標';
+      const lastSubj=getLastStudiedSubject();
+      const lastLine=lastSubj
+        ?`<span class="time-ring-subject-dot" style="background:${esc(lastSubj.color)}"></span><span class="time-ring-sub-text">上次：${esc(lastSubj.name)}</span>`
+        :`<span class="time-ring-sub-text">上次：尚未有紀錄</span>`;
+      metaHtml=`
+        <div class="time-ring-primary-line"><span class="time-ring-primary-text">${esc(goalLine)}</span></div>
+        <div class="time-ring-sub-line"><span class="time-ring-sub-text" data-tr-compact-rem>${esc(remLine)}</span></div>
+        <div class="time-ring-sub-line">${lastLine}</div>`;
+      actionHtml=`<button type="button" class="btn btn-primary" data-tr-action="open-subject">開始學習</button>`;
+    }else if(status==='running'){
+      metaHtml=`
+        <div class="time-ring-primary-line"><span class="time-ring-subject-dot" style="background:${esc(act.subjectColor)}"></span><span class="time-ring-primary-text">${esc(act.subjectName)}</span></div>
+        <div class="time-ring-elapsed-compact" data-tr-compact-elapsed>${formatHMS(stats.sessionActiveMs)}</div>
+        <div class="time-ring-sub-line"><span class="time-ring-state-dot is-running" aria-hidden="true"></span><span class="time-ring-sub-text">學習中</span></div>`;
+      actionHtml=`<button type="button" class="btn btn-sand" data-tr-action="pause">暫停</button>`;
+    }else if(status==='paused'){
+      metaHtml=`
+        <div class="time-ring-primary-line"><span class="time-ring-subject-dot" style="background:${esc(act.subjectColor)}"></span><span class="time-ring-primary-text">${esc(act.subjectName)}</span></div>
+        <div class="time-ring-elapsed-compact" data-tr-compact-elapsed>${formatHMS(stats.sessionActiveMs)}</div>
+        <div class="time-ring-sub-line"><span class="time-ring-state-dot is-paused" aria-hidden="true"></span><span class="time-ring-sub-text">已暫停</span></div>`;
+      actionHtml=`<button type="button" class="btn btn-primary" data-tr-action="resume">繼續</button>`;
+    }else if(status==='saving'){
+      metaHtml=`
+        <div class="time-ring-primary-line"><span class="time-ring-subject-dot" style="background:${esc(act.subjectColor)}"></span><span class="time-ring-primary-text">${esc(act.subjectName)}</span></div>
+        <div class="time-ring-elapsed-compact" data-tr-compact-elapsed>${formatHMS(stats.sessionActiveMs)}</div>
+        <div class="time-ring-sub-line"><span class="time-ring-state-dot is-error" aria-hidden="true"></span><span class="time-ring-sub-text">待完成儲存（本機寫入失敗）</span></div>`;
+      actionHtml=`<button type="button" class="btn btn-primary" data-tr-action="retry-save">重試儲存</button>`;
+    }else{
+      metaHtml=`
+        <div class="time-ring-primary-line"><span class="time-ring-primary-text">計時狀態需要復原</span></div>
+        <div class="time-ring-sub-line"><span class="time-ring-state-dot is-warn" aria-hidden="true"></span><span class="time-ring-sub-text">${esc(act.recoveryReason||'請開啟面板確認')}</span></div>`;
+      actionHtml=`<button type="button" class="btn btn-sand" data-tr-action="open-focus">檢視復原</button>`;
+    }
+
+    root.innerHTML=`<div class="time-ring-compact" data-tr-status="${esc(status)}">
+      <button type="button" class="time-ring-trigger" data-tr-action="open-focus" aria-haspopup="dialog" aria-controls="time-ring-focus-dialog" aria-label="${esc(ringAria)}">${ringSvg}</button>
+      <div class="time-ring-info">
+        <div class="time-ring-info-top">
+          <div class="time-ring-meta-stack">${metaHtml}</div>
+          <div class="time-ring-more-wrap">
+            <button type="button" class="time-ring-more" data-tr-action="toggle-menu" aria-haspopup="menu" aria-expanded="false" aria-label="學習時間選項"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+            <div class="time-ring-menu" role="menu" hidden>
+              <button type="button" class="time-ring-menu-item" role="menuitem" data-tr-action="open-goal">每日學習目標</button>
+            </div>
+          </div>
+        </div>
+        <div class="time-ring-actions">${actionHtml}</div>
+      </div>
+    </div>`;
+  }
+
+  // ── Focus Learning Modal Renderer ──────────────────────────────
+  const focusDialog=$id('time-ring-focus-dialog');
+  const focusBody=$id('time-ring-focus-body');
+  let focusTriggerEl=null;
+  let lastFocusStatus='';
+
+  function renderFocusModal(forceRebuild=false){
+    if(!focusDialog?.open)return;
+    const stats=getTodayStats();
+    const act=state.activeSession;
+    const status=act?act.status:'idle';
+    const sessionStr=act?formatHMS(stats.sessionActiveMs):'00:00:00';
+    const ringSecondary=stats.goalEnabled?`目標 ${stats.pct}%`:'未設定目標';
+    const ringAria=stats.goalEnabled
+      ?`本次學習 ${sessionStr}，今日累計 ${formatHM(stats.todayMs)}，每日目標達成 ${stats.pct}%`
+      :`本次學習 ${sessionStr}，今日累計 ${formatHM(stats.todayMs)}，尚未設定每日目標`;
+    const summaryText=stats.goalEnabled
+      ?`今日累計 ${formatHM(stats.todayMs)} · 每日目標 ${formatGoalLabel(stats.goalMinutes)}（${stats.pct}%）`
+      :`今日累計 ${formatHM(stats.todayMs)} · 尚未設定每日目標`;
+
+    const modeKey=status+(shortFinishConfirm?':short':'');
+    if(!forceRebuild&&lastFocusStatus===modeKey&&focusBody.querySelector('.time-ring-svg')){
+      updateSvgInPlace(focusBody.querySelector('.time-ring-svg'),stats.filledTicks,stats.goalEnabled,sessionStr,ringSecondary,ringAria);
+      const sumEl=focusBody.querySelector('[data-tr-focus-summary]');
+      if(sumEl)sumEl.textContent=summaryText;
+      return;
+    }
+
+    lastFocusStatus=modeKey;
+    const ringSvg=buildRingSvg({
+      size:'large',filledTicks:stats.filledTicks,goalEnabled:stats.goalEnabled,
+      centerPrimary:sessionStr,centerSecondary:ringSecondary,ariaLabel:ringAria
+    });
+
+    const subjectHtml=act
+      ?`<div class="tr-focus-subject"><span class="time-ring-subject-dot" style="background:${esc(act.subjectColor)}"></span><span class="tr-focus-subject-name">${esc(act.subjectName)}</span></div>`
+      :`<div class="tr-focus-subject"><span class="time-ring-subject-dot" style="background:var(--text-3)"></span><span class="tr-focus-subject-name">尚未開始本次計時</span></div>`;
+
+    const statusMeta={
+      idle:['','待機中'],
+      running:['is-running','學習中'],
+      paused:['is-paused','已暫停'],
+      saving:['is-error','待完成儲存'],
+      recovery:['is-warn','需要復原']
+    }[status]||['','待機中'];
+
+    let guardHtml='';
+    let controlsHtml='';
+    if(shortFinishConfirm&&act){
+      guardHtml=`<div class="tr-focus-guard" role="alert">
+        <p class="tr-focus-guard-msg">本次有效學習時間不足 1 分鐘（${esc(formatHMS(stats.sessionActiveMs))}），要保留並儲存這筆紀錄嗎？</p>
+        <div class="tr-focus-guard-actions">
+          <button type="button" class="btn btn-sand" data-tr-focus-action="discard">捨棄紀錄</button>
+          <button type="button" class="btn btn-primary" data-tr-focus-action="keep-short">保留並儲存</button>
+        </div>
+      </div>`;
+      controlsHtml=`<button type="button" class="btn btn-sand" data-tr-focus-action="resume">繼續計時</button>`;
+    }else if(status==='running'){
+      controlsHtml=`
+        <button type="button" class="btn btn-sand" data-tr-focus-action="pause">暫停</button>
+        <button type="button" class="btn btn-primary" data-tr-focus-action="finish">結束</button>`;
+    }else if(status==='paused'){
+      controlsHtml=`
+        <button type="button" class="btn btn-primary" data-tr-focus-action="resume">繼續</button>
+        <button type="button" class="btn btn-sand" data-tr-focus-action="finish">結束</button>`;
+    }else if(status==='saving'){
+      guardHtml=`<div class="tr-focus-guard" role="alert">
+        <p class="tr-focus-guard-msg">${esc(act.saveError||'本機寫入失敗，本次學習紀錄已暫留。')}</p>
+        <div class="tr-focus-guard-actions">
+          <button type="button" class="btn btn-sand" data-tr-focus-action="discard">捨棄紀錄</button>
+          <button type="button" class="btn btn-primary" data-tr-focus-action="retry-save">重試儲存</button>
+        </div>
+      </div>`;
+    }else if(status==='recovery'){
+      const hasValidTime=stats.sessionActiveMs>0;
+      guardHtml=`<div class="tr-focus-guard" role="alert">
+        <p class="tr-focus-guard-msg">${esc(act.recoveryReason||'計時狀態不一致，請選擇如何處理。')}</p>
+        <div class="tr-focus-guard-actions">
+          <button type="button" class="btn btn-sand" data-tr-focus-action="discard">捨棄異常狀態</button>
+          ${hasValidTime?'<button type="button" class="btn btn-primary" data-tr-focus-action="keep-short">儲存已完成區段</button>':''}
+        </div>
+      </div>`;
+    }else{
+      controlsHtml=`<button type="button" class="btn btn-primary" data-tr-focus-action="open-subject">開始學習</button>`;
+    }
+
+    focusBody.innerHTML=`
+      ${subjectHtml}
+      <div class="tr-focus-ring-wrap">${ringSvg}</div>
+      <p class="tr-focus-status"><span class="time-ring-state-dot ${statusMeta[0]}" aria-hidden="true"></span><span>${statusMeta[1]}</span></p>
+      <p class="tr-focus-summary" data-tr-focus-summary>${esc(summaryText)}</p>
+      ${guardHtml}
+      ${controlsHtml?`<div class="tr-focus-controls">${controlsHtml}</div>`:''}`;
+  }
+
+  function openFocusModal(trigger=null){
+    if(trigger)focusTriggerEl=trigger;
+    lastFocusStatus='';
+    if(!focusDialog.open){
+      showAppDialog(focusDialog,()=>closeFocusModal(true));
+    }
+    renderFocusModal(true);
+    $id('time-ring-focus-title')?.focus({preventScroll:true});
+  }
+
+  function closeFocusModal(restoreFocus=true){
+    if(!focusDialog?.open)return;
+    shortFinishConfirm=false;
+    focusDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)focusTriggerEl?.focus?.({preventScroll:true});
+  }
+
+  // ── Subject Confirmation Dialog ────────────────────────────────
+  const subjectDialog=$id('time-ring-subject-dialog');
+  const subjectSelect=$id('time-ring-subject-select');
+  const subjectDot=$id('time-ring-subject-dot');
+  const subjectNameEl=$id('time-ring-subject-name');
+  const subjectError=$id('time-ring-subject-error');
+  let subjectTriggerEl=null;
+
+  function updateSubjectPreview(){
+    const subj=resolveSubjectById(subjectSelect.value);
+    subjectDot.style.background=subj.color;
+    subjectNameEl.textContent=subj.name;
+    subjectError.textContent='';
+  }
+
+  function openSubjectDialog(trigger=null){
+    if(state.activeSession){
+      openFocusModal(trigger);
+      return;
+    }
+    if(trigger)subjectTriggerEl=trigger;
+    const catalog=getSubjectCatalog();
+    const courseItems=catalog.filter(i=>i.source==='course');
+    const libItems=catalog.filter(i=>i.source==='library');
+    let html='';
+    if(courseItems.length){
+      html+=`<optgroup label="我的課程">${courseItems.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</optgroup>`;
+    }
+    if(libItems.length){
+      html+=`<optgroup label="學習室科目">${libItems.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</optgroup>`;
+    }
+    html+=`<option value="${UNCATEGORIZED.id}">${UNCATEGORIZED.name}</option>`;
+    subjectSelect.innerHTML=html;
+    const def=defaultSubjectForStart();
+    subjectSelect.value=def.id;
+    updateSubjectPreview();
+    if(!subjectDialog.open)showAppDialog(subjectDialog,()=>closeSubjectDialog(true));
+    subjectSelect.focus({preventScroll:true});
+  }
+
+  function closeSubjectDialog(restoreFocus=true){
+    if(!subjectDialog?.open)return;
+    subjectDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)subjectTriggerEl?.focus?.({preventScroll:true});
+  }
+
+  // ── Daily Goal Dialog (reuses createPickerWheel) ───────────────
+  const goalDialog=$id('time-ring-goal-dialog');
+  const goalPreview=$id('time-ring-goal-preview');
+  const goalError=$id('time-ring-goal-error');
+  let goalTriggerEl=null;
+  let goalWheelSyncing=false;
+
+  const goalHourWheel=createPickerWheel($id('time-ring-goal-hour-wheel'),0,12,padTime,{
+    rowHeight:40,padRows:2,onChange:onGoalWheelChange,onInteract:onGoalWheelChange
+  });
+  const goalMinWheel=createPickerWheel($id('time-ring-goal-min-wheel'),0,3,v=>padTime(v*15),{
+    rowHeight:40,padRows:2,onChange:onGoalWheelChange,onInteract:onGoalWheelChange
+  });
+
+  function readGoalWheelMinutes(){
+    return goalHourWheel.value*60+goalMinWheel.value*15;
+  }
+
+  function onGoalWheelChange(){
+    if(goalWheelSyncing)return;
+    let h=goalHourWheel.value;
+    let mIdx=goalMinWheel.value;
+    let adjusted=false;
+    if(h===0&&mIdx<2){mIdx=2;adjusted=true;}
+    if(h===12&&mIdx>0){mIdx=0;adjusted=true;}
+    if(adjusted){
+      goalWheelSyncing=true;
+      goalMinWheel.set(mIdx,true);
+      goalWheelSyncing=false;
+    }
+    const mins=h*60+mIdx*15;
+    goalPreview.textContent=`每日目標 ${formatGoalLabel(mins)}`;
+    goalError.textContent='';
+  }
+
+  function openGoalDialog(trigger=null){
+    if(trigger)goalTriggerEl=trigger;
+    const curMin=state.dailyGoal?.enabled&&state.dailyGoal.minutes?state.dailyGoal.minutes:120;
+    const clamped=Math.max(MIN_GOAL_MIN,Math.min(MAX_GOAL_MIN,curMin));
+    const h=Math.floor(clamped/60);
+    const mIdx=Math.round((clamped%60)/15)%4;
+    if(!goalDialog.open)showAppDialog(goalDialog,()=>closeGoalDialog(true));
+    goalWheelSyncing=true;
+    goalHourWheel.showSelection(true);
+    goalMinWheel.showSelection(true);
+    goalHourWheel.set(h,true);
+    goalMinWheel.set(h===12?0:mIdx,true);
+    goalWheelSyncing=false;
+    goalPreview.textContent=`每日目標 ${formatGoalLabel(h*60+(h===12?0:mIdx)*15)}`;
+    goalError.textContent='';
+    $id('time-ring-goal-hour-wheel')?.focus({preventScroll:true});
+  }
+
+  function closeGoalDialog(restoreFocus=true){
+    if(!goalDialog?.open)return;
+    goalDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)goalTriggerEl?.focus?.({preventScroll:true});
+  }
+
+  function refreshLiveDisplays(){
+    renderToday(false);
+    if(focusDialog?.open)renderFocusModal(false);
+  }
+
+  function renderAll(){
+    renderToday(true);
+    if(focusDialog?.open)renderFocusModal(true);
+  }
+
+  // ── Event Bindings ─────────────────────────────────────────────
+  bindWideDialog(subjectDialog,()=>closeSubjectDialog(true));
+  bindWideDialog(focusDialog,()=>closeFocusModal(true));
+  bindWideDialog(goalDialog,()=>closeGoalDialog(true));
+
+  $id('time-ring-subject-close').addEventListener('click',()=>closeSubjectDialog(true));
+  $id('time-ring-subject-cancel').addEventListener('click',()=>closeSubjectDialog(true));
+  subjectSelect.addEventListener('change',updateSubjectPreview);
+  $id('time-ring-subject-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const res=startSession(subjectSelect.value);
+    if(res.ok){
+      closeSubjectDialog(false);
+      openFocusModal($id('today-time-ring')?.querySelector('.time-ring-trigger'));
+    }
+  });
+
+  $id('time-ring-focus-close').addEventListener('click',()=>closeFocusModal(true));
+  focusBody.addEventListener('click',event=>{
+    const btn=event.target.closest('[data-tr-focus-action]');
+    if(!btn)return;
+    const act=btn.dataset.trFocusAction;
+    if(act==='pause')pauseSession();
+    else if(act==='resume')resumeSession();
+    else if(act==='finish')finishSession({force:false});
+    else if(act==='keep-short')commitFinish({force:true});
+    else if(act==='discard')discardActiveSession();
+    else if(act==='retry-save')retrySave();
+    else if(act==='open-subject'){
+      closeFocusModal(false);
+      openSubjectDialog(focusTriggerEl);
+    }
+  });
+
+  $id('time-ring-goal-close').addEventListener('click',()=>closeGoalDialog(true));
+  $id('time-ring-goal-disable').addEventListener('click',()=>{
+    const res=setDailyGoal(false,null);
+    if(res.ok)closeGoalDialog(true);
+  });
+  $id('time-ring-goal-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const mins=readGoalWheelMinutes();
+    if(mins<MIN_GOAL_MIN||mins>MAX_GOAL_MIN){
+      goalError.textContent='請選擇 30 分鐘至 12 小時之間的目標。';
+      return;
+    }
+    const res=setDailyGoal(true,mins);
+    if(res.ok)closeGoalDialog(true);
+  });
+
+  // Delegated click handler on Today page container
+  document.addEventListener('click',event=>{
+    const trBtn=event.target.closest('#today-time-ring [data-tr-action]');
+    if(trBtn){
+      const act=trBtn.dataset.trAction;
+      if(act==='toggle-menu'){
+        menuOpen=!menuOpen;
+        trBtn.setAttribute('aria-expanded',String(menuOpen));
+        const menu=$id('today-time-ring')?.querySelector('.time-ring-menu');
+        if(menu){
+          menu.hidden=!menuOpen;
+          if(menuOpen)menu.querySelector('.time-ring-menu-item')?.focus({preventScroll:true});
+        }
+        return;
+      }
+      closeMenu();
+      if(act==='open-focus')openFocusModal(trBtn);
+      else if(act==='open-subject')openSubjectDialog(trBtn);
+      else if(act==='open-goal')openGoalDialog($id('today-time-ring')?.querySelector('.time-ring-more'));
+      else if(act==='pause')pauseSession();
+      else if(act==='resume')resumeSession();
+      else if(act==='retry-save')retrySave();
+      return;
+    }
+    if(menuOpen&&!event.target.closest('#today-time-ring .time-ring-more-wrap')){
+      closeMenu();
+    }
+  });
+
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&menuOpen){
+      event.preventDefault();
+      const more=$id('today-time-ring')?.querySelector('.time-ring-more');
+      closeMenu();
+      more?.focus({preventScroll:true});
+    }
+  });
+
+  // Background/focus recalculation & multi-tab sync
+  function handleVisibilityResume(){
+    if(document.hidden)return;
+    const disk=loadDoc(owner);
+    if(state.activeSession&&disk.activeSession&&state.activeSession.id!==disk.activeSession.id){
+      state.activeSession.status='recovery';
+      state.activeSession.recoveryReason='偵測到其他分頁建立了不同的計時，請確認紀錄';
+    }
+    syncTicker();
+    renderAll();
+  }
+  document.addEventListener('visibilitychange',handleVisibilityResume);
+  window.addEventListener('focus',handleVisibilityResume);
+  window.addEventListener('pageshow',handleVisibilityResume);
+  window.addEventListener('pagehide',()=>{
+    stopTicker();
+    if(state.activeSession){try{persistDoc(state);}catch{}}
+  });
+  window.addEventListener('storage',event=>{
+    if(event.key!==storageKey(owner))return;
+    const disk=loadDoc(owner);
+    if(state.activeSession&&disk.activeSession&&state.activeSession.id!==disk.activeSession.id){
+      state.activeSession.status='recovery';
+      state.activeSession.recoveryReason='偵測到多分頁同時計時衝突，已暫停以避免覆寫';
+      stopTicker();
+      renderAll();
+      return;
+    }
+    state=disk;
+    shortFinishConfirm=false;
+    syncTicker();
+    renderAll();
+    notifyListeners();
+  });
+
+  syncTicker();
+
+  function getSummary(){
+    const stats=getTodayStats();
+    const act=state.activeSession;
+    return {
+      schemaVersion:SCHEMA_VERSION,
+      owner,
+      status:act?act.status:'idle',
+      activeSession:act?{...act,segments:act.segments.map(s=>({...s}))}:null,
+      todayStats:stats,
+      dailyGoal:{...state.dailyGoal},
+      lastSubjectId:state.lastSubjectId,
+      sessionCount:state.sessions.length
+    };
+  }
+
+  return {
+    SCHEMA_VERSION,
+    getOwner:()=>owner,
+    getState:()=>JSON.parse(JSON.stringify(state)),
+    getSummary,
+    getTodayStats,
+    getSubjectCatalog,
+    splitSegmentsByLocalDate,
+    startSession,
+    pauseSession,
+    resumeSession,
+    finishSession,
+    retrySave,
+    discardActiveSession,
+    setDailyGoal,
+    switchOwner,
+    renderToday:()=>renderToday(true),
+    openSubjectDialog,
+    openFocusModal,
+    closeFocusModal,
+    openGoalDialog,
+    subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
+    // QA-only controllable clock hook (never exposed in UI)
+    _setClockForQA(fn){_clockFn=typeof fn==='function'?fn:null;refreshLiveDisplays();},
+    _reloadFromStorageForQA(){state=loadDoc(owner);shortFinishConfirm=false;lastCompactStatus='';syncTicker();renderAll();}
+  };
+})();
+window.cadenzaTimeRing=timeRing;
 
 // 本機介面所需的 DOM 已解析，直接初始化，避免等待 Firebase 模組。
 init();

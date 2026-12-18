@@ -1078,3 +1078,17 @@
 - **編輯課堂與改期表單比例間距系統（`index.html`，`1:2:4`）**：移除受 `#day-edit-conflicts` 中斷之 `.day-edit-field + .day-edit-field` 相鄰 `margin-top`，於 `#day-edit-form` 與 `#reschedule-form` 建立共用比例變數（`--form-unit: var(--sp-2)` = `8px`）：標籤→欄位 `8px`（`1×`，補齊 `label:has(+ .date-field)`）、相鄰欄位群組 `16px`（`2×`）、獨立功能區塊「對應章節（選填）」與底部操作列 `32px`（`4×`）、空錯誤訊息 `:empty { display: none; }`，零 `gap`/`margin` 疊加。隔離 Chrome 五種視口（`320 / 390 / 820 / 1180 / 1440px`）實測全數吻合 `8 / 16 / 32px`、欄位左右緣差 `0.00px`、零水平溢出；比例間距原則已收錄於 `DESIGN.md`。
 - **PWA 更新提示重複出現根因修正（`sw.js` `v36` → `v37`、`index.html`）**：定位根因為 `sw.js` `activate` 在 `caches.delete()`＋`clients.claim()` 後仍廣播 `SW_UPDATED` 且 `index.html` 無條件呼叫 `showUpdateBanner()`，在頁面重整競態下使新版頁面重複彈出更新提示。已移除冗餘 `SW_UPDATED` 廣播，改以標準 `waiting`＋`controllerchange` 搭配 `WeakSet` 防重複綁定、`swReloading` 單次重載鎖定、舊訊息保守檢查 `_swReg?.waiting` 及 6 秒逾時重試保護；隔離 Chrome 真實版本切換（`v36 → v37 → v38`）驗證單次重載、舊快取清理、重載後不重複提示、離線快取與 `localStorage` 100% 保留、未來 `v38` 仍可正常通知、零 JS 例外。
 - **交付與待驗**：報告、`results.json` 與局部 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-R.2`；iPad／iPhone Safari 實機 PWA 更新流程與表單視覺待實機複驗；本輪停止，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-A — Time Ring Foundation
+
+- **核心架構與持久化（`index.html`，`sw.js` 遞增至 `course-tracker-v38`）**：
+  - 建立單一計時狀態引擎 `timeRing`（對外掛載 `window.cadenzaTimeRing` 供 V1.9-B 串接），涵蓋 `idle`／`running`／`paused`／`saving`／`recovery` 五態，採時間戳記與有效學習區段陣列（`segments`）計算經過時間，`setInterval(250ms)` 僅做顯示刷新。
+  - 實作 `splitSegmentsByLocalDate()` 跨午夜精確拆分、系統時間倒退異常保護（自動進入 `recovery`、零負數）、不足 60 秒保留／捨棄確認、零秒不建檔、唯一 Session ID 冪等寫入、寫入失敗（`QuotaExceededError`）保留待儲存狀態與安全重試、同瀏覽器多分頁競爭阻擋（`storage` 事件＋鎖定鍵）及 `guest`／`uid:<uid>` 帳號切換隔離保護。
+  - 採獨立版本化儲存鍵 `cadenza-time-ring-v1:<owner>` 單鍵原子提交，未修改 `course-tracker-v1`、`studyos-learning-v1`、Firebase schema、`syncJournal` 或 `cadenza-backup-recovery-v1`；於帳號備份區與匯入彈窗明確標示本階段備份尚未包含專注計時紀錄（僅本機儲存），未標記為正式 Stable。
+- **今日頁無外框介面與三座 V1.4.3 霧面玻璃彈窗**：
+  - 今日頁 `#today-modular` 上方導入方案 B 無外框精簡布局（`#today-time-ring`，60 刻度原生 SVG、`118px`/`112px`、Mist Teal 強調色、`tabular-nums`、`32px` 間距、右上角三點選單僅含已實作之每日學習目標），下方四摘要卡、提醒事項、Goal Rings 與 Usage Meters 維持原狀。
+  - 新增 `#time-ring-subject-dialog`（科目確認，重用 `S.courses` 與 `studyRoom.librarySubjects()` 及 `未分類`）、`#time-ring-focus-dialog`（完整專注學習面板，關閉 `×`/`Esc`/遮罩不停止計時）與 `#time-ring-goal-dialog`（重用 `createPickerWheel` 單一滾輪引擎，`30 分鐘–12 小時` 每 `15 分鐘`一階、可關閉目標並保留 `goalHistory` 按日紀錄）。
+- **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-A`）**：
+  - 透過隔離 Chrome（阻斷所有 Firebase／外部網路、合成資料與 QA 專用可控時鐘）全數通過 19 項計時／故障注入／多分頁／帳號隔離驗收、6 項統計與目標歷史驗收、`320×720`／`390×844`（淺／深）／`820×1180`／`1180×820`／`1440×900`（淺／深）布局量測（全視口零水平溢出、含超長科名、無外框 `rgba(0,0,0,0)`／`0px`／`none`、間距 `32px`、按鈕 `44px`、玻璃彈窗 `rgba(251,252,253,.70)`＋`28px` 圓角）及今日／課程非退化檢查，零 JS 例外與 Console Error。
+  - 報告（含 V1.9-B 介面摘要）、`results.json` 與 6 格 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.9-A`。
+- **未驗證與停止狀態**：真實 iPhone／iPad／Mac Safari 實機觸控、背景喚醒、`-webkit-backdrop-filter` 實機顯色與 PWA 更新（`v37 → v38`）待實機複驗；全站浮動膠囊、Firebase 跨裝置同步、歷史紀錄與完整備份整合依規格留待 V1.9-B／C／Final。本輪停止並等待 ChatGPT 視覺與技術審查，未自動 Commit／Push／Deploy／Release。

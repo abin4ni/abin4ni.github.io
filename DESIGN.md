@@ -320,6 +320,19 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
   - 若因裝置需縮放基準單位，三層間距須同比例維持 `1 : 2 : 4`。本輪已於 `#day-edit-form` 與 `#reschedule-form` 落地並補齊 `label:has(+ .date-field)`，五種視口實測精準符合 `8 / 16 / 32px`、等寬 `0.00px` 差、零溢出。
 - **PWA 更新生命週期修正（`sw.js` `v37` 與 `index.html`）**：移除 `sw.js` `activate` 階段於 `caches.delete()` 後之冗餘 `SW_UPDATED` 廣播（避免重整後競態重複觸發更新提示），統一由標準 `waiting`＋`controllerchange` 搭配 `WeakSet` 防重複監聽、`swReloading` 單次重載鎖定與 6 秒切換逾時重試保護控制更新流程。
 
+### V1.9-A Time Ring Foundation（無外框專注計時基礎架構）
+
+- **今日頁面 Frameless Compact Layout（方案 B）**：置於 `#today-modular` 最上方（`#today-time-ring`），完全無外層背景卡片、無外框、無陰影與裝飾漸層，圓環直接融入頁底（淺色 `#E9EDF2`／深色 `#1C1E21`），與下方四摘要網格保留 `32px` 獨立功能區塊間距；寬版限制最大寬度（`29rem`）不強制拉伸。
+- **60 刻度原生 SVG Time Ring**：今日精簡環直徑 `118px`（`<= 359px` 收斂為 `112px`），完整專注面板大型環 `220px`。60 刻度一律代表「今日有效學習時間／每日目標」（非固定 60 分鐘），已達成採 Mist Teal（`var(--brand-accent)`）、未達成採既定冷灰（`var(--ring-track)`）；未設定目標時全部維持中性刻度且不顯示虛假百分比；超過 100% 時圓環保持 60 刻度全滿而百分比顯示真實數值；採 `tabular-nums`，無持續旋轉或呼吸光效，完整尊重 `prefers-reduced-motion`。
+- **三座 V1.4.3 霧面玻璃彈窗與共用機制**：
+  - `#time-ring-subject-dialog`（科目確認）：重用現有 `S.courses`（`course:<id>`）與不重複之 `studyRoom.librarySubjects()`（`library:<name>`）及預設 `uncategorized`（`未分類`），不新建獨立科目管理系統；自動帶入上次有效科目，原科目刪除後歷史紀錄保留名稱與色彩快照且新計時安全回退未分類；開始後不可中途切換科目。
+  - `#time-ring-focus-dialog`（完整專注學習面板）：依序呈現標題與 `×`、科目色點、60 刻度大環（中央顯示本次 `HH:MM:SS`）、狀態、今日累計與目標達成率、暫停／繼續與結束按鈕；關閉 `×`／`Escape`／遮罩僅關閉面板不停止計時。
+  - `#time-ring-goal-dialog`（每日學習目標）：重用 `createPickerWheel`（Single Active Picker 滾輪引擎），支援 `30 分鐘`至 `12 小時`（每 `15 分鐘`一階）與關閉目標；目標變更採 `goalHistory` 按日記錄，不覆寫過去日期歷史目標。
+- **學習日期、時區與資料邊界策略**：
+  - 以持久化時間戳記與有效區段陣列（`segments: [{ startMs, endMs }]`）作為唯一計時真相，禁止以 `setInterval` 累加；暫停時間不計入有效時長，系統時間異常倒退（`> 60s`）自動進入安全 `recovery` 狀態防負數。
+  - 跨午夜計算採用本機日曆日期（`localDateKey`，與全站行事曆及週回顧一致），透過 `splitSegmentsByLocalDate()` 將每段有效學習區段依當地午夜邊界精確拆分至各日並固化於 `dailyBreakdown`；已完成紀錄不因後續更換裝置時區而追溯重分類（跨裝置多時區同步完整政策留待 V1.9-B）。
+  - 本輪採獨立版本化本機儲存鍵 `cadenza-time-ring-v1:<owner>`（`guest`／`uid:<uid>`）單鍵原子提交，搭配 `cadenza-time-ring-v1:lock:<owner>` 與 `storage` 監聽防護同瀏覽器多分頁競爭與帳號切換隔離；不修改 `course-tracker-v1`、`studyos-learning-v1`、Firebase schema、`syncJournal` 或 `cadenza-backup-recovery-v1`，並於帳號備份區與匯入彈窗明確標示本階段備份尚未包含專注計時紀錄。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
