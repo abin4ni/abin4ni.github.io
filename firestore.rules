@@ -192,19 +192,25 @@ service cloud.firestore {
           && (!('source' in prev) || s.source == prev.source)
           // 8.1: Lock originalActiveMs to trusted ceiling (prev.originalActiveMs or legacy prev.activeMs)
           && (!('originalActiveMs' in s) || s.originalActiveMs == maxActive)
-          // 8.3: Preserve originalSegments snapshot once present
-          && (!('originalSegments' in prev) || s.originalSegments == prev.originalSegments)
+          // 8.3 & Final-A: Lock originalSegments once present; on legacy first edit, must equal prev.segments
+          && (
+            ('originalSegments' in prev)
+              ? s.originalSegments == prev.originalSegments
+              : (!('originalSegments' in s) || s.originalSegments == prev.segments)
+          )
           && s.recordVersion is int && s.recordVersion == prevVer + 1
           && s.lastOpId is string && s.lastOpId.size() > 0 && s.lastOpId.size() <= 128
           && s.updatedAt is int && s.updatedAt > 0
           && (!('recentOpIds' in s) || (s.recentOpIds is list && s.recentOpIds.size() <= 16))
           && (
             (
-              // Active Edit: trim-only within original span, never inflate or shift past original end
+              // Active Edit: trim-only within original span, never inflate or shift past original bounds
               (!('deleted' in s) || s.deleted == false)
               && validTimeRingSessionBody(s)
               && s.activeMs <= maxActive
               && s.endedAt <= maxEnd
+              && s.segments[0].startMs is int && s.segments[0].startMs >= prev.startedAt
+              && s.segments[s.segments.size() - 1].endMs is int && s.segments[s.segments.size() - 1].endMs <= maxEnd
             )
             || (
               // 8.2: Soft Delete restricted strictly to deletion metadata fields only

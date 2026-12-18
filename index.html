@@ -8205,6 +8205,186 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 .study-picker-head-row > svg{
   margin-block-start:calc((1lh - 16px) / 2);
 }
+
+/* ── V1.9-C.3: Learning Analytics & Study Insights (Weekly Review) ── */
+.weekly-analytics{
+  display:grid;gap:var(--sp-4,16px);margin-block-start:var(--sp-4,16px);
+  padding-block-start:var(--sp-4,16px);border-top:1px solid var(--border-l1,var(--border-lt));
+  min-inline-size:0;
+}
+.wa-head{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;
+}
+.wa-title{
+  margin:0;font-size:var(--ui-card-title,1rem);font-weight:700;color:var(--text);line-height:1.35;
+}
+.wa-period-tabs{
+  display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;
+  padding:3px;border-radius:var(--r-pill);background:var(--soft-inset-surface,var(--sunken));
+}
+.wa-period-btn{
+  position:relative;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--text-2);font:inherit;font-size:var(--ui-caption,.8125rem);
+  font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background-color 160ms ease,color 160ms ease;
+}
+.wa-period-btn::after{content:"";position:absolute;inset-inline:0;inset-block:-6px;}
+.wa-period-btn[aria-pressed="true"]{
+  background:var(--surface-l2,var(--surface));color:var(--text);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+.wa-period-btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+
+.wa-hero{
+  display:grid;gap:4px;padding:14px 16px;border-radius:var(--radius-md,12px);
+  background:var(--soft-inset-surface,var(--sunken));
+}
+.wa-hero-row{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;
+}
+.wa-total-val{
+  font-size:clamp(1.5rem,3vw,1.875rem);font-weight:700;line-height:1.2;
+  color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+.wa-total-lbl{
+  font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-weight:500;
+}
+.wa-compare{
+  font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.wa-compare strong{color:var(--text);font-weight:600;}
+.wa-compare[data-dir="up"] strong{color:var(--brand-accent-text,var(--text));}
+.wa-live-note{
+  font-size:12px;color:var(--text-3);line-height:1.4;
+}
+
+.wa-chart-card{
+  display:grid;gap:10px;padding:14px 14px 12px;border-radius:var(--radius-md,12px);
+  background:var(--soft-inset-surface,var(--sunken));min-inline-size:0;
+}
+.wa-chart-wrap{
+  position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;
+  align-items:end;min-inline-size:0;
+}
+.wa-yaxis{
+  display:flex;flex-direction:column;justify-content:space-between;height:132px;
+  padding-block-end:26px;font-size:11px;color:var(--text-3);text-align:end;
+  font-variant-numeric:tabular-nums;line-height:1;user-select:none;
+}
+.wa-plot{
+  position:relative;height:132px;display:grid;align-items:end;min-inline-size:0;
+}
+.wa-plot[data-cols="7"]{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.wa-plot[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.wa-gridlines{
+  position:absolute;inset:0 0 26px 0;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.wa-gridline{border-top:1px solid var(--border-l1,var(--border-lt));opacity:.65;}
+.wa-goal-line{
+  position:absolute;inset-inline:0;border-top:1.5px dashed var(--brand-accent);
+  pointer-events:none;z-index:2;opacity:.85;
+}
+.wa-goal-tag{
+  position:absolute;inset-inline-end:2px;top:-16px;font-size:10px;font-weight:600;
+  color:var(--brand-accent-text,var(--text-2));background:var(--soft-inset-surface,var(--sunken));
+  padding:0 4px;border-radius:4px;font-variant-numeric:tabular-nums;
+}
+.wa-bar-btn{
+  position:relative;z-index:3;display:grid;grid-template-rows:106px 26px;align-items:end;
+  justify-items:center;padding:0;border:0;background:transparent;cursor:pointer;
+  min-inline-size:0;width:100%;font:inherit;color:inherit;
+  -webkit-tap-highlight-color:transparent;
+}
+.wa-bar-btn:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;border-radius:8px;}
+.wa-bar-track{
+  position:relative;width:100%;max-width:34px;height:100%;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.wa-bar-fill{
+  width:100%;border-radius:6px 6px 2px 2px;
+  background:color-mix(in srgb,var(--brand-accent) 72%,transparent);
+  transition:height 220ms ease-out,background-color 150ms ease;
+}
+.wa-bar-btn[data-achieved="true"] .wa-bar-fill{background:var(--brand-accent);}
+.wa-bar-btn[aria-pressed="true"] .wa-bar-fill{
+  background:var(--brand-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand-accent) 28%,transparent);
+}
+.wa-bar-btn[data-future="true"] .wa-bar-lbl{color:var(--text-3);opacity:.6;}
+.wa-bar-step{
+  position:absolute;inset-inline:-2px;border-top:1.5px dashed var(--brand-accent);
+  pointer-events:none;opacity:.85;
+}
+.wa-bar-lbl{
+  display:flex;align-items:center;justify-content:center;height:26px;
+  font-size:11px;font-weight:600;color:var(--text-2);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.wa-bar-btn[aria-pressed="true"] .wa-bar-lbl{color:var(--brand-accent-text,var(--text));font-weight:700;}
+.wa-detail-strip{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;
+  padding-block-start:8px;border-top:1px solid var(--border-l1,var(--border-lt));
+  font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.wa-detail-strip strong{color:var(--text);font-weight:600;}
+
+.wa-metrics-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+@media (max-width:359px){
+  .wa-metrics-grid{grid-template-columns:1fr;}
+}
+.wa-metric-box{
+  display:grid;gap:4px;padding:12px 14px;border-radius:var(--radius-md,12px);
+  background:var(--soft-inset-surface,var(--sunken));min-inline-size:0;
+}
+.wa-metric-lbl{font-size:var(--ui-caption,.8125rem);color:var(--text-2);line-height:1.35;}
+.wa-metric-val{
+  font-size:1.0625rem;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;
+  line-height:1.3;
+}
+.wa-metric-sub{font-size:11.5px;color:var(--text-3);line-height:1.35;}
+
+.wa-subjects-card{
+  display:grid;gap:10px;padding:12px 14px;border-radius:var(--radius-md,12px);
+  background:var(--soft-inset-surface,var(--sunken));min-inline-size:0;
+}
+.wa-sub-title{margin:0;font-size:var(--ui-label,.875rem);font-weight:600;color:var(--text);}
+.wa-subject-list{display:grid;gap:12px;min-inline-size:0;}
+.wa-subject-row{display:grid;gap:6px;min-inline-size:0;}
+.wa-subject-head{
+  display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:start;column-gap:8px;
+  font-size:var(--ui-label,.875rem);line-height:var(--row-line-h,22px);
+}
+.wa-subject-head > .dot{
+  margin-block-start:calc((1lh - 9px) / 2);
+}
+.wa-subject-name{
+  color:var(--text);font-weight:500;min-inline-size:0;overflow-wrap:anywhere;
+}
+.wa-subject-dur{
+  color:var(--text-2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.wa-subject-track{
+  height:6px;border-radius:var(--r-pill);background:var(--border-l1,var(--border-lt));overflow:hidden;
+}
+.wa-subject-fill{
+  height:100%;border-radius:var(--r-pill);transition:width 220ms ease-out;
+}
+.wa-overlap-note{
+  margin:0;font-size:12px;color:var(--text-3);line-height:1.45;
+}
+.wa-empty{
+  margin:0;font-size:var(--ui-caption,.8125rem);color:var(--text-2);line-height:1.5;
+}
+.wa-footer{display:flex;align-items:center;justify-content:flex-start;}
+@media (max-width:767px){
+  #today-detail-weekly{padding-block-end:calc(140px + env(safe-area-inset-bottom,0px));}
+}
+@media (prefers-reduced-motion:reduce){
+  .wa-bar-fill,.wa-subject-fill,.wa-period-btn{transition:none;}
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -8587,9 +8767,31 @@ window._fb={
         if(remote.deleted===true)return {ok:false,code:'already_deleted',record:remote};
         if(baseVer<remoteVer)return {ok:false,code:'record_version_conflict',record:remote};
         const maxActive=Number.isFinite(Number(remote.originalActiveMs))?Number(remote.originalActiveMs):Number(remote.activeMs);
+        const origSegs=Array.isArray(remote.originalSegments)&&remote.originalSegments.length?remote.originalSegments:(Array.isArray(remote.segments)?remote.segments:[]);
         const p=op.payload||{};
         if(!Number.isFinite(Number(p.activeMs))||Number(p.activeMs)<=0||Number(p.activeMs)>maxActive){
           return {ok:false,code:'invalid_active_ms',record:remote};
+        }
+        const nextSegs=Array.isArray(p.segments)&&p.segments.length?p.segments:remote.segments;
+        // Client-enforced interior subset verification (every edited segment must be contained within original effective segments, excluding paused gaps)
+        if(origSegs.length&&Array.isArray(nextSegs)){
+          const normOrig=origSegs.map(g=>[Number(g.startMs),Number(g.endMs)]).filter(g=>Number.isFinite(g[0])&&Number.isFinite(g[1])&&g[1]>g[0]).sort((a,b)=>a[0]-b[0]);
+          let subsetOk=true;
+          let sumSegMs=0;
+          for(const g of nextSegs){
+            const gs=Number(g?.startMs),ge=Number(g?.endMs);
+            if(!Number.isFinite(gs)||!Number.isFinite(ge)||ge<=gs){subsetOk=false;break;}
+            sumSegMs+=(ge-gs);
+            // Check [gs, ge] is covered by normOrig (tolerance 1000ms for rounding)
+            let covered=false;
+            for(const [os,oe] of normOrig){
+              if(gs>=os-1000&&ge<=oe+1000){covered=true;break;}
+            }
+            if(!covered){subsetOk=false;break;}
+          }
+          if(!subsetOk||Math.abs(sumSegMs-Number(p.activeMs))>2000){
+            return {ok:false,code:'segments_not_subset',record:remote};
+          }
         }
         const now=Number(op.clientAtMs)||Date.now();
         const next={
@@ -8599,12 +8801,12 @@ window._fb={
           subjectColor:String(p.subjectColor||remote.subjectColor||'#8B949E'),
           endedAt:Number(p.endedAt)||remote.endedAt,
           activeMs:Number(p.activeMs),
-          segments:Array.isArray(p.segments)&&p.segments.length?p.segments:remote.segments,
+          segments:nextSegs,
           dailyBreakdown:p.dailyBreakdown||remote.dailyBreakdown,
           endDateKey:String(p.endDateKey||remote.endDateKey),
           note:typeof p.note==='string'?p.note.slice(0,1000):(remote.note||''),
           originalActiveMs:maxActive,
-          originalSegments:Array.isArray(remote.originalSegments)&&remote.originalSegments.length?remote.originalSegments:remote.segments,
+          originalSegments:origSegs,
           correctedAt:Number(p.correctedAt)||remote.correctedAt||now,
           deleted:false,
           discarded:false,
@@ -8727,7 +8929,7 @@ onAuthStateChanged(auth,user=>{
                 <button type="button" class="btn" id="account-export">匯出備份</button>
                 <button type="button" class="btn" id="account-import">匯入備份</button>
               </div>
-              <p class="account-backup-note">目前備份僅含課表與學習室資料，尚未包含專注計時紀錄（僅本機儲存）。</p>
+              <p class="account-backup-note">備份包含課程、學習室與 Time Ring 學習紀錄及目標設定（僅本機匯出）。</p>
             </div>
             <button type="button" class="btn" id="account-settings">同步設定</button>
             <button type="button" class="btn" id="account-login">Google 登入同步</button>
@@ -9364,7 +9566,7 @@ onAuthStateChanged(auth,user=>{
     <p id="backup-scope-summary" class="study-meta"></p>
     <p>匯入會覆蓋現有課程、課表和備忘錄，已登入時也會同步到雲端。建議還原前先匯出目前資料作為備份。</p>
     <p id="backup-learning-note" hidden>此備份也會覆蓋本機知識庫及練習進度。</p>
-    <p class="account-backup-note">注意：目前備份與還原尚未包含專注計時（Time Ring）紀錄，計時資料仍保留於本機。</p>
+    <p id="backup-timering-note" class="account-backup-note" hidden></p>
     <div style="margin-top:8px;"><button type="button" class="btn btn-sand" id="backup-export-first">先匯出目前資料</button></div>
   </div>
   <div class="day-schedule-actions dialog-actions">
@@ -10518,8 +10720,19 @@ function showFirebaseSetup(){
 }
 
 // ── Export / Import ───────────────────────────────────────────────
+const BACKUP_FORMAT_VERSION=2;
 function exportData(){
-  return JSON.stringify({...statePayload(),learning:studyRoom.backup(),exportedAt:new Date().toISOString()},null,2);
+  const tr=window.cadenzaTimeRing;
+  const payload={
+    backupFormatVersion:BACKUP_FORMAT_VERSION,
+    ...statePayload(),
+    learning:studyRoom.backup(),
+    exportedAt:new Date().toISOString()
+  };
+  if(tr&&typeof tr.exportBackupPayload==='function'){
+    payload.timeRing=tr.exportBackupPayload();
+  }
+  return JSON.stringify(payload,null,2);
 }
 function showExport(){
   const url=URL.createObjectURL(new Blob([exportData()],{type:'application/json'}));
@@ -10602,6 +10815,11 @@ function learningFingerprint(owner){
     return backupRawHash(localStorage.getItem('studyos-learning-v1'));
   }catch{return 'err';}
 }
+function timeRingFingerprint(owner){
+  try{
+    return backupRawHash(localStorage.getItem('cadenza-time-ring-v1:'+owner));
+  }catch{return 'err';}
+}
 function isBackupSyncBlocked(owner=currentBackupOwner()){
   if(backupRestoring)return true;
   const cp=readBackupCheckpoint();
@@ -10647,8 +10865,9 @@ function reconcileBackupRecovery(owner=currentBackupOwner()){
   if(cp.status==='in_progress'){
     let currentRaw=null;
     try{currentRaw=localStorage.getItem(LS);}catch{currentRaw=null;}
-    // Sub-case 1b: Interrupted AFTER checkpoint write but BEFORE Phase 1 started -> both keys untouched, clean up safely.
-    if(currentRaw===cp.prevScheduleRaw&&(!cp.hasLearning||!cp.prevLearningHash||learningFingerprint(owner)===cp.prevLearningHash)){
+    // Sub-case 1b: Interrupted AFTER checkpoint write but BEFORE Phase 1 started -> all keys untouched, clean up safely.
+    const trUntouched=!cp.hasTimeRing||!cp.prevTimeRingHash||timeRingFingerprint(owner)===cp.prevTimeRingHash;
+    if(currentRaw===cp.prevScheduleRaw&&(!cp.hasLearning||!cp.prevLearningHash||learningFingerprint(owner)===cp.prevLearningHash)&&trUntouched){
       clearBackupCheckpoint(owner);
       backupPartialLocked=false;
       return {state:'aborted_before_phase1'};
@@ -10667,34 +10886,61 @@ function reconcileBackupRecovery(owner=currentBackupOwner()){
       });
       return {state:'cross_tab_locked'};
     }
-    // Section 2: Strict Phase 2 verification against exact expectedLearningHash (never guess on ambiguity).
-    if(cp.hasLearning&&cp.prevLearningHash){
-      const curLearnHash=learningFingerprint(owner);
-      if(curLearnHash!==cp.prevLearningHash){
-        if(cp.expectedLearningHash&&curLearnHash===cp.expectedLearningHash){
-          clearBackupCheckpoint(owner);
-          backupPartialLocked=false;
-          toast({
-            type:'info',
-            title:'上次備份還原已完成寫入',
-            detail:'已核對課程與學習資料均符合預期還原結果，並清理暫存檢查點。',
-            key:'backup-recovery-committed',
-            duration:5000
-          });
-          return {state:'already_completed'};
-        }
-        // Ambiguous learning change (e.g. another tab modified learning or partial logged-in write): lock sync safely.
-        backupPartialLocked=true;
-        try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'ambiguous_learning_state',ts:Date.now()});}catch{}
-        toast({
-          type:'error',
-          title:'偵測到未確認的學習資料變更',
-          detail:'上次還原中斷且學習資料與預期狀態不符，為避免誤覆寫已暫停同步。請先匯出本機資料確認。',
-          persist:true,
-          key:'backup-recovery-lock'
-        });
-        return {state:'ambiguous_learning_locked'};
-      }
+    // Section 2: Strict Phase 2 & Phase 3 verification against exact expected hashes (never guess on ambiguity).
+    const learnOk=!cp.hasLearning||!cp.prevLearningHash||(cp.expectedLearningHash&&learningFingerprint(owner)===cp.expectedLearningHash);
+    const learnChanged=cp.hasLearning&&cp.prevLearningHash&&learningFingerprint(owner)!==cp.prevLearningHash;
+    const trCurHash=cp.hasTimeRing?timeRingFingerprint(owner):null;
+    const trOk=!cp.hasTimeRing||!cp.prevTimeRingHash||(cp.expectedTimeRingHash&&trCurHash===cp.expectedTimeRingHash);
+    const trChanged=cp.hasTimeRing&&cp.prevTimeRingHash&&trCurHash!==cp.prevTimeRingHash;
+
+    if(learnOk&&trOk&&(learnChanged||trChanged)){
+      clearBackupCheckpoint(owner);
+      backupPartialLocked=false;
+      toast({
+        type:'info',
+        title:'上次備份還原已完成寫入',
+        detail:'已核對課程、學習與 Time Ring 資料均符合預期還原結果，並清理暫存檢查點。',
+        key:'backup-recovery-committed',
+        duration:5000
+      });
+      return {state:'already_completed'};
+    }
+    if(learnChanged&&!learnOk){
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'ambiguous_learning_state',ts:Date.now()});}catch{}
+      toast({
+        type:'error',
+        title:'偵測到未確認的學習資料變更',
+        detail:'上次還原中斷且學習資料與預期狀態不符，為避免誤覆寫已暫停同步。請先匯出本機資料確認。',
+        persist:true,
+        key:'backup-recovery-lock'
+      });
+      return {state:'ambiguous_learning_locked'};
+    }
+    if(trChanged&&!trOk){
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'ambiguous_timering_state',ts:Date.now()});}catch{}
+      toast({
+        type:'error',
+        title:'偵測到未確認的 Time Ring 資料變更',
+        detail:'上次還原中斷且 Time Ring 資料與預期狀態不符，已暫停同步。請先匯出本機資料確認。',
+        persist:true,
+        key:'backup-recovery-lock'
+      });
+      return {state:'ambiguous_timering_locked'};
+    }
+    if(learnChanged&&cp.hasTimeRing&&!trChanged){
+      // Phase 2 succeeded but Phase 3 (Time Ring) never completed -> lock safely instead of partial overwrite.
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'phase3_incomplete_locked',ts:Date.now()});}catch{}
+      toast({
+        type:'error',
+        title:'備份還原中斷（Time Ring 未完成寫入）',
+        detail:'課程與學習資料已變更但 Time Ring 未寫入，已鎖定同步，請先匯出本機資料確認。',
+        persist:true,
+        key:'backup-recovery-lock'
+      });
+      return {state:'phase3_incomplete_locked'};
     }
     let rollbackOk=false;
     try{
@@ -10807,27 +11053,58 @@ async function readBackupFiles(files){
   let d;
   try{
     d=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if(d.backupFormatVersion!==undefined&&(!Number.isInteger(d.backupFormatVersion)||d.backupFormatVersion<1||d.backupFormatVersion>BACKUP_FORMAT_VERSION)){
+      throw new Error('unsupported_version');
+    }
     const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
     if(!Array.isArray(d?.courses)||!d.courses.every(c=>record(c)&&typeof c.id==='string'&&typeof c.name==='string')||
       (d.calendar!=null&&(!record(d.calendar)||!Object.values(d.calendar).every(list=>Array.isArray(list)&&list.every(record))))||
-      (d.notes!=null&&!record(d.notes))||(d.learning!==undefined&&!studyRoom.valid(d.learning)))throw new Error('格式錯誤');
-  }catch{
-    if(version===backupReadVersion)backupError.textContent='無法讀取備份，請選擇有效的 Cadenza JSON 檔案。尚未修改任何現有資料。';
+      (d.notes!=null&&!record(d.notes))||(d.learning!==undefined&&!studyRoom.valid(d.learning))||
+      (d.timeRing!==undefined&&!record(d.timeRing)))throw new Error('格式錯誤');
+  }catch(err){
+    if(version===backupReadVersion){
+      backupError.textContent=err?.message==='unsupported_version'
+        ?'此備份檔版本高於目前應用程式支援範圍，已安全拒絕匯入，尚未修改任何資料。'
+        :'無法讀取備份，請選擇有效的 Cadenza JSON 檔案。尚未修改任何現有資料。';
+    }
     return;
   }
   if(version!==backupReadVersion||!backupDialog.open)return;
+  const tr=window.cadenzaTimeRing;
+  let trPlanPreview=null;
+  if(d.timeRing!==undefined){
+    if(!tr||typeof tr.planBackupRestore!=='function'){
+      backupError.textContent='目前環境尚未載入 Time Ring 模組，無法匯入此備份。';
+      return;
+    }
+    trPlanPreview=tr.planBackupRestore(d.timeRing);
+    if(!trPlanPreview.ok){
+      backupError.textContent=trPlanPreview.message||'備份中的 Time Ring 資料驗證失敗，尚未修改任何資料。';
+      return;
+    }
+  }
   pendingBackup=d;
-  backupFilename.textContent=file.name;
+  backupFilename.textContent=file.name+(d.exportedAt?'（'+String(d.exportedAt).slice(0,16).replace('T',' ')+' · v'+(d.backupFormatVersion||1)+'）':'');
   const lessonCount=Object.values(d.calendar||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0);
   const learningNote=$id('backup-learning-note');
+  const trNote=$id('backup-timering-note');
   if(d.learning!==undefined){
     const pts=(d.learning.points||[]).length,papers=(d.learning.papers||[]).length;
-    if(backupScopeSummary)backupScopeSummary.textContent='包含 '+d.courses.length+' 門課程、'+lessonCount+' 堂課表、'+pts+' 題知識庫、'+papers+' 份試卷。';
+    if(backupScopeSummary)backupScopeSummary.textContent='包含 '+d.courses.length+' 門課程、'+lessonCount+' 堂課表、'+pts+' 題知識庫、'+papers+' 份試卷'+(trPlanPreview?'、'+trPlanPreview.totalBackupSessions+' 筆專注紀錄':'')+'。';
     learningNote.hidden=false;
     learningNote.textContent=window._fbUser?'此備份也會合併目前帳號的學習資料（依既有同步紀錄去重）。':'此備份也會覆蓋本機知識庫及練習進度。';
   }else{
     if(backupScopeSummary)backupScopeSummary.textContent='舊版備份：包含 '+d.courses.length+' 門課程、'+lessonCount+' 堂課表（不含學習資料，將保留現有題庫）。';
     learningNote.hidden=true;
+  }
+  if(trNote){
+    trNote.hidden=false;
+    if(trPlanPreview){
+      const s=trPlanPreview.summary;
+      trNote.textContent='Time Ring 安全合併：預計新增 '+s.added+' 筆、略過相同 '+s.skipped+' 筆、保留較新/已刪除 '+s.keptNewer+' 筆、待確認衝突 '+s.conflicts+' 筆'+(s.recoveryItems?'（另含 '+s.recoveryItems+' 項救援快照，不自動重啟計時）':'')+'。';
+    }else{
+      trNote.textContent='此為舊版備份（不含 Time Ring 區塊），匯入將完整保留您目前的專注計時、學習歷史與每日目標。';
+    }
   }
   backupReview.hidden=false;
   backupConfirm.hidden=false;
@@ -10863,7 +11140,7 @@ backupConfirm.addEventListener('click',()=>{
     return;
   }
 
-  // Phase 0: Pre-check learning restore eligibility BEFORE writing any key.
+  // Phase 0: Pre-check learning & Time Ring restore eligibility BEFORE writing any key.
   if(d.learning!==undefined){
     const check=studyRoom.canRestore(d.learning);
     if(!check.ok){
@@ -10873,10 +11150,23 @@ backupConfirm.addEventListener('click',()=>{
       return;
     }
   }
+  const tr=window.cadenzaTimeRing;
+  let trPlan=null;
+  if(d.timeRing!==undefined){
+    trPlan=tr&&typeof tr.planBackupRestore==='function'?tr.planBackupRestore(d.timeRing):{ok:false,message:'Time Ring 模組未就緒'};
+    if(!trPlan.ok){
+      backupError.textContent=trPlan.message||'備份中的 Time Ring 資料無法安全還原，尚未修改任何資料。';
+      return;
+    }
+  }
 
   setBackupBusy(true);
   let prevScheduleRaw=null;
   try{prevScheduleRaw=localStorage.getItem(LS);}catch{prevScheduleRaw=null;}
+  let prevGuestLearningRaw=null;
+  if(!owner.startsWith('uid:')&&d.learning!==undefined){
+    try{prevGuestLearningRaw=localStorage.getItem('studyos-learning-v1');}catch{prevGuestLearningRaw=null;}
+  }
   const nextSchedulePayload={
     courses:d.courses||[],
     calendar:d.calendar||{},
@@ -10892,14 +11182,18 @@ backupConfirm.addEventListener('click',()=>{
   // Checkpoint: Persist recovery marker BEFORE Phase 1. Abort immediately if checkpoint cannot be stored.
   const checkpoint={
     version:1,
+    txId:'tx-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
     status:'in_progress',
     owner,
     ts:Date.now(),
     hasLearning:d.learning!==undefined,
+    hasTimeRing:Boolean(trPlan),
     prevScheduleRaw,
     nextScheduleHash,
     prevLearningHash:d.learning!==undefined?learningFingerprint(owner):null,
     expectedLearningHash:d.learning!==undefined?studyRoom.expectedRestoreFingerprint(d.learning):null,
+    prevTimeRingHash:trPlan?trPlan.prevHash:null,
+    expectedTimeRingHash:trPlan?trPlan.expectedHash:null
   };
   try{
     writeBackupCheckpoint(checkpoint);
@@ -10983,7 +11277,45 @@ backupConfirm.addEventListener('click',()=>{
     return;
   }
 
-  // Phase 3: Both local writes succeeded -> clear checkpoint (or mark committed), then commit memory & deferred sync.
+  // Phase 3: Persist Time Ring key locally (if present in backup) with rollback on failure.
+  if(trPlan&&!tr.applyBackupRestoreLocal(trPlan)){
+    let rollbackOk=false;
+    try{
+      if(prevScheduleRaw===null)localStorage.removeItem(LS);
+      else localStorage.setItem(LS,prevScheduleRaw);
+      const lsOk=(localStorage.getItem(LS)===prevScheduleRaw);
+      let learnOk=true;
+      if(d.learning!==undefined){
+        if(!owner.startsWith('uid:')){
+          if(prevGuestLearningRaw===null)localStorage.removeItem('studyos-learning-v1');
+          else localStorage.setItem('studyos-learning-v1',prevGuestLearningRaw);
+          learnOk=(localStorage.getItem('studyos-learning-v1')===prevGuestLearningRaw);
+        }else{
+          // Logged-in learning ops already persisted -> cannot safely auto-rollback learning outbox; lock sync.
+          learnOk=false;
+        }
+      }
+      rollbackOk=lsOk&&learnOk;
+    }catch{rollbackOk=false;}
+    if(rollbackOk){
+      try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
+      backupPartialLocked=false;
+      setBackupBusy(false);
+      backupError.textContent='無法儲存 Time Ring 資料，已自動復原原本的課程與學習資料，未修改任何資料。請確認儲存空間後再重試。';
+      toast({type:'error',title:'備份還原失敗（已復原）',detail:'Time Ring 寫入失敗，已回復原資料',persist:true,key:'backup-restore-error'});
+    }else{
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...checkpoint,status:'partial_locked',reason:'phase3_rollback_failed',ts:Date.now()});}catch{}
+      setBackupBusy(false);
+      backupConfirm.disabled=true;
+      if(backupPartialActions)backupPartialActions.hidden=false;
+      backupError.textContent='還原中斷（部分寫入）：Time Ring 寫入失敗且無法安全回滾前置階段，已鎖定自動同步。請先匯出目前本機資料並清理空間後再還原。';
+      toast({type:'error',title:'備份還原部分寫入',detail:'Time Ring 寫入失敗已暫停同步，請先匯出目前資料',persist:true,key:'backup-restore-partial'});
+    }
+    return;
+  }
+
+  // Phase 4: All local writes succeeded -> clear checkpoint (or mark committed), then commit memory & deferred sync.
   backupPartialLocked=false;
   const checkpointCleared=clearBackupCheckpoint(owner);
   lastRepeatBatch=null;
@@ -10999,6 +11331,7 @@ backupConfirm.addEventListener('click',()=>{
   invalidateEntriesCache();
   saveState({skipLocal:true});
   if(d.learning!==undefined)studyRoom.commitRestoreSync();
+  if(trPlan)tr.commitBackupRestoreMemory(trPlan);
   setBackupBusy(false);
   pendingBackup=null;
   closeBackupImport();
@@ -14968,17 +15301,207 @@ function refreshWeeklyReview(){
   ${rounds.length?`<ul>${rounds.map(row=>`<li class="study-brief-card today-weekly-round">
     <div class="study-brief-text"><span class="study-brief-subject">${esc(row.title)}</span><span class="study-brief-meta">${esc(row.context)} · ${esc(row.date)}</span></div>
     <button type="button" class="btn btn-sand study-brief-go" data-weekly-review-paper="${esc(row.paperId)}" data-weekly-review-round="${esc(row.roundId)}">${pending.length?'開啟檢討':'查看檢討'}</button>
-  </li>`).join('')}</ul>`:''}`;
-  if(slot.weeklyMarkup===wanted)return;
-  const focus=document.activeElement,hadFocus=slot.contains(focus);
-  slot.innerHTML=wanted;
-  slot.weeklyMarkup=wanted;
-  if(hadFocus){
-    const action=focus.dataset?.weeklyRing?slot.querySelector(`[data-weekly-ring="${focus.dataset.weeklyRing}"]`):focus.id?$id(focus.id):[...slot.querySelectorAll('[data-weekly-review-round]')].find(button=>
-      button.dataset.weeklyReviewRound===focus.dataset.weeklyReviewRound&&button.dataset.weeklyReviewPaper===focus.dataset.weeklyReviewPaper);
-    (action||$id('today-detail-title')).focus({preventScroll:true});
+  </li>`).join('')}</ul>`:''}
+  <div id="weekly-analytics-slot"></div>`;
+  if(slot.weeklyMarkup!==wanted){
+    const focus=document.activeElement,hadFocus=slot.contains(focus);
+    slot.innerHTML=wanted;
+    slot.weeklyMarkup=wanted;
+    if(hadFocus){
+      const action=focus.dataset?.weeklyRing?slot.querySelector(`[data-weekly-ring="${focus.dataset.weeklyRing}"]`):focus.id?$id(focus.id):[...slot.querySelectorAll('[data-weekly-review-round]')].find(button=>
+        button.dataset.weeklyReviewRound===focus.dataset.weeklyReviewRound&&button.dataset.weeklyReviewPaper===focus.dataset.weeklyReviewPaper);
+      (action||$id('today-detail-title')).focus({preventScroll:true});
+    }
   }
+  renderWeeklyAnalytics();
 }
+
+let weeklyAnalyticsMode='week';
+let weeklyAnalyticsSelectedKey=null;
+function formatAnalyticsDur(ms){
+  const totalMin=Math.floor(Math.max(0,Number(ms)||0)/60000);
+  const h=Math.floor(totalMin/60),m=totalMin%60;
+  if(h>0&&m>0)return `${h} 小時 ${m} 分`;
+  if(h>0)return `${h} 小時`;
+  return `${m} 分鐘`;
+}
+function formatAnalyticsShort(ms){
+  const totalMin=Math.floor(Math.max(0,Number(ms)||0)/60000);
+  const h=Math.floor(totalMin/60),m=totalMin%60;
+  if(h>0&&m>0)return `${h}h ${m}m`;
+  if(h>0)return `${h}h`;
+  return `${m}m`;
+}
+function niceChartCeilingMs(rawMaxMs){
+  const mins=Math.max(0,rawMaxMs/60000);
+  if(mins<=30)return 60*60000;
+  const steps=[60,90,120,180,240,300,360,480,600,720,960,1200,1440,1800,2400,3000,3600,4800,6000,7200];
+  for(const s of steps)if(mins<=s)return s*60000;
+  return Math.ceil(mins/600)*600*60000;
+}
+function renderWeeklyAnalytics(){
+  const host=$id('weekly-analytics-slot');
+  const tr=window.cadenzaTimeRing;
+  if(!host||!tr||typeof tr.getAnalytics!=='function')return;
+  const a=tr.getAnalytics(weeklyAnalyticsMode);
+  if(!weeklyAnalyticsSelectedKey||!a.bars.some(b=>b.key===weeklyAnalyticsSelectedKey)){
+    const todayBar=a.bars.find(b=>b.isToday)||a.bars[a.bars.length-1];
+    weeklyAnalyticsSelectedKey=todayBar?todayBar.key:null;
+  }
+  const selBar=a.bars.find(b=>b.key===weeklyAnalyticsSelectedKey)||a.bars[0];
+
+  // Comparison text (week mode only)
+  let compareHtml='';
+  if(a.mode==='week'&&a.comparison){
+    const c=a.comparison;
+    if(c.status==='new_this_week'){
+      compareHtml=`<div class="wa-compare" data-dir="up"><strong>本週新增學習時間</strong>（上週同期 ${esc(c.prevRangeLabel)} 無紀錄）</div>`;
+    }else if(c.status==='both_zero'){
+      compareHtml=`<div class="wa-compare" data-dir="same">與上週同期（${esc(c.prevRangeLabel)}）皆尚無學習紀錄</div>`;
+    }else{
+      const sign=c.deltaMs>0?'+':c.deltaMs<0?'−':'';
+      const pctStr=c.pct>0?`+${c.pct}%`:`${c.pct}%`;
+      compareHtml=`<div class="wa-compare" data-dir="${c.status}">較上週同期（${esc(c.prevRangeLabel)}）<strong>${sign}${esc(formatAnalyticsShort(Math.abs(c.deltaMs)))}（${pctStr}）</strong></div>`;
+    }
+  }
+  const liveNoteHtml=a.hasActiveSession?'<div class="wa-live-note">進行中計時尚未計入已完成統計</div>':'';
+
+  // Chart ceiling (never clip bars exceeding goal)
+  let maxValMs=0;
+  for(const b of a.bars){
+    if(b.activeMs>maxValMs)maxValMs=b.activeMs;
+    if(b.goalMs!==null&&b.goalMs>maxValMs)maxValMs=b.goalMs;
+  }
+  const ceilMs=niceChartCeilingMs(maxValMs);
+  const midMs=Math.round(ceilMs/2);
+  const pctY=ms=>ceilMs>0?Math.min(100,Math.max(0,(ms/ceilMs)*100)):0;
+
+  const uniformLineHtml=a.mode==='week'&&a.uniformGoalMs!==null
+    ?`<div class="wa-goal-line" style="bottom:calc(26px + ${(pctY(a.uniformGoalMs)*106/100).toFixed(1)}px)"><span class="wa-goal-tag">目標 ${esc(formatAnalyticsShort(a.uniformGoalMs))}</span></div>`
+    :'';
+
+  const barsHtml=a.bars.map(b=>{
+    const hPx=b.activeMs>0?Math.max(3,Math.round((b.activeMs/ceilMs)*106)):0;
+    const stepHtml=(a.uniformGoalMs===null&&b.goalMs!==null)
+      ?`<span class="wa-bar-step" style="bottom:${Math.round((b.goalMs/ceilMs)*106)}px" aria-hidden="true"></span>`
+      :'';
+    const ariaVal=b.isFuture?`${b.rangeLabel}，尚未到達`:`${b.rangeLabel}，有效學習 ${formatAnalyticsDur(b.activeMs)}${b.goalMs!==null?`，目標 ${formatAnalyticsShort(b.goalMs)}，${b.achieved?'已達標':'未達標'}`:''}`;
+    return `<button type="button" class="wa-bar-btn" data-wa-bar="${esc(b.key)}" aria-pressed="${b.key===selBar?.key}" data-future="${b.isFuture}" data-achieved="${b.achieved}" aria-label="${esc(ariaVal)}">
+      <span class="wa-bar-track">${stepHtml}<span class="wa-bar-fill" style="height:${hPx}px"></span></span>
+      <span class="wa-bar-lbl">${esc(b.label)}</span>
+    </button>`;
+  }).join('');
+
+  let detailHtml='';
+  if(selBar){
+    if(selBar.isFuture){
+      detailHtml=`<span><strong>${esc(selBar.rangeLabel)}</strong> · 尚未到達</span><span>—</span>`;
+    }else{
+      const gText=selBar.goalMs!==null
+        ?(a.mode==='4weeks'?` · 週目標加總 ${formatAnalyticsShort(selBar.goalMs)}（${selBar.goalDaysCount} 天）`:` · 目標 ${formatAnalyticsShort(selBar.goalMs)}（${selBar.achieved?'已達標':selBar.isToday?'進行中':'未達標'}）`)
+        :'';
+      detailHtml=`<span><strong>${esc(selBar.rangeLabel)}</strong>${esc(gText)}</span><strong>${esc(formatAnalyticsDur(selBar.activeMs))}</strong>`;
+    }
+  }
+
+  // Daily average & Goal achievement cards
+  const avgRange=`${a.rangeStart.slice(5).replace('-','/')}–${a.elapsedEnd.slice(5).replace('-','/')} · 已過 ${a.elapsedDays} 天${a.elapsedEnd===a.todayKey?'（含今日）':''}`;
+  const goalValHtml=a.goalEligibleDays>0?`${a.goalAchievedDays} / ${a.goalEligibleDays} 天`:'尚未設定目標';
+  const goalSubHtml=a.goalEligibleDays>0
+    ?(a.todayHasGoal?(a.todayAchieved?'今日已達標':'今日進行中，尚未結束'):'依各日歷史目標計算')
+    :'設定每日目標後自動統計';
+
+  // Subject breakdown
+  let subjectsHtml='';
+  if(a.subjects.length){
+    const rows=a.subjects.map(sub=>{
+      const wPct=a.maxSubjectMs>0?Math.max(4,Math.round((sub.activeMs/a.maxSubjectMs)*100)):0;
+      return `<div class="wa-subject-row">
+        <div class="wa-subject-head">
+          <span class="dot" style="background:${esc(sub.color)}"></span>
+          <span class="wa-subject-name">${esc(sub.name)}</span>
+          <span class="wa-subject-dur">${esc(formatAnalyticsDur(sub.activeMs))}</span>
+        </div>
+        <div class="wa-subject-track" aria-hidden="true"><div class="wa-subject-fill" style="width:${wPct}%;background:${esc(sub.color)}"></div></div>
+      </div>`;
+    }).join('');
+    const overlapNoteHtml=a.crossSubjectOverlapMs>0
+      ?`<p class="wa-overlap-note">各科目時長獨立計算，包含跨科重疊區段（重疊 ${esc(formatAnalyticsDur(a.crossSubjectOverlapMs))}），因此加總可能高於整體有效學習時間。</p>`
+      :'';
+    subjectsHtml=`<div class="wa-subject-list">${rows}</div>${overlapNoteHtml}`;
+  }else{
+    subjectsHtml=`<p class="wa-empty">${a.mode==='week'?'本週尚無已完成的學習紀錄。':'近四週尚無已完成的學習紀錄。'}</p>`;
+  }
+
+  host.innerHTML=`<section class="weekly-analytics" id="weekly-analytics" aria-labelledby="weekly-analytics-title">
+    <div class="wa-head">
+      <h4 class="wa-title" id="weekly-analytics-title">學習統計</h4>
+      <div class="wa-period-tabs" role="group" aria-label="統計期間切換">
+        <button type="button" class="wa-period-btn" data-wa-mode="week" aria-pressed="${a.mode==='week'}">本週</button>
+        <button type="button" class="wa-period-btn" data-wa-mode="4weeks" aria-pressed="${a.mode==='4weeks'}">近四週</button>
+      </div>
+    </div>
+    <div class="wa-hero">
+      <div class="wa-hero-row">
+        <span class="wa-total-val">${esc(formatAnalyticsDur(a.totalMs))}</span>
+        <span class="wa-total-lbl">${a.mode==='week'?'本週有效學習':'近四週有效學習'}</span>
+      </div>
+      ${compareHtml}
+      ${liveNoteHtml}
+    </div>
+    <div class="wa-chart-card">
+      <div class="wa-chart-wrap">
+        <div class="wa-yaxis" aria-hidden="true"><span>${esc(formatAnalyticsShort(ceilMs))}</span><span>${esc(formatAnalyticsShort(midMs))}</span><span>0</span></div>
+        <div class="wa-plot" data-cols="${a.bars.length}" role="group" aria-label="${a.mode==='week'?'本週每日學習時間長條圖':'近四週每週學習時間長條圖'}">
+          <div class="wa-gridlines" aria-hidden="true"><span class="wa-gridline"></span><span class="wa-gridline"></span><span class="wa-gridline"></span></div>
+          ${uniformLineHtml}
+          ${barsHtml}
+        </div>
+      </div>
+      <div class="wa-detail-strip" aria-live="polite">${detailHtml}</div>
+    </div>
+    <div class="wa-metrics-grid">
+      <div class="wa-metric-box">
+        <span class="wa-metric-lbl">每日平均學習時間</span>
+        <span class="wa-metric-val">${esc(formatAnalyticsDur(a.avgDailyMs))}</span>
+        <span class="wa-metric-sub">${esc(avgRange)}</span>
+      </div>
+      <div class="wa-metric-box">
+        <span class="wa-metric-lbl">每日目標達成天數</span>
+        <span class="wa-metric-val">${esc(goalValHtml)}</span>
+        <span class="wa-metric-sub">${esc(goalSubHtml)}</span>
+      </div>
+    </div>
+    <div class="wa-subjects-card">
+      <h5 class="wa-sub-title">各科目學習時間</h5>
+      ${subjectsHtml}
+    </div>
+    <div class="wa-footer">
+      <button type="button" class="btn btn-sand" data-wa-action="open-history">查看學習歷史</button>
+    </div>
+  </section>`;
+}
+document.addEventListener('click',event=>{
+  const modeBtn=event.target.closest('[data-wa-mode]');
+  if(modeBtn){
+    weeklyAnalyticsMode=modeBtn.dataset.waMode==='4weeks'?'4weeks':'week';
+    weeklyAnalyticsSelectedKey=null;
+    renderWeeklyAnalytics();
+    return;
+  }
+  const barBtn=event.target.closest('[data-wa-bar]');
+  if(barBtn){
+    weeklyAnalyticsSelectedKey=barBtn.dataset.waBar;
+    renderWeeklyAnalytics();
+    $id('weekly-analytics-slot')?.querySelector(`[data-wa-bar="${CSS.escape(weeklyAnalyticsSelectedKey)}"]`)?.focus({preventScroll:true});
+    return;
+  }
+  const histBtn=event.target.closest('[data-wa-action="open-history"]');
+  if(histBtn){
+    window.cadenzaTimeRing?.openHistory();
+    return;
+  }
+});
 function openTodayCalendarWeek(){
   const date=localDateKey();
   if(isMobile())mobileTab('cal');
@@ -22584,12 +23107,10 @@ const timeRing=(()=>{
 
   function sanitizeSessions(list){
     if(!Array.isArray(list))return [];
-    const seen=new Set();
-    const out=[];
+    const byId=new Map();
     for(const item of list){
-      if(!isObj(item)||typeof item.id!=='string'||!item.id||seen.has(item.id))continue;
+      if(!isObj(item)||typeof item.id!=='string'||!item.id)continue;
       if(!Number.isFinite(item.activeMs)||item.activeMs<=0)continue;
-      seen.add(item.id);
       const cleanBreakdown={};
       if(isObj(item.dailyBreakdown)){
         for(const [k,v] of Object.entries(item.dailyBreakdown)){
@@ -22598,9 +23119,14 @@ const timeRing=(()=>{
           }
         }
       }
-      out.push({...item,dailyBreakdown:cleanBreakdown});
+      const clean={...item,dailyBreakdown:cleanBreakdown};
+      const prev=byId.get(item.id);
+      if(!prev){byId.set(item.id,clean);continue;}
+      const rvNew=Number(clean.recordVersion)||1,rvPrev=Number(prev.recordVersion)||1;
+      const upNew=Number(clean.updatedAt||clean.endedAt||0),upPrev=Number(prev.updatedAt||prev.endedAt||0);
+      if(rvNew>rvPrev||(rvNew===rvPrev&&upNew>=upPrev))byId.set(item.id,clean);
     }
-    return out;
+    return [...byId.values()];
   }
 
   function sanitizeActiveSession(raw,owner){
@@ -22968,6 +23494,19 @@ const timeRing=(()=>{
     }
   }
 
+  const MAX_PENDING_OPS=500;
+  function canEnqueueCloudOp(kind,sessionId){
+    const uid=uidOfOwner(owner);
+    if(!uid)return {ok:true};
+    if(kind==='goal')return {ok:true};
+    const q=Array.isArray(state.pendingOps)?state.pendingOps:[];
+    if(kind==='edit_session'&&sessionId&&q.some(x=>x.kind==='edit_session'&&x.sessionId===sessionId))return {ok:true};
+    if(q.length>=MAX_PENDING_OPS){
+      toast({type:'warning',title:'待同步佇列已達上限（500 筆）',detail:'為避免產生無法同步的本機變更，已中止本次修改。請先連線完成同步後再重試。',persist:true,key:'tr-pending-cap'});
+      return {ok:false,reason:'pending_ops_full'};
+    }
+    return {ok:true};
+  }
   function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false}={}){
     const uid=uidOfOwner(owner);
     if(!uid)return null;
@@ -22985,9 +23524,20 @@ const timeRing=(()=>{
     // Prune superseded goal ops & bound queue to 50 entries
     if(kind==='goal'){
       state.pendingOps=state.pendingOps.filter(x=>x.kind!=='goal');
+    }else if(kind==='edit_session'&&sessionId){
+      const prevEditIdx=state.pendingOps.findIndex(x=>x.kind==='edit_session'&&x.sessionId===sessionId);
+      if(prevEditIdx>=0){
+        const prevBase=state.pendingOps[prevEditIdx].baseRecordVersion;
+        if(Number.isFinite(Number(prevBase)))op.baseRecordVersion=Number(prevBase);
+        state.pendingOps.splice(prevEditIdx,1);
+      }
     }
     if(!state.pendingOps.some(x=>x.opId===op.opId)){
-      state.pendingOps=[...state.pendingOps.slice(-49),op];
+      if(state.pendingOps.length>=500){
+        toast({type:'warning',title:'待同步佇列已達上限',detail:'為避免遺失未同步資料，請先連線完成同步後再繼續操作',persist:true,key:'tr-pending-cap'});
+        return null;
+      }
+      state.pendingOps=[...state.pendingOps,op];
     }
     state.syncStatus='pending';
     try{
@@ -23005,6 +23555,7 @@ const timeRing=(()=>{
   async function flushCloudOps(){
     const uid=uidOfOwner(owner);
     if(!uid||!window._fb?.transactTimeRing||flushingCloud)return {ok:false,reason:'unavailable'};
+    if(typeof isBackupSyncBlocked==='function'&&isBackupSyncBlocked(owner))return {ok:false,reason:'backup_sync_blocked'};
     if(!isCloudOnline()){
       if((state.pendingOps||[]).length>0){state.syncStatus='pending';try{persistDoc(state);}catch{}renderAll();notifyListeners();}
       return {ok:false,reason:'offline'};
@@ -23222,7 +23773,14 @@ const timeRing=(()=>{
     }
   }
 
+  let analyticsVersion=0;
+  const analyticsCache=new Map();
+  function invalidateAnalyticsCache(){
+    analyticsVersion++;
+    analyticsCache.clear();
+  }
   function notifyListeners(){
+    invalidateAnalyticsCache();
     const snap=getSummary();
     for(const fn of listeners){try{fn(snap);}catch{}}
   }
@@ -24763,6 +25321,8 @@ const timeRing=(()=>{
   }
 
   function editHistorySession(sessionId,{subjectId,targetActiveMs,note}={}){
+    const capCheck=canEnqueueCloudOp('edit_session',sessionId);
+    if(!capCheck.ok)return capCheck;
     const idx=(state.sessions||[]).findIndex(x=>x.id===sessionId&&!x.deleted&&!x.discarded);
     if(idx<0)return {ok:false,reason:'not_found'};
     const prev=state.sessions[idx];
@@ -24850,6 +25410,8 @@ const timeRing=(()=>{
   }
 
   function softDeleteHistorySession(sessionId){
+    const capCheck=canEnqueueCloudOp('soft_delete_session',sessionId);
+    if(!capCheck.ok)return capCheck;
     const idx=(state.sessions||[]).findIndex(x=>x.id===sessionId&&!x.deleted&&!x.discarded);
     if(idx<0)return {ok:false,reason:'not_found'};
     const prev=state.sessions[idx];
@@ -25136,6 +25698,8 @@ const timeRing=(()=>{
   }
 
   function createManualSession({subjectId,startedAt,endedAt,note='',allowOverlap=false,confirmCrossMidnight=false}={}){
+    const capCheck=canEnqueueCloudOp('commit_session',null);
+    if(!capCheck.ok)return capCheck;
     if(!subjectId)return {ok:false,reason:'missing_subject',msg:'請選擇學習科目。'};
     if(!Number.isFinite(startedAt)||!Number.isFinite(endedAt)||endedAt<=startedAt){
       return {ok:false,reason:'invalid_range',msg:'請設定有效的開始與結束時間。'};
@@ -25512,6 +26076,602 @@ const timeRing=(()=>{
     };
   }
 
+  // ── V1.9-C.3: Read-Only Learning Analytics Engine (Cached, Interval-Union, Timezone-Frozen) ──
+  function mergeIntervalList(intervals){
+    if(!intervals||!intervals.length)return [];
+    const sorted=intervals.length>1?intervals.slice().sort((a,b)=>a[0]-b[0]):intervals.slice();
+    const merged=[sorted[0].slice()];
+    for(let i=1;i<sorted.length;i++){
+      const [st,en]=sorted[i];
+      const last=merged[merged.length-1];
+      if(st<=last[1]){if(en>last[1])last[1]=en;}
+      else merged.push([st,en]);
+    }
+    return merged;
+  }
+
+  function sumIntervalsMs(merged){
+    let total=0;
+    for(let i=0;i<merged.length;i++)total+=(merged[i][1]-merged[i][0]);
+    return total;
+  }
+
+  // Exact sweep-line union of all time where >= 2 distinct subjects are active simultaneously
+  function computeMultiSubjectOverlapMs(subjectMergedMap){
+    const events=[];
+    for(const merged of subjectMergedMap.values()){
+      for(let i=0;i<merged.length;i++){
+        events.push([merged[i][0],1],[merged[i][1],-1]);
+      }
+    }
+    if(events.length<4)return 0;
+    events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    let active=0,overlapMs=0,prevT=events[0][0];
+    for(let i=0;i<events.length;i++){
+      const [t,delta]=events[i];
+      if(t>prevT&&active>=2)overlapMs+=(t-prevT);
+      active+=delta;
+      prevT=t;
+    }
+    return overlapMs;
+  }
+
+  function dateKeyWithOffset(ms,tzOffsetMin){
+    if(Number.isFinite(tzOffsetMin)){
+      const shifted=new Date(ms-tzOffsetMin*60000);
+      return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth()+1).padStart(2,'0')}-${String(shifted.getUTCDate()).padStart(2,'0')}`;
+    }
+    return dateKeyOf(ms);
+  }
+
+  function dayBoundsWithOffset(dateKey,tzOffsetMin){
+    const parts=String(dateKey).split('-').map(Number);
+    if(parts.length!==3)return null;
+    if(Number.isFinite(tzOffsetMin)){
+      const utcMidnight=Date.UTC(parts[0],parts[1]-1,parts[2],0,0,0,0);
+      const start=utcMidnight+tzOffsetMin*60000;
+      return [start,start+86400000];
+    }
+    const start=new Date(parts[0],parts[1]-1,parts[2],0,0,0,0).getTime();
+    const end=new Date(parts[0],parts[1]-1,parts[2]+1,0,0,0,0).getTime();
+    return [start,end];
+  }
+
+  function goalMsForDate(dateKey,sortedHistory,dailyGoal){
+    let chosen=null;
+    for(let i=0;i<sortedHistory.length;i++){
+      const h=sortedHistory[i];
+      if(h?.effectiveDate&&h.effectiveDate<=dateKey)chosen=h;
+      else if(h?.effectiveDate&&h.effectiveDate>dateKey)break;
+    }
+    if(chosen){
+      const mins=Number(chosen.minutes);
+      return chosen.enabled&&Number.isFinite(mins)&&mins>=MIN_GOAL_MIN?mins*60000:null;
+    }
+    // Legacy fallback: only apply if goalHistory is empty and dateKey >= goal updatedAt date (never backfill past)
+    if(!sortedHistory.length&&dailyGoal?.enabled&&Number.isFinite(Number(dailyGoal.minutes))&&Number(dailyGoal.minutes)>=MIN_GOAL_MIN){
+      const effDate=dailyGoal.updatedAt?dateKeyOf(dailyGoal.updatedAt):null;
+      if(effDate&&dateKey>=effDate)return Number(dailyGoal.minutes)*60000;
+    }
+    return null;
+  }
+
+  function getAnalytics(mode='week'){
+    const normMode=mode==='4weeks'?'4weeks':'week';
+    const now=nowMs();
+    const todayKey=dateKeyOf(now);
+    const nowMinuteKey=Math.floor(now/60000);
+    const cacheKey=`${owner}|${analyticsVersion}|${normMode}|${todayKey}|${nowMinuteKey}`;
+    if(analyticsCache.has(cacheKey))return analyticsCache.get(cacheKey);
+
+    const thisWeekStart=weekStartOf(todayKey,1);
+    const thisWeekEnd=addDays(thisWeekStart,6);
+    const prevWeekStart=addDays(thisWeekStart,-7);
+    const rangeStart=normMode==='4weeks'?addDays(thisWeekStart,-21):thisWeekStart;
+    const rangeEnd=thisWeekEnd;
+    const scanStart=normMode==='week'?prevWeekStart:rangeStart;
+
+    // 1. Deduplicate valid persisted sessions by ID (highest recordVersion, then latest updatedAt)
+    const dedupMap=new Map();
+    const rawSessions=Array.isArray(state.sessions)?state.sessions:[];
+    for(let i=0;i<rawSessions.length;i++){
+      const s=rawSessions[i];
+      if(!isObj(s)||!s.id)continue;
+      if(s.owner&&s.owner!==owner)continue;
+      const prev=dedupMap.get(s.id);
+      if(!prev){dedupMap.set(s.id,s);continue;}
+      const rvNew=Number(s.recordVersion)||1,rvPrev=Number(prev.recordVersion)||1;
+      const upNew=Number(s.updatedAt||s.endedAt||0),upPrev=Number(prev.updatedAt||prev.endedAt||0);
+      if(rvNew>rvPrev||(rvNew===rvPrev&&upNew>=upPrev))dedupMap.set(s.id,s);
+    }
+
+    // 2. Partition valid sessions into frozen dateKey buckets
+    // dayBuckets: dateKey -> { segs: [st,en][], legacyMs: number, subjSegs: Map<id,[st,en][]>, subjLegacy: Map<id,number> }
+    const dayBuckets=new Map();
+    const subjectMeta=new Map();
+    const ensureBucket=dk=>{
+      let b=dayBuckets.get(dk);
+      if(!b){b={segs:[],legacyMs:0,subjSegs:new Map(),subjLegacy:new Map()};dayBuckets.set(dk,b);}
+      return b;
+    };
+
+    const prevCutoffDate=new Date(now);
+    prevCutoffDate.setDate(prevCutoffDate.getDate()-7);
+    const prevCutoffMs=prevCutoffDate.getTime();
+    const prevSamePeriodSegs=[];
+    let prevSamePeriodLegacyMs=0;
+    const prevWeekStartMs=new Date(prevWeekStart+'T00:00:00').getTime();
+
+    let totalValidSessionsInRange=0;
+    for(const s of dedupMap.values()){
+      if(s.deleted||s.discarded||s.conflictPending)continue;
+      if(!(Number(s.activeMs)>0))continue;
+      const bd=isObj(s.dailyBreakdown)?s.dailyBreakdown:null;
+      const bdKeys=bd?Object.keys(bd).filter(k=>Number(bd[k])>0).sort():[];
+      const fallbackDk=s.startDateKey||(Number.isFinite(s.startedAt)?dateKeyOf(s.startedAt):null);
+      const keys=bdKeys.length?bdKeys:(fallbackDk?[fallbackDk]:[]);
+      if(!keys.length)continue;
+
+      // Fast range pre-filter
+      const minDk=keys[0],maxDk=keys[keys.length-1];
+      if(maxDk<scanStart||minDk>rangeEnd)continue;
+
+      const sid=s.subjectId||UNCATEGORIZED.id;
+      if(!subjectMeta.has(sid)){
+        subjectMeta.set(sid,{id:sid,name:s.subjectName||UNCATEGORIZED.name,color:s.subjectColor||UNCATEGORIZED.color});
+      }
+      const segs=Array.isArray(s.segments)?s.segments.filter(sg=>sg&&Number.isFinite(Number(sg.startMs))&&Number.isFinite(Number(sg.endMs))&&Number(sg.endMs)>Number(sg.startMs)):[];
+      const hasSegs=segs.length>0;
+      const tzOff=Number.isFinite(Number(s.tzOffsetMin))?Number(s.tzOffsetMin):NaN;
+
+      let countedInRange=false;
+      for(let ki=0;ki<keys.length;ki++){
+        const dk=keys[ki];
+        if(dk<scanStart||dk>rangeEnd)continue;
+        const inTargetRange=dk>=rangeStart&&dk<=rangeEnd;
+        if(inTargetRange)countedInRange=true;
+
+        const b=ensureBucket(dk);
+        if(hasSegs){
+          let daySegs;
+          if(keys.length===1){
+            // Single-day frozen session: keep all segments in its frozen dateKey regardless of current TZ
+            daySegs=segs.map(sg=>[Number(sg.startMs),Number(sg.endMs)]);
+          }else{
+            const bounds=dayBoundsWithOffset(dk,tzOff);
+            daySegs=[];
+            if(bounds){
+              for(let si=0;si<segs.length;si++){
+                const st=Math.max(Number(segs[si].startMs),bounds[0]);
+                const en=Math.min(Number(segs[si].endMs),bounds[1]);
+                if(en>st)daySegs.push([st,en]);
+              }
+            }
+            if(!daySegs.length&&bd&&Number(bd[dk])>0){
+              b.legacyMs+=Number(bd[dk]);
+              b.subjLegacy.set(sid,(b.subjLegacy.get(sid)||0)+Number(bd[dk]));
+            }
+          }
+          if(daySegs.length){
+            let arr=b.subjSegs.get(sid);
+            if(!arr){arr=[];b.subjSegs.set(sid,arr);}
+            for(let di=0;di<daySegs.length;di++){
+              b.segs.push(daySegs[di]);
+              arr.push(daySegs[di]);
+              // Previous week same-period clip (week mode only)
+              if(normMode==='week'&&dk>=prevWeekStart&&dk<thisWeekStart){
+                const ps=Math.max(daySegs[di][0],prevWeekStartMs);
+                const pe=Math.min(daySegs[di][1],prevCutoffMs);
+                if(pe>ps)prevSamePeriodSegs.push([ps,pe]);
+              }
+            }
+          }
+        }else{
+          const msVal=bd&&Number(bd[dk])>0?Number(bd[dk]):Number(s.activeMs);
+          if(msVal>0){
+            b.legacyMs+=msVal;
+            b.subjLegacy.set(sid,(b.subjLegacy.get(sid)||0)+msVal);
+            if(normMode==='week'&&dk>=prevWeekStart&&dk<thisWeekStart){
+              const prevSameDk=addDays(todayKey,-7);
+              if(dk<prevSameDk)prevSamePeriodLegacyMs+=msVal;
+              else if(dk===prevSameDk)prevSamePeriodLegacyMs+=msVal;
+            }
+          }
+        }
+      }
+      if(countedInRange)totalValidSessionsInRange++;
+    }
+
+    // 3. Historical Goals (sorted ascending by effectiveDate, never backfilling past)
+    const sortedGoals=[...(Array.isArray(state.goalHistory)?state.goalHistory:[])]
+      .filter(h=>h&&h.effectiveDate)
+      .sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
+
+    // 4. Build daily series for the target range
+    const totalDaysInRange=normMode==='4weeks'?28:7;
+    const days=[];
+    const rangeAllSegs=[];
+    let rangeLegacyMs=0;
+    const rangeSubjSegs=new Map();
+    const rangeSubjLegacy=new Map();
+    let elapsedDays=0,goalEligibleDays=0,goalAchievedDays=0;
+    let todayHasGoal=false,todayAchieved=false;
+
+    for(let i=0;i<totalDaysInRange;i++){
+      const dk=addDays(rangeStart,i);
+      const isFuture=dk>todayKey;
+      const isToday=dk===todayKey;
+      const b=dayBuckets.get(dk);
+      let dayMs=0;
+      if(b&&!isFuture){
+        const merged=mergeIntervalList(b.segs);
+        dayMs=sumIntervalsMs(merged)+b.legacyMs;
+        for(let mi=0;mi<merged.length;mi++)rangeAllSegs.push(merged[mi]);
+        rangeLegacyMs+=b.legacyMs;
+        for(const [sid,sArr] of b.subjSegs.entries()){
+          let tArr=rangeSubjSegs.get(sid);
+          if(!tArr){tArr=[];rangeSubjSegs.set(sid,tArr);}
+          for(let j=0;j<sArr.length;j++)tArr.push(sArr[j]);
+        }
+        for(const [sid,lMs] of b.subjLegacy.entries()){
+          rangeSubjLegacy.set(sid,(rangeSubjLegacy.get(sid)||0)+lMs);
+        }
+      }
+      const gMs=goalMsForDate(dk,sortedGoals,state.dailyGoal);
+      const achieved=!isFuture&&gMs!==null&&dayMs>=gMs;
+      if(!isFuture){
+        elapsedDays++;
+        if(gMs!==null){
+          goalEligibleDays++;
+          if(achieved)goalAchievedDays++;
+          if(isToday){todayHasGoal=true;todayAchieved=achieved;}
+        }
+      }
+      days.push({
+        dateKey:dk,
+        weekdayIndex:i%7,
+        isFuture,
+        isToday,
+        activeMs:dayMs,
+        goalMs:gMs,
+        achieved
+      });
+    }
+
+    const totalMs=sumIntervalsMs(mergeIntervalList(rangeAllSegs))+rangeLegacyMs;
+    const avgDailyMs=elapsedDays>0?Math.round(totalMs/elapsedDays):0;
+
+    // 5. Build bars (7 daily bars for 'week', 4 fixed Mon-Sun weekly bars for '4weeks')
+    let bars;
+    let uniformGoalMs=null;
+    let hasAnyGoal=false;
+    if(normMode==='week'){
+      const goalValues=new Set();
+      let allHaveGoal=true;
+      for(const d of days){
+        if(d.goalMs!==null){hasAnyGoal=true;goalValues.add(d.goalMs);}
+        else allHaveGoal=false;
+      }
+      if(allHaveGoal&&goalValues.size===1)uniformGoalMs=[...goalValues][0];
+      const wLabels=['一','二','三','四','五','六','日'];
+      bars=days.map((d,idx)=>({
+        key:d.dateKey,
+        label:wLabels[idx],
+        rangeLabel:d.dateKey.slice(5).replace('-','/'),
+        activeMs:d.activeMs,
+        goalMs:d.goalMs,
+        achieved:d.achieved,
+        isFuture:d.isFuture,
+        isToday:d.isToday,
+        dateKey:d.dateKey
+      }));
+    }else{
+      bars=[];
+      for(let w=0;w<4;w++){
+        const slice=days.slice(w*7,w*7+7);
+        let wMs=0,wGoalMs=0,wGoalDays=0;
+        for(const d of slice){
+          wMs+=d.activeMs;
+          if(!d.isFuture&&d.goalMs!==null){wGoalMs+=d.goalMs;wGoalDays++;hasAnyGoal=true;}
+        }
+        const sDk=slice[0].dateKey,eDk=slice[6].dateKey;
+        const shortRange=`${sDk.slice(5).replace('-','/')}–${eDk.slice(5).replace('-','/')}`;
+        bars.push({
+          key:sDk,
+          label:w===3?'本週':`${sDk.slice(5).replace('-','/')}`,
+          rangeLabel:shortRange,
+          activeMs:wMs,
+          goalMs:wGoalDays>0?wGoalMs:null,
+          goalDaysCount:wGoalDays,
+          achieved:wGoalDays>0&&wMs>=wGoalMs,
+          isFuture:false,
+          isToday:w===3,
+          dateKey:sDk
+        });
+      }
+    }
+
+    // 6. Per-subject union & exact multi-subject overlap
+    const subjectMergedMap=new Map();
+    const subjects=[];
+    const allSubjectIds=new Set([...rangeSubjSegs.keys(),...rangeSubjLegacy.keys()]);
+    for(const sid of allSubjectIds){
+      const merged=mergeIntervalList(rangeSubjSegs.get(sid)||[]);
+      if(merged.length)subjectMergedMap.set(sid,merged);
+      const sMs=sumIntervalsMs(merged)+(rangeSubjLegacy.get(sid)||0);
+      if(sMs<=0)continue;
+      const meta=subjectMeta.get(sid)||{id:sid,name:UNCATEGORIZED.name,color:UNCATEGORIZED.color};
+      subjects.push({id:sid,name:meta.name,color:meta.color,activeMs:sMs});
+    }
+    subjects.sort((a,b)=>b.activeMs-a.activeMs||a.name.localeCompare(b.name,'zh-Hant')||a.id.localeCompare(b.id));
+    const maxSubjectMs=subjects.length?subjects[0].activeMs:0;
+    const crossSubjectOverlapMs=computeMultiSubjectOverlapMs(subjectMergedMap);
+
+    // 7. Same-period last-week comparison (week mode only)
+    let comparison=null;
+    if(normMode==='week'){
+      const prevMs=sumIntervalsMs(mergeIntervalList(prevSamePeriodSegs))+prevSamePeriodLegacyMs;
+      const deltaMs=totalMs-prevMs;
+      let status='same',pct=0;
+      if(prevMs===0&&totalMs>0){status='new_this_week';pct=null;}
+      else if(prevMs===0&&totalMs===0){status='both_zero';pct=null;}
+      else{
+        pct=Math.round((deltaMs/prevMs)*100);
+        status=deltaMs>0?'up':deltaMs<0?'down':'same';
+      }
+      const prevCutoffDk=addDays(todayKey,-7);
+      comparison={
+        prevMs,
+        deltaMs,
+        pct,
+        status,
+        prevRangeLabel:`${prevWeekStart.slice(5).replace('-','/')}–${prevCutoffDk.slice(5).replace('-','/')}`
+      };
+    }
+
+    const result={
+      mode:normMode,
+      owner,
+      todayKey,
+      rangeStart,
+      rangeEnd,
+      elapsedEnd:todayKey<rangeEnd?todayKey:rangeEnd,
+      elapsedDays,
+      totalDaysInRange,
+      totalMs,
+      avgDailyMs,
+      goalEligibleDays,
+      goalAchievedDays,
+      todayHasGoal,
+      todayAchieved,
+      hasAnyGoal,
+      uniformGoalMs,
+      bars,
+      subjects,
+      maxSubjectMs,
+      crossSubjectOverlapMs,
+      comparison,
+      sessionCount:totalValidSessionsInRange,
+      hasActiveSession:Boolean(state.activeSession),
+      syncStatus:state.syncStatus||'local'
+    };
+
+    if(analyticsCache.size>12)analyticsCache.clear();
+    analyticsCache.set(cacheKey,result);
+    return result;
+  }
+
+  // ── V1.9-Final-B: Complete Backup Export / Merge Plan / Atomic Restore ──
+  function exportBackupPayload(){
+    const actSnap=state.activeSession?JSON.parse(JSON.stringify(state.activeSession)):null;
+    const pendingSnap=Array.isArray(state.pendingOps)?JSON.parse(JSON.stringify(state.pendingOps)):[];
+    const conflictSnap=Array.isArray(state.conflicts)?JSON.parse(JSON.stringify(state.conflicts)):[];
+    return {
+      schemaVersion:SCHEMA_VERSION,
+      owner,
+      lastSubjectId:state.lastSubjectId||null,
+      dailyGoal:state.dailyGoal?JSON.parse(JSON.stringify(state.dailyGoal)):{enabled:false,minutes:null,updatedAt:null},
+      goalHistory:Array.isArray(state.goalHistory)?JSON.parse(JSON.stringify(state.goalHistory)):[],
+      sessions:Array.isArray(state.sessions)?JSON.parse(JSON.stringify(state.sessions)):[],
+      closedSessionIds:Array.isArray(state.closedSessionIds)?state.closedSessionIds.slice(-500):[],
+      recoveryOnly:{
+        activeSessionSnapshot:actSnap,
+        pendingOpsSnapshot:pendingSnap,
+        conflictsSnapshot:conflictSnap,
+        hasUnsavedMemoryData:Boolean(hasUnsavedMemoryData),
+        revision:Number(state.revision)||0,
+        syncStatus:state.syncStatus||'local'
+      }
+    };
+  }
+
+  function sessionContentSignature(s){
+    return JSON.stringify({
+      subjectId:s.subjectId,subjectName:s.subjectName,startedAt:s.startedAt,endedAt:s.endedAt,
+      activeMs:s.activeMs,segments:s.segments,dailyBreakdown:s.dailyBreakdown,
+      note:s.note||'',deleted:Boolean(s.deleted),discarded:Boolean(s.discarded)
+    });
+  }
+
+  function validateBackupSession(s){
+    if(!isObj(s)||typeof s.id!=='string'||!/^tr-[A-Za-z0-9_-]{4,64}$/.test(s.id))return false;
+    if(s.discarded===true)return s.deleted===true&&(Number(s.activeMs)||0)===0;
+    if(!Number.isFinite(Number(s.startedAt))||Number(s.startedAt)<=0)return false;
+    if(!Number.isFinite(Number(s.endedAt))||Number(s.endedAt)<Number(s.startedAt))return false;
+    if(!Number.isFinite(Number(s.activeMs))||Number(s.activeMs)<=0||Number(s.activeMs)>604800000)return false;
+    if(s.segments!==undefined){
+      if(!Array.isArray(s.segments)||s.segments.length>500)return false;
+      for(const sg of s.segments){
+        if(!isObj(sg)||!Number.isFinite(Number(sg.startMs))||!Number.isFinite(Number(sg.endMs))||Number(sg.endMs)<=Number(sg.startMs))return false;
+      }
+    }
+    if(s.dailyBreakdown!==undefined&&!isObj(s.dailyBreakdown))return false;
+    if(s.recordVersion!==undefined&&(!Number.isInteger(Number(s.recordVersion))||Number(s.recordVersion)<1))return false;
+    return true;
+  }
+
+  function planBackupRestore(trPayload){
+    if(!isObj(trPayload))return {ok:false,reason:'invalid_format',message:'備份中的 Time Ring 格式無效，尚未修改任何資料。'};
+    if(trPayload.schemaVersion!==SCHEMA_VERSION){
+      return {ok:false,reason:'unsupported_schema',message:'此備份的 Time Ring 格式版本不支援，已安全拒絕匯入。'};
+    }
+    if(state.activeSession){
+      return {ok:false,reason:'active_session_exists',message:'目前有進行中或待復原的專注計時，請先結束或處理後再執行備份還原。'};
+    }
+    if((state.conflicts||[]).length>0){
+      return {ok:false,reason:'unresolved_conflict',message:'目前尚有未解決的計時衝突，請先處理衝突後再執行備份還原。'};
+    }
+    if(trPayload.owner&&trPayload.owner!==owner){
+      return {
+        ok:false,
+        reason:'owner_mismatch',
+        backupOwner:trPayload.owner,
+        currentOwner:owner,
+        message:`備份來源帳號（${trPayload.owner==='guest'?'訪客':'其他登入帳號'}）與目前身分不符，為保護帳號隔離已拒絕自動移轉 Time Ring 資料。`
+      };
+    }
+    const rawList=Array.isArray(trPayload.sessions)?trPayload.sessions:[];
+    if(rawList.length>50000)return {ok:false,reason:'too_many_sessions',message:'備份中的 Time Ring 紀錄超出安全上限，已拒絕匯入。'};
+
+    const seenIds=new Set();
+    for(const item of rawList){
+      if(!validateBackupSession(item))return {ok:false,reason:'invalid_session',message:'備份包含格式異常或不合法的 Time Ring 紀錄，尚未修改任何資料。'};
+      if(seenIds.has(item.id))return {ok:false,reason:'duplicate_session_id',message:'備份中存在重複的 Session ID，已安全拒絕匯入。'};
+      seenIds.add(item.id);
+    }
+
+    const nextSessions=(state.sessions||[]).map(s=>({...s}));
+    const byId=new Map(nextSessions.map(s=>[s.id,s]));
+    const closedSet=new Set(state.closedSessionIds||[]);
+    const nextConflicts=Array.isArray(state.conflicts)?state.conflicts.map(c=>({...c})):[];
+    const toSyncRecords=[];
+    let added=0,skipped=0,keptNewer=0,conflicts=0;
+
+    for(const b of rawList){
+      const bVer=Number(b.recordVersion)||1;
+      const bClean={...b,owner,recordVersion:bVer,deleted:Boolean(b.deleted),discarded:Boolean(b.discarded)};
+      const local=byId.get(b.id);
+      if(!local){
+        if(closedSet.has(b.id)&&!bClean.discarded&&!bClean.deleted){
+          keptNewer++;
+          continue;
+        }
+        if(bClean.discarded){
+          closedSet.add(b.id);
+          skipped++;
+          continue;
+        }
+        byId.set(b.id,bClean);
+        closedSet.add(b.id);
+        added++;
+        if(!bClean.deleted&&!bClean.discarded)toSyncRecords.push(bClean);
+        continue;
+      }
+      const lVer=Number(local.recordVersion)||1;
+      if(local.deleted||local.discarded){
+        if(bClean.deleted||bClean.discarded)skipped++;
+        else keptNewer++;
+        continue;
+      }
+      if(lVer===bVer&&sessionContentSignature(local)===sessionContentSignature(bClean)){
+        skipped++;
+        continue;
+      }
+      if(lVer>bVer){
+        keptNewer++;
+        continue;
+      }
+      conflicts++;
+      nextConflicts.push({
+        id:'cf-bk-'+b.id,
+        kind:'backup_merge_conflict',
+        detectedAt:nowMs(),
+        reason:lVer===bVer?'備份與本機同版本但內容不同，已保留雙方資料待確認':'備份紀錄版本高於本機，未直接覆蓋，請確認後決定保留版本',
+        status:'pending',
+        localSession:bClean,
+        remoteSessionSummary:{id:local.id,subjectName:local.subjectName,activeMs:local.activeMs,recordVersion:lVer}
+      });
+    }
+
+    const goalMap=new Map();
+    for(const h of (state.goalHistory||[]))if(h?.effectiveDate)goalMap.set(h.effectiveDate,{...h});
+    for(const h of (Array.isArray(trPayload.goalHistory)?trPayload.goalHistory:[])){
+      if(!h?.effectiveDate)continue;
+      const prev=goalMap.get(h.effectiveDate);
+      if(!prev||(Number(h.updatedAt)||0)>(Number(prev.updatedAt)||0))goalMap.set(h.effectiveDate,{...h});
+    }
+    const mergedGoalHistory=[...goalMap.values()].sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
+    let nextDailyGoal=state.dailyGoal?{...state.dailyGoal}:{enabled:false,minutes:null,updatedAt:null};
+    if(isObj(trPayload.dailyGoal)&&(Number(trPayload.dailyGoal.updatedAt)||0)>(Number(nextDailyGoal.updatedAt)||0)){
+      const gm=Number(trPayload.dailyGoal.minutes);
+      if(trPayload.dailyGoal.enabled&&Number.isFinite(gm)&&gm>=MIN_GOAL_MIN&&gm<=MAX_GOAL_MIN){
+        nextDailyGoal={enabled:true,minutes:gm,updatedAt:Number(trPayload.dailyGoal.updatedAt)};
+      }else if(!trPayload.dailyGoal.enabled){
+        nextDailyGoal={enabled:false,minutes:null,updatedAt:Number(trPayload.dailyGoal.updatedAt)};
+      }
+    }
+
+    let recoveryItems=0;
+    const recOnly=isObj(trPayload.recoveryOnly)?trPayload.recoveryOnly:null;
+    if(recOnly?.activeSessionSnapshot?.id&&!closedSet.has(recOnly.activeSessionSnapshot.id)&&!byId.has(recOnly.activeSessionSnapshot.id)){
+      recoveryItems++;
+    }
+    if(Array.isArray(recOnly?.pendingOpsSnapshot)&&recOnly.pendingOpsSnapshot.length){
+      recoveryItems+=recOnly.pendingOpsSnapshot.length;
+    }
+
+    const nextDoc={
+      ...state,
+      owner,
+      lastSubjectId:state.lastSubjectId||trPayload.lastSubjectId||null,
+      dailyGoal:nextDailyGoal,
+      goalHistory:mergedGoalHistory,
+      sessions:[...byId.values()].sort((a,b)=>(a.startedAt||0)-(b.startedAt||0)),
+      closedSessionIds:[...closedSet].slice(-500),
+      conflicts:nextConflicts,
+      updatedAt:nowMs()
+    };
+    const nextRaw=JSON.stringify(nextDoc);
+    let prevRaw=null;
+    try{prevRaw=localStorage.getItem(storageKey(owner));}catch{prevRaw=null;}
+    return {
+      ok:true,
+      owner,
+      totalBackupSessions:rawList.length,
+      summary:{added,skipped,keptNewer,conflicts,recoveryItems},
+      nextDoc,
+      nextRaw,
+      prevRaw,
+      prevHash:typeof backupRawHash==='function'?backupRawHash(prevRaw):String(prevRaw?.length||0),
+      expectedHash:typeof backupRawHash==='function'?backupRawHash(nextRaw):String(nextRaw.length),
+      toSyncRecords
+    };
+  }
+
+  function applyBackupRestoreLocal(plan){
+    if(!plan?.ok||typeof plan.nextRaw!=='string')return false;
+    try{
+      localStorage.setItem(storageKey(plan.owner),plan.nextRaw);
+      return localStorage.getItem(storageKey(plan.owner))===plan.nextRaw;
+    }catch{return false;}
+  }
+
+  function commitBackupRestoreMemory(plan){
+    if(!plan?.ok||!plan.nextDoc)return;
+    state=loadDoc(owner);
+    invalidateAnalyticsCache();
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    if(isSignedIn&&Array.isArray(plan.toSyncRecords)&&plan.toSyncRecords.length){
+      for(const rec of plan.toSyncRecords){
+        if(!canEnqueueCloudOp('commit_session',rec.id).ok)break;
+        enqueueCloudOp('commit_session',rec.id,rec);
+      }
+    }
+    syncTicker();
+    renderAll();
+    notifyListeners();
+  }
+
   function getSyncInfo(){
     return {
       owner,
@@ -25531,6 +26691,7 @@ const timeRing=(()=>{
     getSummary,
     getSyncInfo,
     getTodayStats,
+    getAnalytics,
     getSubjectCatalog,
     splitSegmentsByLocalDate,
     trimSegmentsToActiveMs,
@@ -25565,16 +26726,21 @@ const timeRing=(()=>{
     computeManualOverlap,
     createManualSession,
     exportMemoryRescueJson,
+    exportBackupPayload,
+    planBackupRestore,
+    applyBackupRestoreLocal,
+    commitBackupRestoreMemory,
     hasUnsavedMemoryData:()=>hasUnsavedMemoryData,
     subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
     onTick(fn){tickListeners.add(fn);return()=>tickListeners.delete(fn);},
     // QA-only controllable clock hook (never exposed in UI)
-    _setClockForQA(fn){_clockFn=typeof fn==='function'?fn:null;refreshLiveDisplays();},
-    _setServerClockOffsetForQA(ms){serverClockOffsetMs=Number.isFinite(Number(ms))?Number(ms):0;refreshLiveDisplays();},
-    _reloadFromStorageForQA(){state=loadDoc(owner);shortFinishConfirm=false;lastCompactStatus='';syncTicker();renderAll();}
+    _setClockForQA(fn){_clockFn=typeof fn==='function'?fn:null;invalidateAnalyticsCache();refreshLiveDisplays();},
+    _setServerClockOffsetForQA(ms){serverClockOffsetMs=Number.isFinite(Number(ms))?Number(ms):0;invalidateAnalyticsCache();refreshLiveDisplays();},
+    _reloadFromStorageForQA(){state=loadDoc(owner);shortFinishConfirm=false;lastCompactStatus='';invalidateAnalyticsCache();syncTicker();renderAll();notifyListeners();}
   };
 })();
 window.cadenzaTimeRing=timeRing;
+timeRing.subscribe(()=>{if(typeof renderWeeklyAnalytics==='function')renderWeeklyAnalytics();});
 
 // ═══ Cadenza V1.9-B.1 — Adaptive Timer Capsule ═══════════════════════
 // Pure view & control layer over window.cadenzaTimeRing (no second timer or state).

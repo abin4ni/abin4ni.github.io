@@ -1257,3 +1257,50 @@
   - 實測全數共用心元件中心差皆 `<= 0.75px`（行事曆側欄 `0.50px`、今日課程彈窗 `0.50px`、提醒事項 `0.75px`、任務清單 `0.00px`、學習歷史 `0.50px`、Time Ring 科目預覽 `0.06px`、跨午夜核取方塊 `0.00px`、學習室科目卡 `0.25px`、考古題單選 `0.12px`、iPad `1180×820` 窄側欄兩列各自 `0.00px`）。
   - 5 視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色 10 組全數零水平溢出、0 Console／Page Error；交付 `report.md`、`results.json`、6 格 Before/After＋紅線參考線 `contact-sheet.png` 與 `v1.9-c.2-r.diff`。
 - **停止狀態**：本輪完成後停止，等待使用者驗收；不提前進入 V1.9-C.3；Safari 實機字型度量與 `v52` PWA 更新待實機確認；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-C.3 — Learning Analytics & Study Insights
+
+- **唯讀學習統計引擎與本週回顧整合（`index.html`、`sw.js` `v52 → v53`、`DESIGN.md`）**：
+  - 於 `window.cadenzaTimeRing` 新增唯讀快取計算接口 `getAnalytics(mode = 'week' | '4weeks')`（僅於資料異動／同步／切換帳號失效，不於 250ms tick 重算，零額外 Firestore 寫入），並補強 `sanitizeSessions()` 以最高 `recordVersion` 去重同 Session ID。
+  - 統一採週一至週日（`weekStartOf`），「近四週」為本週及前三完整日曆週；區間聯集計算整體與各科有效時間，並以精準掃描線（`computeMultiSubjectOverlapMs`）計算三科以上同時跨科重疊；保留固化 `dailyBreakdown` 與歷史科目快照；歷史目標依 `goalHistory` 生效日套用不回填過去；上週同期採等長星期與時間截點比較（上週為零時顯示「本週新增學習時間」，不出現 `Infinity`／`NaN`）。
+  - 於既有「本週回顧」（`#today-weekly-content`）保留 Goal Rings 並新增 `#weekly-analytics`（`本週／近四週` 切換、總時長與同期比較、可點擊／觸控／鍵盤操作之原生垂直長條圖與目標線／階梯線、每日平均與達標天數、各科目獨立水平長條圖與跨科重疊說明、「查看學習歷史」入口），嚴格沿用 C.2-R Optical Alignment。
+- **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-C.3`，`PASS = true`）**：
+  - 統計正確性全數通過（週一至週日、近四週跨月、跨年、跨午夜、未來日期排除、零學習日納入平均、三科重疊 `1h` 精準去重、歷史目標不回填、上週同期等長截點、已刪除科目快照、高版本覆寫去重、無 `Infinity/NaN`）。
+  - 互動與隔離通過（進行中計時不中斷並顯示未計入提示、補登／軟刪除即時刷新、切換帳號隔離）。
+  - 效能量測：`100` 筆 `0.2ms`、`1,000` 筆 `1.4ms`、`5,000` 筆 `2.1ms`（渲染 `0.2ms`）。
+  - 視覺與光學對齊：科目列色點與長名稱首行 `maxDiff = 0.00px`；手機 `390×844` 底部安全距 `197px`；5 視口×深淺色（10 組）零水平溢出、0 Console／Page Error；交付 `report.md`、`results.json`、6 格 `contact-sheet.png` 與 `v1.9-c.3.diff`。
+- **Final 階段待辦狀態（V1.9-Final-B 更新）**：
+  - [x] **C.2 離線補登後重整與雙裝置同步補查**（Final-A 完成）。
+  - [x] **修訂區段必須為原始區段子集的安全補查**（Final-A 完成）。
+  - [x] **Firestore 新舊版部署相容性與 discard tombstone 混合版本問題**（Final-A 完成矩陣與規劃；正式發布留待 Final-C）。
+  - [x] **Time Ring 完整匯出及匯入**（Final-B 完成 `backupFormatVersion: 2`、舊版 v1 相容、安全合併與 `recoveryOnly` 隔離）。
+  - [x] **備份原子性與 Recovery Checkpoint 整合**（Final-B 完成三階段檢查點、`isBackupSyncBlocked` Time Ring 閘門與 500 筆離線佇列容量前檢）。
+  - [ ] **正式 Firebase Rules 版本確認、混合版本 discard 發布阻擋與安全部署／回退實作**（留待 **Final-C**）。
+  - [ ] **真實 iPhone／iPad／Mac Safari 驗收**（留待 **Final-C**）。
+  - [ ] **PWA 更新（`v55`）及背景喚醒復原**（留待 **Final-C**）。
+
+## Cadenza V1.9-Final-B — Complete Backup & Atomic Recovery
+
+- **完整備份整合與三階段 Recovery Checkpoint（`index.html`、`sw.js` `v54 → v55`、`DESIGN.md`）**：
+  - 擴充現有 `exportData()` 為向後相容 `backupFormatVersion: 2`（含 `timeRing` 完整紀錄／目標／tombstone 與獨立 `recoveryOnly` 快照，排除 Analytics 快取與登入憑證），更新帳號面板與 `#backup-import-dialog` 預覽摘要，舊版 v1 備份完整保留現有 Time Ring 資料，未知高版本安全拒絕。
+  - 新增 `planBackupRestore`、`applyBackupRestoreLocal`、`commitBackupRestoreMemory`：還原前阻擋進行中 `activeSession`、未解決衝突與跨帳號自動移轉；重複匯入冪等略過、已刪除／捨棄 tombstone 防復活、同版本異內容標記 `backup_merge_conflict`；`recoveryOnly` 絕不自動啟動計時或盲目重播 `pendingOps`。
+  - 擴充 `BACKUP_RECOVERY_KEY` 與 `reconcileBackupRecovery()` 至三階段（課表 `LS` → 學習室 → Time Ring），以緊湊雜湊驗證避免額外 `QuotaExceededError`，並以 `isBackupSyncBlocked(owner)` 閘門保護 Time Ring 雲端同步（本機提交前零雲端修改）。
+  - 補齊 Final-A 500 筆離線佇列邊界：新增 `canEnqueueCloudOp()` 於修改本機資料前預檢容量，第 501 筆於寫入前安全拒絕（`pending_ops_full`）不產生無法同步的孤立變更。
+- **真實 Firestore Emulator 與隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-Final-B`，`PASS = true`）**：
+  - **真實 Emulator 4 / 4 PASS**（未放寬 `firestore.rules`：新紀錄安全同步、重複匯入冪等、雲端已刪除／捨棄 tombstone 防復活、跨 UID 阻擋）。
+  - **隔離 Chrome QA ALL PASS**：完整匯出還原與 Analytics 一致性、舊版 v1 相容、衝突／跨帳號／進行中計時保護、`reconcileBackupRecovery` 六種狀態復原、499／500／501 離線佇列邊界、5 視口（`320 / 390 / 820 / 1180 / 1440px`）× 深淺色零水平溢出、0 Console／Page Error。
+  - 交付 `report.md`、`backup-schema.md`、`recovery-state-matrix.md`、`results.json`、`emulator-results.json`、`emulator.log`、4 格 `contact-sheet.png` 與 `v1.9-final-b.diff`。
+- **停止狀態**：已完成 V1.9-Final-B 並停止等待驗收；不提前進入 Final-C；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-Final-A — Data Integrity & Sync Safety
+
+- **風險盤點與最小必要修正（`index.html`、`firestore.rules`、`sw.js` `v53 → v54`）**：
+  - **0 個 P0**；修正 3 個 P1：
+    1. 移除 `enqueueCloudOp()` 原本 `pendingOps.slice(-49)` 靜默丟棄舊操作，改為合併同 Session 重複 `edit_session`（保留最早 `baseRecordVersion`）、上限提高至 `500` 且達上限時拒絕靜默丟棄並顯示警示 Toast。
+    2. 於 `transactTimeRingSession` (`edit_session`) 加入內部暫停空檔子集檢查（`segments_not_subset`）；於 `firestore.rules` 補齊舊資料首次編輯 `originalSegments == prev.segments` 鎖定與外框 `segments[0].startMs >= prev.startedAt`、`segments[last].endMs <= maxEnd`（誠實記錄 Rules CEL 限制）。
+    3. 將 `getAnalytics()` 上週同期截點由固定 `now - 7 * 86400000` 改為本地日曆 `setDate(d - 7)`，正確支援 DST 日光節約時間切換。
+- **真實 Firestore Emulator 與雙 Profile 隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-Final-A`，`PASS = true`）**：
+  - **真實 Emulator 13 / 13 PASS**：涵蓋區段完整性 8 項、跨裝置同步交易 2 項、新舊版 4 象限部署相容矩陣 3 項。
+  - **雙 Profile Chrome QA ALL PASS**：離線 `start`/`pause`/`finish`/`manual`/`edit`/`soft_delete` 跨重整全數保留；65 筆離線操作零靜默丟棄；`QuotaExceededError` 保留記憶體並可 JSON 救援；Legacy Session（無 `segments`）與較高版本 `deleted: true` 防復活通過；5,000 筆合成資料 Cold `7.1ms`／Warm `0.1ms`／編輯失效重算 `9.1ms`；Profile B 訪客資料不自動合併至登入帳號；0 Page Error。
+  - 交付 `report.md`、`deployment-compatibility.md`、`results.json`、`emulator-results.json`、`emulator.log`、`firestore.rules.diff`、`v1.9-final-a.diff`。
+- **停止狀態**：已完成 V1.9-Final-A 並停止等待驗收；不提前進入 Final-B；未自動 Commit／Push／Deploy／發布 Rules。
