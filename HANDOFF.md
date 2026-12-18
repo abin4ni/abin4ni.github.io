@@ -1269,15 +1269,15 @@
   - 互動與隔離通過（進行中計時不中斷並顯示未計入提示、補登／軟刪除即時刷新、切換帳號隔離）。
   - 效能量測：`100` 筆 `0.2ms`、`1,000` 筆 `1.4ms`、`5,000` 筆 `2.1ms`（渲染 `0.2ms`）。
   - 視覺與光學對齊：科目列色點與長名稱首行 `maxDiff = 0.00px`；手機 `390×844` 底部安全距 `197px`；5 視口×深淺色（10 組）零水平溢出、0 Console／Page Error；交付 `report.md`、`results.json`、6 格 `contact-sheet.png` 與 `v1.9-c.3.diff`。
-- **Final 階段待辦狀態（V1.9-Final-C.1 更新）**：
+- **Final 階段待辦狀態（V1.9 Final Release Gate 更新）**：
   - [x] **C.2 離線補登後重整與雙裝置同步補查**（Final-A 完成）。
   - [x] **修訂區段必須為原始區段子集的安全補查**（Final-A 完成）。
-  - [x] **Firestore 新舊版部署相容性與 discard tombstone 混合版本過渡手冊**（Final-A 矩陣 + Final-C.1 `deployment-compatibility.md` & `RELEASE_CHECKLIST.md` 完成；**待使用者手動於 Firebase Console 核對並備份 `coursesplan-211e8` 線上 Rules 後執行發布**）。
+  - [x] **正式 Firebase Console (`coursesplan-211e8`) 線上 Rules 核對**（使用者提供線上 Rules 並由 ChatGPT 完成逐行與 SHA-256 比對：與本機 `firestore.rules` **232 行完全一致、零差異**，本輪無須重新發布 Rules）。
   - [x] **Time Ring 完整匯出及匯入**（Final-B 完成 `backupFormatVersion: 2`，Final-C.1 補齊 `correctionDraft` 完整實值與 `importedRecoverySnapshots` 防靜默遺失及完整再匯出）。
-  - [x] **備份原子性與單次寫入 Outbox 原子化**（Final-B/B.1 三階段檢查點 + Final-C.1 全面單次 `persistDoc` 嵌入 Outbox、500 筆上限阻擋新開計時與 `discard` 失敗保護）。
-  - [ ] **正式 Firebase Console (`coursesplan-211e8`) 線上 Rules 手動核對／備份與正式發布**（發布阻擋項：依 `RELEASE_CHECKLIST.md` 由使用者手動執行）。
+  - [x] **全路徑單次寫入原子化與 Outbox 安全保護**（Final-B/B.1/C.1 + Final Release Gate 完成：`pauseSession` / `resumeSession` 已收斂至 `buildDocWithCloudOp()` 單次寫入，並移除所有剩餘 `enqueueCloudOp()` 呼叫）。
+  - [ ] **手動部署 `v58` 前端至 GitHub Pages**（狀態：**`READY FOR MANUAL DEPLOYMENT`**，依 `RELEASE_CHECKLIST.md` 執行 Commit → Push → GitHub Pages 確認 → 各裝置更新，無須重發 Rules）。
   - [ ] **真實 iPhone／iPad／Mac Safari 與 Windows Chrome 實機驗收（Final-C.2）**（依 `REAL_DEVICE_CHECKLIST.md`，目前全項標示 `NOT TESTED`）。
-  - [ ] **PWA 更新（`v57`）及實機鎖屏背景喚醒復原**（留待 **Final-C.2**）。
+  - [ ] **PWA 更新（`v58`）及實機鎖屏背景喚醒復原**（留待 **Final-C.2**）。
 
 ## Cadenza V1.9-Final-B — Complete Backup & Atomic Recovery
 
@@ -1313,7 +1313,12 @@
   - 隔離 Chrome 故障注入 **ALL 5/5 PASS（`results.json` → `pass: true`，0 Page Error）**；沿用 Final-A（13/13）與 Final-B（4/4）真實 Emulator 驗證結果（`firestore.rules` 未變更）。
   - 唯讀檢查本機 Firebase CLI 未登入（`! No authorized accounts`），正式專案 `coursesplan-211e8` 線上 Rules **尚未核對（UNVERIFIED）**；本輪判定為 **`BLOCKED`（待使用者依 `RELEASE_CHECKLIST.md` 步驟 0 於 Firebase Console 手動備份與核對線上 Rules 後解鎖為 `READY FOR MANUAL DEPLOYMENT`）**，且完成部署後仍須執行 `REAL_DEVICE_CHECKLIST.md`（Final-C.2 實機驗收，目前全項 `NOT TESTED`）方可宣告 Stable Release。
   - 交付 `report.md`、`results.json`、`deployment-compatibility.md`、`RELEASE_CHECKLIST.md`、`REAL_DEVICE_CHECKLIST.md` 與 `v1.9-final-c.1.diff`。
-- **停止狀態**：已完成 V1.9-Final-C.1 並停止等待使用者與 ChatGPT 驗收；未自動 Commit、Push、Deploy、發布 Firebase Rules 或建立 Release。
+- **Final Release Gate 補查與解鎖（`index.html`、`sw.js` `v57 → v58`，`firestore.rules` 未修改）**：
+  - 檢查確認 `pauseSession()` 與 `resumeSession()` 為全站最後兩處 `enqueueCloudOp()` 呼叫點（原採原地修改＋吞錯＋兩次寫入）。已重構共用 `buildDocWithCloudOp()` 達成單次 `localStorage.setItem` 原子提交與寫入失敗不異動記憶體／不送雲端，並移除不再使用的 `enqueueCloudOp()`（全站剩餘 `0` 處呼叫）。
+  - 隔離 Chrome 故障注入 **6/6 PASS（`results.json` → `pass: true`，0 Page Error）**：實測 `pauseSession` / `resumeSession` 單次寫入、`QuotaExceededError` 零記憶體汙染／零雲端呼叫、跨重整保留 `start,pause,resume`、重連依序清空且有效時間精準（`13m = 780,000 ms`）。
+  - 線上 `coursesplan-211e8` Rules 經 ChatGPT 逐行與 SHA-256 比對確認與本機 `firestore.rules`（232 行）完全一致零差異；已更新 `RELEASE_CHECKLIST.md` 與 `deployment-compatibility.md` 移除重複發布 Rules 步驟。
+  - **最終發布門檻判定**：**`READY FOR MANUAL DEPLOYMENT`**（非 Stable Release；待使用者手動部署 `v58` 前端並完成 `REAL_DEVICE_CHECKLIST.md` Final-C.2 實機驗收）。
+- **停止狀態**：已完成 Final Release Gate 並停止；未自動 Commit、Push、Deploy 或發布 Firebase Rules。
 
 ## Cadenza V1.9-Final-A — Data Integrity & Sync Safety
 

@@ -23642,19 +23642,6 @@ const timeRing=(()=>{
       Promise.resolve().then(()=>flushCloudOps());
     }
   }
-  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false,critical=false,baseRecordVersion=null}={}){
-    const built=buildDocWithCloudOp(state,kind,sessionId,payload,{offlineCreated,critical,baseRecordVersion});
-    if(!built.op)return null;
-    try{
-      persistDoc(built.doc);
-      state=built.doc;
-    }catch{
-      state={...built.doc,syncStatus:'error'};
-      toast({type:'error',title:'本機佇列儲存失敗',detail:'請確認瀏覽器儲存空間，已保留記憶體中待同步狀態',persist:true,key:'tr-outbox-err'});
-    }
-    scheduleCloudFlushIfOnline();
-    return built.op;
-  }
 
   async function flushCloudOps(){
     const uid=uidOfOwner(owner);
@@ -24190,19 +24177,35 @@ const timeRing=(()=>{
     const act=state.activeSession;
     if(!act||act.status!=='running')return {ok:false,reason:'not_running'};
     const now=syncNowMs();
-    const lastSeg=act.segments[act.segments.length-1];
+    const nextSegs=(act.segments||[]).map(s=>({...s}));
+    const lastSeg=nextSegs[nextSegs.length-1];
     if(lastSeg&&lastSeg.endMs===null){
       lastSeg.endMs=Math.max(lastSeg.startMs,now);
     }
-    act.status='paused';
-    act.pausedAt=now;
-    act.lastKnownNowMs=Math.max(act.lastKnownNowMs,now);
-    act.updatedAt=now;
-    try{persistDoc(state);}catch{}
-    enqueueCloudOp('pause',act.id,act);
+    const nextActive={
+      ...act,
+      segments:nextSegs,
+      status:'paused',
+      pausedAt:now,
+      lastKnownNowMs:Math.max(act.lastKnownNowMs||0,now),
+      updatedAt:now
+    };
+    const baseDoc={...state,activeSession:nextActive,updatedAt:now};
+    const built=buildDocWithCloudOp(baseDoc,'pause',nextActive.id,nextActive);
+    const nextDoc=built.doc;
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({type:'error',title:'本機儲存空間不足，無法暫停計時',detail:'已保留原始計時狀態且未送出雲端變更，請清理空間後再試或先複製救援資料',persist:true,key:'tr-pause-err'});
+      renderAll();
+      notifyListeners();
+      return {ok:false,reason:'save_failed',error:err};
+    }
+    state=nextDoc;
     syncTicker();
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     return {ok:true};
   }
 
@@ -24218,20 +24221,34 @@ const timeRing=(()=>{
       return {ok:false,reason:'multi_tab_conflict'};
     }
     const now=syncNowMs();
-    if(Number.isFinite(act.pausedAt)&&now>act.pausedAt){
-      act.pausedMs+=(now-act.pausedAt);
+    const nextPausedMs=(act.pausedMs||0)+(Number.isFinite(act.pausedAt)&&now>act.pausedAt?(now-act.pausedAt):0);
+    const nextSegs=[...(act.segments||[]).map(s=>({...s})),{startMs:now,endMs:null}];
+    const nextActive={
+      ...act,
+      segments:nextSegs,
+      pausedMs:nextPausedMs,
+      pausedAt:null,
+      status:'running',
+      lastKnownNowMs:Math.max(act.lastKnownNowMs||0,now),
+      updatedAt:now
+    };
+    const baseDoc={...state,activeSession:nextActive,updatedAt:now};
+    const built=buildDocWithCloudOp(baseDoc,'resume',nextActive.id,nextActive);
+    const nextDoc=built.doc;
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({type:'error',title:'本機儲存空間不足，無法繼續計時',detail:'已保留原始暫停狀態且未送出雲端變更，請清理空間後再試或先複製救援資料',persist:true,key:'tr-resume-err'});
+      renderAll();
+      notifyListeners();
+      return {ok:false,reason:'save_failed',error:err};
     }
-    act.pausedAt=null;
-    act.segments.push({startMs:now,endMs:null});
-    act.status='running';
-    act.lastKnownNowMs=Math.max(act.lastKnownNowMs,now);
-    act.updatedAt=now;
+    state=nextDoc;
     shortFinishConfirm=false;
-    try{persistDoc(state);}catch{}
-    enqueueCloudOp('resume',act.id,act);
     syncTicker();
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     return {ok:true};
   }
 
