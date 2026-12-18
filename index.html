@@ -7810,7 +7810,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* 2. Add Plus (36px subtle circle inside 44x44 hit area) & Frameless Three-dot Menus */
-#today-task-add{
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open){
   position:relative;isolation:isolate;
   width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
   border:0 !important;border-radius:50%;
@@ -7818,26 +7818,28 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   color:var(--brand-accent-text,var(--text)) !important;
   font-size:18px;line-height:1;display:grid;place-items:center;
 }
-#today-task-add::before{
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open)::before{
   content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;
   background:var(--brand-accent-subtle,var(--soft-inset-surface));
-  border:0;transition:background-color 150ms ease;
+  border:0;transition:background-color 150ms ease,filter 150ms ease;
 }
-#today-task-add:active::before{background:var(--row-active-bg);}
-#today-task-add:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):active::before{background:var(--row-active-bg);}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
 @media (hover:hover) and (pointer:fine){
-  #today-task-add:hover::before{filter:brightness(.96);}
+  :is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):hover::before{filter:brightness(.96);}
 }
 
-:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn){
-  min-width:44px;min-height:44px;padding:0;border-radius:50%;
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn,#calendar-more>summary){
+  min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border-radius:50%;
+  display:grid;place-items:center;
   background:transparent !important;border:0 !important;box-shadow:none !important;
+  color:var(--text-2);
   transition:background-color 150ms ease;
 }
-:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):active{background:var(--row-active-bg) !important;}
-:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn,#calendar-more>summary):active{background:var(--row-active-bg) !important;}
+:is(.time-ring-more,.today-task-more,.paper-actions-menu-btn,#calendar-more>summary):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
 @media (hover:hover) and (pointer:fine){
-  :is(.time-ring-more,.today-task-more,.paper-actions-menu-btn):hover{background:var(--row-hover-bg) !important;}
+  :is(.time-ring-more,.today-task-more,.paper-actions-menu-btn,#calendar-more>summary):hover{background:var(--row-hover-bg) !important;}
 }
 
 /* 3. Stretched Month/Week Segmented Control (102x38px outer / 48x32px inner / 3px inset / >=44px hit) */

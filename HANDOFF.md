@@ -1212,3 +1212,13 @@
 - **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R.1-C`）**：
   - `ALL R.1-C PASS = true`：五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色零水平溢出、0 JS／Console 錯誤；交付 `report.md`、`results.json`、6 格局部 Before / After `contact-sheet.png` 與 `v1.9-b.2-r.1-c.diff`，已同步收錄至 `DESIGN.md`。
 - **待實機與停止狀態**：iPhone／iPad Safari 實機觸控與 PWA `v47 → v48` 更新待實機複驗；本輪停止，等待使用者與 ChatGPT 驗收，不提前進入 R.1-D，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2-R.1-D — Final Visual Integration
+
+- **行事曆工具列補齊與視覺規範最終鎖定（`index.html`、`sw.js` `v48 → v49`、`DESIGN.md`）**：
+  - 將 R.1-C 的 `36px` 柔和圓底（`44×44px` 操作區）與透明無框三點選單正式補齊至行事曆工具列 `#wide-calendar-add`、`#phone-schedule-open` 與 `#calendar-more > summary`（`centerDiffAddMoreY = 0px`），並保持 `.jump-today`（`44px` Full Radius）與科目篩選完整比例。
+  - 於 `DESIGN.md` 鎖定 R.1-A / R.1-B / R.1-C 全部最終尺寸、圓角、Scale Hover、Soft Inset 與極簡控制規範，清理與舊版 `28px` 規格矛盾之 YAML 宣告。
+- **整合驗收實測（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R.1-D`，`ALL PASS = true`）**：
+  - 實測 `.view-toggle` 與 `.account-theme` `::after` 44px 上下邊緣真實點擊切換成功且無重疊；實測 `.view-toggle` 拖曳與 `.wide-tabs`／`.bottom-nav` `pillMotion`；實測課程卡邊緣反覆 Hover 無閃爍（`stableAtEdge = true`）與 Usage Meters 連續切換不誤觸父卡；實測 Adaptive Timer Capsule Header／底部避讓與 5 視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色 10 組全數零水平溢出、0 JS／Console 錯誤。
+  - 交付 `report.md`（含 B.3 現有 QA 交付物索引）、`results.json`、6 格 `contact-sheet.png` 與 `v1.9-b.2-r.1-d.diff`。
+- **待實機與停止狀態**：iPhone／iPad Safari 實機觸控／玻璃顯色與 PWA 更新（`v49`）待實機複驗；本輪停止，未自動 Commit／Push／Deploy／發布 Rules。

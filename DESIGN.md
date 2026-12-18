@@ -31,10 +31,12 @@ typography:
     fontSize: "1rem"
     lineHeight: 1.58
 rounded:
-  sm: "14px"
-  md: "18px"
-  lg: "24px"
-  light-card: "28px"
+  sm: "6px"
+  row: "8px"
+  md: "12px"
+  lg: "16px"
+  card: "24px"
+  pill: "999px"
 spacing:
   compact: "8px"
   light-card-gap: "14px"
@@ -388,9 +390,13 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **極簡無框工具控制（44×44px 觸控區分離）**：
   - **Header 搜尋（`#global-search-open`）**：`18px` 圖示、預設透明無描邊無外影，Hover 才呈現極淡 `--row-hover-bg`，保留 `44×44px` 操作區與 `:focus-visible`。
   - **Header 頭像（`#account-toggle` / `#account-photo`）**：`32px` 圓形頭像、無額外圓環與雙重邊框，`44×44px` 操作區與搜尋中心齊平且零重疊。
-  - **新增加號（`#today-task-add`）與三點選單（`.time-ring-more` 等）**：加號採 `36px` 同色系無描邊圓底（`::before`）搭配 `44×44px` 操作區；三點選單採透明純圖示與 `44×44px` 操作區。
+  - **新增加號（`#today-task-add`、`#wide-calendar-add`、`#panel-cal #phone-schedule-open`）與三點選單（`#calendar-more > summary`、`.time-ring-more`、`.today-task-more`、`.paper-actions-menu-btn`）**：加號採 `36px` 同色系無描邊圓底（`::before`）搭配 `44×44px` 操作區；三點選單採透明純圖示與 `44×44px` 操作區，與同區工具中心齊平。
 - **舒展式月／週膠囊（`#panel-cal .view-toggle`）**：外層 `102×38px`（`r=19px`）、左右選項各 `48×32px`（`r=16px`）、等距 `3px` 內距，透過透明 `::after` 垂直擴展至 `44px` 操作高度（不重疊），完整保留 `pillMotion` 物理動畫。
 - **帳號面板 Compact Theme Switch（`#account-panel .account-theme`）**：外層高 `32px`（`92×32px`、`r=16px`）、滑塊高 `28px`（垂直內距 `2px`）、`16px` 圖示，各選項維持獨立非重疊 `44×44px` 操作區並保留 `pillMotion`。
+
+### V1.9-B.2-R.1-D 最終視覺整合鎖定（2026-12-19）
+
+- 以上 R.1-A / R.1-B / R.1-C 規範（四級 Elevation、多層陰影、`scale(1.02)` `220ms ease-out`、`6/8/12/16/24px` Radius + Full Radius 單行膠囊、Soft Inset、`8/16/32px` 比例間距、`18px` 無框搜尋、`32px` 無外環頭像、`36px` 新增圓底、透明三點選單、`102×38px` 月／週膠囊、`92×32px` Compact Theme Switch、至少 `44px` 有效觸控區、V1.4.3 真實霧面玻璃與 Mist Edition 色票）為 **Cadenza 現行正式鎖定規格**（若早期歷史章節提及 `28px` 或舊版按鈕框線，一律以本鎖定規格為準）。
 
 ## 功能與資料保護
 
