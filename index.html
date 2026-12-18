@@ -7440,6 +7440,236 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
     bottom:calc(76px + env(safe-area-inset-bottom,0px));
   }
 }
+
+/* ── V1.9-B.2 Sync & Conflict Minimal Notice (shown only on pending/error/conflict) ── */
+.tr-sync-notice{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2,8px);
+  margin-block-start:var(--sp-2,8px);padding:8px 12px;
+  border-radius:var(--radius-md,12px);border:1px solid var(--border-l2,var(--border-lt));
+  background:var(--surface-l1,var(--sunken));color:var(--text-2);
+  font-size:var(--ui-caption,.8125rem);line-height:1.4;
+}
+.tr-sync-notice[data-tone="warn"]{background:var(--warn-bg);color:var(--warn-c);border-color:transparent;}
+.tr-sync-notice[data-tone="error"]{background:var(--danger-bg);color:var(--danger-c);border-color:transparent;}
+.tr-sync-notice-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.tr-sync-notice .btn{min-block-size:36px;padding:4px 12px;font-size:var(--ui-caption,.8125rem);border-radius:var(--r-pill);}
+.tr-conflict-box{
+  display:grid;gap:var(--sp-2,8px);inline-size:100%;text-align:start;
+  padding:12px 14px;border-radius:max(0px,calc(var(--card-radius,28px) - var(--sp-4,16px)));
+  background:var(--warn-bg);color:var(--warn-c);
+  font-size:var(--ui-caption,.8125rem);line-height:1.45;
+}
+.tr-conflict-box strong{font-size:var(--ui-label,.875rem);color:var(--text);}
+.tr-conflict-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;}
+.tr-conflict-actions .btn{min-block-size:40px;padding:6px 14px;border-radius:var(--r-pill);}
+
+/* ═══ Cadenza V1.9-B.2-R — Radius System (6/8/12/16/24px + Full Capsules), Grouped List, Hover/Active & Narrow Sidebar ═══ */
+:root{
+  --radius-sm:6px;
+  --radius-row:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-card:24px;
+  --card-radius:var(--radius-card);
+  --row-hover-bg:rgba(21,27,32,.042);
+  --row-active-bg:rgba(21,27,32,.08);
+  --group-surface:color-mix(in srgb,var(--sunken) 58%,var(--surface));
+}
+:root[data-theme=light]{
+  --card-radius:var(--radius-card);
+}
+:root[data-theme=dark]{
+  --card-radius:var(--radius-card);
+  --row-hover-bg:rgba(240,242,244,.048);
+  --row-active-bg:rgba(240,242,244,.09);
+  --group-surface:var(--surface-l1,#23262a);
+}
+
+/* Converge major cards, panels, glass modals (28px -> 24px) & Status Toaster (22px -> 16px) */
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog],
+#today-detail-dialog{
+  border-radius:var(--radius-card);
+}
+.toast{
+  border-radius:var(--radius-lg);
+}
+/* Concentric nested containers inside 24px modals (24px - 16px = 8px or 24px - 12px = 12px) */
+:is(#study-batch-guard,#study-batch-dropzone,#study-batch-status-card,#study-batch-list,.tr-focus-guard,.tr-conflict-box){
+  border-radius:max(0px,calc(var(--radius-card) - var(--sp-3)));
+}
+#today-detail-dialog .weekly-rings-card,
+#today-detail-dialog .today-task-items .memo-checklist.today-task-group{
+  border-radius:max(0px,calc(var(--radius-card) - var(--sp-3)));
+}
+
+/* ── Lightweight Grouped List: Day Courses (#panel-r .day-course-list) & Reminders (#panel-r #day-course-memos) ── */
+#panel-r .day-course-list{
+  --group-radius:var(--radius-md);
+  --group-pad:4px;
+  --row-radius:max(0px,calc(var(--group-radius) - var(--group-pad)));
+  container:day-list / inline-size;
+  display:grid;gap:0;
+  padding:var(--group-pad);
+  border-radius:var(--group-radius) !important;
+  background-color:var(--group-surface) !important;
+  border:1px solid var(--border-l1) !important;
+  box-shadow:none !important;
+}
+#panel-r .day-course-list > .day-lesson{
+  position:relative;
+  background-color:transparent;
+  border:0;
+  border-radius:var(--row-radius);
+  box-shadow:none;
+  padding-inline:8px;
+  transition:background-color 120ms ease;
+}
+#panel-r .day-course-list > .day-lesson + .day-lesson::before{
+  content:"";position:absolute;inset-block-start:0;
+  inset-inline-start:calc(var(--day-check-col,44px) + 8px);
+  inset-inline-end:8px;
+  border-top:1px solid var(--border-l1);
+  pointer-events:none;
+}
+#panel-r .day-course-list > .day-lesson:last-child{border-bottom:0;}
+
+/* Unified Reminders Grouped List */
+#panel-r #day-course-memos:has(.memo-card){
+  --group-radius:var(--radius-md);
+  --group-pad:4px;
+  --row-radius:max(0px,calc(var(--group-radius) - var(--group-pad)));
+  display:grid;gap:0;
+  padding:var(--group-pad);
+  border-radius:var(--group-radius);
+  background-color:var(--group-surface);
+  border:1px solid var(--border-l1);
+  box-shadow:none;
+}
+#panel-r #day-course-memos > .memo-card{
+  position:relative;
+  min-height:0;
+  padding:10px 8px;
+  border:0 !important;
+  border-radius:var(--row-radius) !important;
+  background-color:transparent !important;
+  box-shadow:none !important;
+  transition:background-color 120ms ease;
+}
+#panel-r #day-course-memos > .memo-card + .memo-card::before{
+  content:"";position:absolute;inset-block-start:0;
+  inset-inline-start:calc(var(--day-check-col,44px) + 8px);
+  inset-inline-end:8px;
+  border-top:1px solid var(--border-l1);
+  pointer-events:none;
+}
+#panel-r #day-course-memos > .memo-card:last-child{border-bottom:0;}
+#panel-r #day-course-memos > .memo-card .memo-card-head{
+  padding-inline-start:calc(var(--day-check-col,44px) + var(--day-col-gap,8px));
+}
+#panel-r #day-course-memos > .memo-card > :is(.memo-preview,.memo-empty,.memo-card-summary){
+  padding-inline-start:calc(var(--day-check-col,44px) + var(--day-col-gap,8px) + var(--day-dot-col,8px) + var(--day-col-gap,8px));
+}
+#calendar-day-slot #panel-r #day-course-memos > .memo-card .memo-card-head{
+  padding-inline-start:38px;
+}
+#calendar-day-slot #panel-r #day-course-memos > .memo-card > :is(.memo-preview,.memo-empty,.memo-card-summary){
+  padding-inline-start:calc(38px + var(--day-dot-col,8px) + 8px);
+}
+
+/* Soft Same-Hue Hover / Active / Focus (Touch-safe: hover only on fine pointer) */
+#panel-r .day-lesson:has(.day-lesson-details:hover){background-color:transparent;}
+#panel-r .day-lesson:has(.day-lesson-details:active),
+#panel-r #day-course-memos > .memo-card:active,
+#panel-r .today-detail-pane .today-task-item:active{
+  background-color:var(--row-active-bg) !important;
+}
+@media (hover:hover) and (pointer:fine){
+  #panel-r .day-lesson:has(.day-lesson-details:hover),
+  #panel-r #day-course-memos > .memo-card:hover,
+  #panel-r .today-detail-pane .today-task-item:hover{
+    background-color:var(--row-hover-bg) !important;
+  }
+  #panel-r .day-lesson-remove:hover{
+    background-color:var(--row-hover-bg);
+    border-radius:50%;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #panel-r .day-course-list > .day-lesson,
+  #panel-r #day-course-memos > .memo-card{transition:none;}
+}
+
+/* Preserve Today Detail pane flat grouped list without double framing */
+#panel-r #today-detail-lessons .day-course-list{
+  background-color:transparent !important;
+  border:0 !important;
+  padding:0;
+  gap:var(--sp-2);
+}
+#panel-r #today-detail-lessons .day-course-list > .day-lesson{
+  border-radius:var(--radius-md);
+  background-color:var(--group-surface);
+  border:1px solid var(--border-l1);
+}
+#panel-r #today-detail-lessons .day-course-list > .day-lesson + .day-lesson::before{display:none;}
+
+/* ── Narrow Sidebar Adaptive Reflow (Container-Width Driven, e.g. iPad 1180x820 253px Sidebar) ── */
+@container day-list (max-width: 280px){
+  #panel-r .day-course-list > .day-lesson{
+    padding-inline:4px;
+    padding-block:4px 2px;
+  }
+  #panel-r .day-lesson .day-card-head{
+    grid-template-columns:36px 8px minmax(0,1fr);
+    grid-template-rows:auto auto;
+    column-gap:6px;
+    row-gap:0;
+    align-items:start;
+  }
+  #panel-r .day-lesson .done-check{
+    grid-column:1;grid-row:1;
+    width:36px;min-width:36px;
+  }
+  #panel-r .day-lesson .day-card-head > .dot{
+    grid-column:2;grid-row:1;
+    margin-block-start:.82rem;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-details{
+    grid-column:3;grid-row:1 / span 2;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto 44px;
+    gap:0;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-copy{
+    grid-column:1;grid-row:1;
+    padding-block:.42rem .1rem;
+    padding-inline-end:4px;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-copy .day-name{
+    flex:1 1 100%;
+    min-width:0;
+    overflow-wrap:break-word;
+    word-break:normal;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-copy .day-lesson-time{
+    white-space:nowrap;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-pencil{
+    grid-column:1;grid-row:2;
+    justify-self:end;
+    align-self:end;
+    margin-inline-end:44px;
+  }
+  #panel-r .day-lesson .day-lesson-remove{
+    grid-column:3;grid-row:1 / span 2;
+    justify-self:end;
+    align-self:end;
+  }
+  #panel-r .day-course-list > .day-lesson + .day-lesson::before{
+    inset-inline-start:46px;
+    inset-inline-end:6px;
+  }
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -7583,6 +7813,175 @@ window._fb={
     }
   },
   stopListen:()=>{if(_unsubscribe){_unsubscribe();_unsubscribe=null;}},
+  listenTimeRing:(uid,onState,onSessions,onError)=>{
+    const stateRef=doc(db,'users',uid,'data','timeRing');
+    const sessCol=collection(db,'users',uid,'data','timeRing','sessions');
+    const u1=onSnapshot(stateRef,snap=>{
+      if(snap.metadata.hasPendingWrites)return;
+      const raw=snap.exists()?snap.data():null;
+      const srvMs=raw?.serverUpdatedAt?.toMillis?raw.serverUpdatedAt.toMillis():null;
+      onState(raw,srvMs,!snap.metadata.fromCache);
+    },err=>{console.error('[Firebase] timeRing state listen error',err);onError?.(err);});
+    const u2=onSnapshot(sessCol,snap=>{
+      const list=snap.docs.filter(d=>!d.metadata.hasPendingWrites).map(d=>d.data());
+      onSessions(list,!snap.metadata.fromCache);
+    },err=>{console.error('[Firebase] timeRing sessions listen error',err);onError?.(err);});
+    return()=>{try{u1();}catch{}try{u2();}catch{}};
+  },
+  transactTimeRing:async(uid,op)=>{
+    const stateRef=doc(db,'users',uid,'data','timeRing');
+    const sessRef=op.sessionId?doc(db,'users',uid,'data','timeRing','sessions',op.sessionId):null;
+    return await runTransaction(db,async tx=>{
+      const stateSnap=await tx.get(stateRef);
+      const remote=stateSnap.exists()?stateSnap.data():{
+        schemaVersion:1,revision:0,lastOpId:null,recentOpIds:[],lastDeviceId:null,updatedAtMs:0,
+        lastSubjectId:null,dailyGoal:{enabled:false,minutes:null,updatedAt:0},
+        goalHistory:[],activeSession:null,closedSessionIds:[]
+      };
+      const remoteRev=Number(remote.revision)||0;
+      const closed=Array.isArray(remote.closedSessionIds)?remote.closedSessionIds.slice(-199):[];
+      const recentOps=Array.isArray(remote.recentOpIds)?remote.recentOpIds.slice(-63):[];
+      const pushOp=id=>(id?(recentOps.includes(id)?recentOps:[...recentOps.slice(-63),id]):recentOps);
+
+      if(op.opId&&(remote.lastOpId===op.opId||recentOps.includes(op.opId))){
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
+        return {ok:true,idempotent:true,state:remote,record:existingSess?.exists()?existingSess.data():null};
+      }
+
+      if(op.kind==='start'){
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
+        if(existingSess?.exists()||closed.includes(op.sessionId))return {ok:false,code:'already_closed',state:remote};
+        if(remote.activeSession&&remote.activeSession.id!==op.sessionId){
+          return {ok:false,code:op.offlineCreated?'offline_session_conflict':'remote_active_exists',state:remote};
+        }
+        const next={
+          ...remote,
+          schemaVersion:1,
+          revision:remoteRev+1,
+          lastOpId:op.opId,
+          recentOpIds:pushOp(op.opId),
+          lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,
+          serverUpdatedAt:serverTimestamp(),
+          lastSubjectId:op.payload.subjectId||remote.lastSubjectId||null,
+          activeSession:{...op.payload,revision:remoteRev+1,deviceId:op.deviceId,owner:'uid:'+uid}
+        };
+        tx.set(stateRef,next);
+        return {ok:true,state:next};
+      }
+
+      if(op.kind==='pause'||op.kind==='resume'){
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
+        if(existingSess?.exists()||closed.includes(op.sessionId)){
+          return {ok:false,code:'already_closed',state:remote,record:existingSess?.exists()?existingSess.data():null};
+        }
+        if(!remote.activeSession||remote.activeSession.id!==op.sessionId){
+          return {ok:false,code:'session_mismatch',state:remote};
+        }
+        if(Number.isFinite(op.baseRevision)&&op.baseRevision<remoteRev){
+          return {ok:false,code:'stale_revision',state:remote};
+        }
+        const next={
+          ...remote,
+          schemaVersion:1,
+          revision:remoteRev+1,
+          lastOpId:op.opId,
+          recentOpIds:pushOp(op.opId),
+          lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,
+          serverUpdatedAt:serverTimestamp(),
+          activeSession:{...op.payload,revision:remoteRev+1,deviceId:op.deviceId,owner:'uid:'+uid}
+        };
+        tx.set(stateRef,next);
+        return {ok:true,state:next};
+      }
+
+      if(op.kind==='finish'){
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
+        if(existingSess?.exists()){
+          let nextState=remote;
+          if(remote.activeSession?.id===op.sessionId){
+            nextState={
+              ...remote,schemaVersion:1,revision:remoteRev+1,lastOpId:op.opId,recentOpIds:pushOp(op.opId),lastDeviceId:op.deviceId,
+              updatedAtMs:op.clientAtMs,serverUpdatedAt:serverTimestamp(),activeSession:null,
+              closedSessionIds:closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId]
+            };
+            tx.set(stateRef,nextState);
+          }
+          return {ok:true,idempotent:true,record:existingSess.data(),state:nextState};
+        }
+        const record={
+          ...op.payload,id:op.sessionId,owner:'uid:'+uid,deviceId:op.deviceId,opId:op.opId,
+          recordVersion:1,deleted:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
+        };
+        const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
+        const clearsActive=remote.activeSession?.id===op.sessionId;
+        const nextState={
+          ...remote,
+          schemaVersion:1,
+          revision:remoteRev+1,
+          lastOpId:op.opId,
+          recentOpIds:pushOp(op.opId),
+          lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,
+          serverUpdatedAt:serverTimestamp(),
+          activeSession:clearsActive?null:remote.activeSession,
+          closedSessionIds:nextClosed
+        };
+        tx.set(sessRef,record);
+        tx.set(stateRef,nextState);
+        return {ok:true,record,state:nextState};
+      }
+
+      if(op.kind==='commit_session'){
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
+        if(existingSess?.exists())return {ok:true,idempotent:true,record:existingSess.data(),state:remote};
+        const record={
+          ...op.payload,id:op.sessionId,owner:'uid:'+uid,deviceId:op.deviceId,opId:op.opId,
+          recordVersion:1,deleted:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
+        };
+        const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
+        const nextState={
+          ...remote,schemaVersion:1,revision:remoteRev+1,lastOpId:op.opId,recentOpIds:pushOp(op.opId),lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,serverUpdatedAt:serverTimestamp(),closedSessionIds:nextClosed
+        };
+        tx.set(sessRef,record);
+        tx.set(stateRef,nextState);
+        return {ok:true,record,state:nextState};
+      }
+
+      if(op.kind==='discard'){
+        if(remote.activeSession?.id!==op.sessionId)return {ok:true,idempotent:true,state:remote};
+        const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
+        const nextState={
+          ...remote,schemaVersion:1,revision:remoteRev+1,lastOpId:op.opId,recentOpIds:pushOp(op.opId),lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,serverUpdatedAt:serverTimestamp(),activeSession:null,closedSessionIds:nextClosed
+        };
+        tx.set(stateRef,nextState);
+        return {ok:true,state:nextState};
+      }
+
+      if(op.kind==='goal'){
+        const mergedHistMap=new Map();
+        for(const h of (remote.goalHistory||[]))if(h?.effectiveDate)mergedHistMap.set(h.effectiveDate,h);
+        for(const h of (op.payload.goalHistory||[])){
+          if(!h?.effectiveDate)continue;
+          const prev=mergedHistMap.get(h.effectiveDate);
+          if(!prev||(Number(h.updatedAt)||0)>=(Number(prev.updatedAt)||0))mergedHistMap.set(h.effectiveDate,h);
+        }
+        const mergedHist=[...mergedHistMap.values()].sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate))).slice(-366);
+        const nextGoal=(Number(op.payload.dailyGoal?.updatedAt)||0)>=(Number(remote.dailyGoal?.updatedAt)||0)?op.payload.dailyGoal:remote.dailyGoal;
+        const nextState={
+          ...remote,schemaVersion:1,revision:remoteRev+1,lastOpId:op.opId,recentOpIds:pushOp(op.opId),lastDeviceId:op.deviceId,
+          updatedAtMs:op.clientAtMs,serverUpdatedAt:serverTimestamp(),dailyGoal:nextGoal,goalHistory:mergedHist
+        };
+        tx.set(stateRef,nextState);
+        return {ok:true,state:nextState};
+      }
+
+      return {ok:false,code:'unknown_op',state:remote};
+    });
+  },
 };
 window._fbReady=true;
 console.log('[Firebase] _fb exposed to window');
@@ -21231,17 +21630,37 @@ const timeRing=(()=>{
   const storageKey=owner=>KEY_PREFIX+owner;
   const lockKey=owner=>LOCK_PREFIX+owner;
   const currentOwnerId=()=>window._fbUser?.uid?'uid:'+window._fbUser.uid:'guest';
+  const uidOfOwner=o=>(typeof o==='string'&&o.startsWith('uid:'))?o.slice(4):null;
+  const DEVICE_ID=(()=>{
+    const k='cadenza-device-id-v1';
+    try{
+      let id=localStorage.getItem(k);
+      if(!id){id='dev-'+Math.random().toString(36).slice(2,10)+'-'+Date.now().toString(36);localStorage.setItem(k,id);}
+      return id;
+    }catch{return 'dev-'+TAB_ID;}
+  })();
+  const makeOpId=()=>{
+    try{if(crypto?.randomUUID)return 'op-'+crypto.randomUUID();}catch{}
+    return 'op-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  };
+  let serverClockOffsetMs=0;
+  const syncNowMs=()=>nowMs()+serverClockOffsetMs;
 
   function freshDoc(owner){
     return {
       schemaVersion:SCHEMA_VERSION,
       owner,
+      revision:0,
+      syncStatus:uidOfOwner(owner)?'synced':'local',
       updatedAt:nowMs(),
       lastSubjectId:null,
       dailyGoal:{enabled:false,minutes:null,updatedAt:null},
       goalHistory:[],
       activeSession:null,
-      sessions:[]
+      sessions:[],
+      pendingOps:[],
+      conflicts:[],
+      closedSessionIds:[]
     };
   }
 
@@ -21420,12 +21839,17 @@ const timeRing=(()=>{
       return {
         schemaVersion:SCHEMA_VERSION,
         owner,
+        revision:Number.isFinite(Number(parsed.revision))?Math.max(0,Math.floor(Number(parsed.revision))):0,
+        syncStatus:typeof parsed.syncStatus==='string'?parsed.syncStatus:(uidOfOwner(owner)?'synced':'local'),
         updatedAt:Number.isFinite(Number(parsed.updatedAt))?Number(parsed.updatedAt):nowMs(),
         lastSubjectId:typeof parsed.lastSubjectId==='string'?parsed.lastSubjectId:null,
         dailyGoal:{enabled:goalEnabled,minutes:goalEnabled?goalMin:null,updatedAt:goal.updatedAt||null},
         goalHistory:Array.isArray(parsed.goalHistory)?parsed.goalHistory.filter(isObj):[],
         activeSession:sanitizeActiveSession(parsed.activeSession,owner),
-        sessions:sanitizeSessions(parsed.sessions)
+        sessions:sanitizeSessions(parsed.sessions),
+        pendingOps:Array.isArray(parsed.pendingOps)?parsed.pendingOps.filter(isObj):[],
+        conflicts:Array.isArray(parsed.conflicts)?parsed.conflicts.filter(isObj):[],
+        closedSessionIds:Array.isArray(parsed.closedSessionIds)?parsed.closedSessionIds.filter(x=>typeof x==='string').slice(-500):[]
       };
     }catch{
       const rec=freshDoc(owner);
@@ -21501,7 +21925,350 @@ const timeRing=(()=>{
   let finishingLock=false;
   let shortFinishConfirm=false;
   let lastCompactStatus='';
+  let ownerEpoch=0;
+  let cloudUnsub=null;
+  let flushingCloud=false;
   const listeners=new Set();
+
+  function isCloudOnline(){
+    return typeof navigator==='undefined'?true:navigator.onLine!==false;
+  }
+
+  function addClosedSessionId(id){
+    if(!id)return;
+    if(!Array.isArray(state.closedSessionIds))state.closedSessionIds=[];
+    if(!state.closedSessionIds.includes(id)){
+      state.closedSessionIds=[...state.closedSessionIds.slice(-199),id];
+    }
+  }
+
+  function mergeRemoteSessions(remoteList){
+    if(!Array.isArray(remoteList)||!remoteList.length)return false;
+    const byId=new Map((state.sessions||[]).map(s=>[s.id,s]));
+    let changed=false;
+    for(const item of remoteList){
+      if(!isObj(item)||typeof item.id!=='string')continue;
+      if(item.owner&&item.owner!==owner)continue;
+      if(!byId.has(item.id)){
+        const clean=sanitizeSessions([item])[0];
+        if(clean){byId.set(clean.id,clean);addClosedSessionId(clean.id);changed=true;}
+      }
+    }
+    if(changed){
+      state.sessions=[...byId.values()].sort((a,b)=>(a.startedAt||0)-(b.startedAt||0));
+    }
+    return changed;
+  }
+
+  function recordConflict(localSess,remoteActive,reason){
+    if(!localSess?.id)return;
+    if(!Array.isArray(state.conflicts))state.conflicts=[];
+    if(state.conflicts.some(c=>c.localSession?.id===localSess.id))return;
+    const now=syncNowMs();
+    const frozenSegs=(localSess.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,now):s.endMs}));
+    const frozenActiveMs=computeActiveMs(frozenSegs,now);
+    state.conflicts.push({
+      id:'cf-'+localSess.id,
+      detectedAt:nowMs(),
+      reason:reason||'兩台離線裝置同時建立了不同的計時紀錄',
+      status:'pending',
+      localSession:{...localSess,segments:frozenSegs,activeMs:frozenActiveMs,endedAt:localSess.endedAt||now},
+      remoteSessionSummary:remoteActive?{id:remoteActive.id,subjectName:remoteActive.subjectName,status:remoteActive.status}:null
+    });
+    state.syncStatus='conflict';
+  }
+
+  function applyRemoteState(remote,srvMs){
+    if(!isObj(remote))return;
+    // Only calibrate serverClockOffsetMs from a fresh echo of THIS device's own recent write
+    // (never from another device's historical serverUpdatedAt, which could be minutes/hours old).
+    if(Number.isFinite(srvMs)&&remote.lastDeviceId===DEVICE_ID&&Number.isFinite(remote.updatedAtMs)){
+      const age=Math.abs(nowMs()-remote.updatedAtMs);
+      if(age<10000){
+        const rawOffset=srvMs-nowMs();
+        if(Math.abs(rawOffset)<86400000)serverClockOffsetMs=rawOffset;
+      }
+    }
+    const remoteRev=Number(remote.revision)||0;
+    const localRev=Number(state.revision)||0;
+    if(remoteRev<localRev)return;
+
+    let changed=false;
+    if(Array.isArray(remote.closedSessionIds)){
+      for(const id of remote.closedSessionIds)addClosedSessionId(id);
+    }
+
+    // Merge dailyGoal & goalHistory
+    if(isObj(remote.dailyGoal)&&(Number(remote.dailyGoal.updatedAt)||0)>(Number(state.dailyGoal?.updatedAt)||0)){
+      const gMin=Number(remote.dailyGoal.minutes);
+      const gOn=Boolean(remote.dailyGoal.enabled&&Number.isFinite(gMin)&&gMin>=MIN_GOAL_MIN&&gMin<=MAX_GOAL_MIN);
+      state.dailyGoal={enabled:gOn,minutes:gOn?gMin:null,updatedAt:remote.dailyGoal.updatedAt};
+      changed=true;
+    }
+    if(Array.isArray(remote.goalHistory)&&remote.goalHistory.length){
+      const map=new Map((state.goalHistory||[]).filter(isObj).map(h=>[h.effectiveDate,h]));
+      for(const h of remote.goalHistory){
+        if(!isObj(h)||!h.effectiveDate)continue;
+        const prev=map.get(h.effectiveDate);
+        if(!prev||(Number(h.updatedAt)||0)>(Number(prev.updatedAt)||0)){map.set(h.effectiveDate,h);changed=true;}
+      }
+      state.goalHistory=[...map.values()].sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
+    }
+    if(remote.lastSubjectId&&!state.lastSubjectId){state.lastSubjectId=remote.lastSubjectId;changed=true;}
+
+    const remoteAct=sanitizeActiveSession(remote.activeSession,owner);
+    const localAct=state.activeSession;
+    const hasPendingForLocal=Boolean(localAct&&(state.pendingOps||[]).some(op=>op.sessionId===localAct.id));
+
+    if(remoteAct){
+      if(!localAct){
+        state.activeSession=remoteAct;
+        changed=true;
+      }else if(localAct.id===remoteAct.id){
+        if(!hasPendingForLocal||remoteRev>localRev){
+          state.activeSession=remoteAct;
+          changed=true;
+        }
+      }else if(hasPendingForLocal){
+        // Offline local session collides with a different remote active session: preserve both!
+        recordConflict(localAct,remoteAct,'偵測到另一台裝置同時有進行中的計時，已保留兩筆資料待確認');
+        state.pendingOps=(state.pendingOps||[]).filter(op=>op.sessionId!==localAct.id);
+        state.activeSession=remoteAct;
+        changed=true;
+        toast({type:'warning',title:'偵測到離線計時衝突',detail:'已保留兩筆紀錄，請開啟專注面板確認',persist:true,key:'tr-conflict'});
+      }else{
+        state.activeSession=remoteAct;
+        changed=true;
+      }
+    }else if(localAct){
+      const isClosedRemotely=state.closedSessionIds.includes(localAct.id)||state.sessions.some(s=>s.id===localAct.id);
+      if(isClosedRemotely){
+        // Remote already finished/closed this session: never resurrect!
+        state.pendingOps=(state.pendingOps||[]).filter(op=>!(op.sessionId===localAct.id&&(op.kind==='pause'||op.kind==='resume'||op.kind==='start')));
+        state.activeSession=null;
+        changed=true;
+      }else if(!hasPendingForLocal&&remoteRev>localRev){
+        state.activeSession=null;
+        changed=true;
+      }
+    }
+
+    if(remoteRev>localRev){state.revision=remoteRev;changed=true;}
+    if((state.conflicts||[]).length>0)state.syncStatus='conflict';
+    else if((state.pendingOps||[]).length>0)state.syncStatus=isCloudOnline()?'pending':'pending';
+    else state.syncStatus='synced';
+
+    if(changed){
+      try{persistDoc(state);}catch{}
+      syncTicker();
+      renderAll();
+      notifyListeners();
+    }
+  }
+
+  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false}={}){
+    const uid=uidOfOwner(owner);
+    if(!uid)return null;
+    const op={
+      opId:makeOpId(),
+      kind,
+      sessionId:sessionId||null,
+      baseRevision:Number(state.revision)||0,
+      offlineCreated:Boolean(offlineCreated||!isCloudOnline()),
+      deviceId:DEVICE_ID,
+      clientAtMs:syncNowMs(),
+      payload:JSON.parse(JSON.stringify(payload||{}))
+    };
+    if(!Array.isArray(state.pendingOps))state.pendingOps=[];
+    // Prune superseded goal ops & bound queue to 50 entries
+    if(kind==='goal'){
+      state.pendingOps=state.pendingOps.filter(x=>x.kind!=='goal');
+    }
+    if(!state.pendingOps.some(x=>x.opId===op.opId)){
+      state.pendingOps=[...state.pendingOps.slice(-49),op];
+    }
+    state.syncStatus='pending';
+    try{
+      persistDoc(state);
+    }catch{
+      state.syncStatus='error';
+      toast({type:'error',title:'本機佇列儲存失敗',detail:'請確認瀏覽器儲存空間，已保留記憶體中待同步狀態',persist:true,key:'tr-outbox-err'});
+    }
+    if(isCloudOnline()){
+      Promise.resolve().then(()=>flushCloudOps());
+    }
+    return op;
+  }
+
+  async function flushCloudOps(){
+    const uid=uidOfOwner(owner);
+    if(!uid||!window._fb?.transactTimeRing||flushingCloud)return {ok:false,reason:'unavailable'};
+    if(!isCloudOnline()){
+      if((state.pendingOps||[]).length>0){state.syncStatus='pending';try{persistDoc(state);}catch{}renderAll();notifyListeners();}
+      return {ok:false,reason:'offline'};
+    }
+    if(!(state.pendingOps||[]).length){
+      if(state.syncStatus!=='conflict'){state.syncStatus='synced';}
+      return {ok:true,flushed:0};
+    }
+
+    const reqEpoch=ownerEpoch;
+    const reqOwner=owner;
+    flushingCloud=true;
+    state.syncStatus='syncing';
+    let flushed=0;
+    try{
+      while((state.pendingOps||[]).length>0){
+        if(reqEpoch!==ownerEpoch||reqOwner!==owner)return {ok:false,reason:'owner_changed'};
+        const op=state.pendingOps[0];
+        let res;
+        const t0=nowMs();
+        try{
+          res=await window._fb.transactTimeRing(uid,op);
+        }catch(err){
+          if(reqEpoch!==ownerEpoch||reqOwner!==owner)return {ok:false,reason:'owner_changed'};
+          state.syncStatus=isCloudOnline()?'error':'pending';
+          try{persistDoc(state);}catch{}
+          renderAll();
+          notifyListeners();
+          if(op.kind==='finish'){
+            toast({type:'warning',title:'已儲存於本機，雲端同步暫時失敗',detail:'紀錄未遺失，連線恢復後可自動或手動重試同步',key:'tr-cloud-fail'});
+          }
+          return {ok:false,reason:'network_or_permission',error:err};
+        }
+        const t1=nowMs();
+        if(Number.isFinite(res?.serverNowMs)&&(t1-t0)<10000){
+          const mid=t0+(t1-t0)/2;
+          const rawOff=res.serverNowMs-mid;
+          if(Math.abs(rawOff)<86400000)serverClockOffsetMs=rawOff;
+        }
+        if(reqEpoch!==ownerEpoch||reqOwner!==owner)return {ok:false,reason:'owner_changed'};
+
+        if(res?.ok){
+          state.pendingOps.shift();
+          flushed++;
+          if(res.record)mergeRemoteSessions([res.record]);
+          if(res.state){
+            const rRev=Number(res.state.revision)||0;
+            if(rRev>state.revision)state.revision=rRev;
+            if(Array.isArray(res.state.closedSessionIds)){
+              for(const cid of res.state.closedSessionIds)addClosedSessionId(cid);
+            }
+          }
+          if(op.kind==='finish'){
+            toast({type:'success',title:'已完成本機與雲端同步',detail:`${op.payload?.subjectName||''} · ${formatHMS(op.payload?.activeMs||0)}`,key:'tr-cloud-synced-'+op.sessionId});
+          }
+        }else if(res?.code==='remote_active_exists'){
+          state.pendingOps.shift();
+          applyRemoteState(res.state,null);
+          toast({type:'info',title:'已接續另一台裝置進行中的計時',detail:res.state?.activeSession?.subjectName||'',key:'tr-adopt-remote'});
+        }else if(res?.code==='offline_session_conflict'){
+          state.pendingOps.shift();
+          const localSess=state.activeSession?.id===op.sessionId?state.activeSession:op.payload;
+          recordConflict(localSess,res.state?.activeSession,'兩台離線裝置同時建立了不同的計時，已保留兩筆資料待確認');
+          state.pendingOps=state.pendingOps.filter(x=>x.sessionId!==op.sessionId);
+          state.activeSession=sanitizeActiveSession(res.state?.activeSession,owner);
+          if(res.state?.revision>state.revision)state.revision=res.state.revision;
+          toast({type:'warning',title:'偵測到離線計時衝突',detail:'已保留兩筆資料，未確認前不會重複計入統計',persist:true,key:'tr-conflict'});
+        }else if(res?.code==='already_closed'){
+          state.pendingOps.shift();
+          if(res.record)mergeRemoteSessions([res.record]);
+          addClosedSessionId(op.sessionId);
+          if(state.activeSession?.id===op.sessionId)state.activeSession=null;
+          if(res.state?.revision>state.revision)state.revision=res.state.revision;
+          toast({type:'info',title:'此計時已由其他裝置結束',detail:'已同步最新紀錄，未覆蓋已完成資料',key:'tr-already-closed'});
+        }else if(res?.code==='stale_revision'||res?.code==='session_mismatch'){
+          state.pendingOps.shift();
+          applyRemoteState(res.state,null);
+        }else{
+          state.pendingOps.shift();
+        }
+        try{persistDoc(state);}catch{}
+        syncTicker();
+        renderAll();
+        notifyListeners();
+      }
+      if((state.conflicts||[]).length>0)state.syncStatus='conflict';
+      else state.syncStatus='synced';
+      try{persistDoc(state);}catch{}
+      renderAll();
+      notifyListeners();
+      return {ok:true,flushed};
+    }finally{
+      flushingCloud=false;
+    }
+  }
+
+  function resolveConflict(conflictId,action){
+    const idx=(state.conflicts||[]).findIndex(c=>c.id===conflictId);
+    if(idx<0)return {ok:false,reason:'not_found'};
+    const cf=state.conflicts[idx];
+    const now=nowMs();
+    state.conflicts.splice(idx,1);
+    if(action==='keep'&&cf.localSession){
+      const ls=cf.localSession;
+      const endedAt=ls.endedAt||now;
+      const segs=(ls.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,endedAt):s.endMs}));
+      const activeMs=computeActiveMs(segs,endedAt);
+      if(activeMs>0){
+        const record={
+          id:ls.id,owner,subjectId:ls.subjectId,subjectName:ls.subjectName,subjectColor:ls.subjectColor,
+          startedAt:ls.startedAt,endedAt,segments:segs,activeMs,pausedMs:ls.pausedMs||0,
+          dailyBreakdown:splitSegmentsByLocalDate(segs,endedAt),
+          startDateKey:ls.startDateKey||dateKeyOf(ls.startedAt),endDateKey:dateKeyOf(endedAt),
+          tzOffsetMin:ls.tzOffsetMin??tzOffsetOf(endedAt),timeZone:ls.timeZone||timeZoneName(),
+          note:ls.note||'',createdAt:ls.createdAt||ls.startedAt,updatedAt:now
+        };
+        if(!state.sessions.some(s=>s.id===record.id))state.sessions.push(record);
+        addClosedSessionId(record.id);
+        enqueueCloudOp('commit_session',record.id,record);
+      }
+      toast({type:'success',title:'已保留離線計時紀錄',detail:ls.subjectName||'',key:'tr-cf-keep'});
+    }else{
+      toast({type:'info',title:'已捨棄衝突的離線紀錄',key:'tr-cf-discard'});
+    }
+    state.syncStatus=(state.conflicts||[]).length>0?'conflict':((state.pendingOps||[]).length>0?'pending':(uidOfOwner(owner)?'synced':'local'));
+    try{persistDoc(state);}catch{}
+    renderAll();
+    notifyListeners();
+    return {ok:true};
+  }
+
+  function stopCloudSync(){
+    if(cloudUnsub){try{cloudUnsub();}catch{}cloudUnsub=null;}
+  }
+
+  function startCloudSync(){
+    stopCloudSync();
+    const uid=uidOfOwner(owner);
+    if(!uid||!window._fb?.listenTimeRing)return;
+    const reqEpoch=ownerEpoch;
+    const reqOwner=owner;
+    cloudUnsub=window._fb.listenTimeRing(
+      uid,
+      (remoteState,srvMs)=>{
+        if(reqEpoch!==ownerEpoch||reqOwner!==owner)return;
+        applyRemoteState(remoteState,srvMs);
+      },
+      (remoteSessions)=>{
+        if(reqEpoch!==ownerEpoch||reqOwner!==owner)return;
+        if(mergeRemoteSessions(remoteSessions)){
+          try{persistDoc(state);}catch{}
+          renderAll();
+          notifyListeners();
+        }
+      },
+      ()=>{
+        if(reqEpoch!==ownerEpoch||reqOwner!==owner)return;
+        state.syncStatus='error';
+        renderAll();
+        notifyListeners();
+      }
+    );
+    if((state.pendingOps||[]).length>0&&isCloudOnline()){
+      Promise.resolve().then(()=>flushCloudOps());
+    }
+  }
 
   function notifyListeners(){
     const snap=getSummary();
@@ -21557,12 +22324,12 @@ const timeRing=(()=>{
 
   // ── Stats & Ring Geometry ──────────────────────────────────────
   function getTodayStats(){
-    const now=nowMs();
+    const now=syncNowMs();
     const todayKey=dateKeyOf(now);
     const seen=new Set();
     let completedTodayMs=0;
     for(const s of state.sessions){
-      if(!s||!s.id||seen.has(s.id))continue;
+      if(!s||!s.id||s.deleted===true||seen.has(s.id))continue;
       seen.add(s.id);
       if(Number.isFinite(s.startedAt)&&s.startedAt>now+60000)continue;
       const ms=Number(s.dailyBreakdown?.[todayKey]);
@@ -21677,7 +22444,7 @@ const timeRing=(()=>{
       return {ok:false,reason:'multi_tab_conflict'};
     }
     const subj=resolveSubjectById(subjectId);
-    const now=nowMs();
+    const now=syncNowMs();
     const nextActive={
       id:makeSessionId(),
       status:'running',
@@ -21710,6 +22477,7 @@ const timeRing=(()=>{
     }
     state=nextDoc;
     shortFinishConfirm=false;
+    enqueueCloudOp('start',nextActive.id,nextActive);
     syncTicker();
     renderAll();
     notifyListeners();
@@ -21719,7 +22487,7 @@ const timeRing=(()=>{
   function pauseSession(){
     const act=state.activeSession;
     if(!act||act.status!=='running')return {ok:false,reason:'not_running'};
-    const now=nowMs();
+    const now=syncNowMs();
     const lastSeg=act.segments[act.segments.length-1];
     if(lastSeg&&lastSeg.endMs===null){
       lastSeg.endMs=Math.max(lastSeg.startMs,now);
@@ -21729,6 +22497,7 @@ const timeRing=(()=>{
     act.lastKnownNowMs=Math.max(act.lastKnownNowMs,now);
     act.updatedAt=now;
     try{persistDoc(state);}catch{}
+    enqueueCloudOp('pause',act.id,act);
     syncTicker();
     renderAll();
     notifyListeners();
@@ -21746,7 +22515,7 @@ const timeRing=(()=>{
       toast({type:'warning',title:'偵測到多分頁計時衝突',detail:'已進入安全復原狀態以保護紀錄',key:'tr-tab-conflict'});
       return {ok:false,reason:'multi_tab_conflict'};
     }
-    const now=nowMs();
+    const now=syncNowMs();
     if(Number.isFinite(act.pausedAt)&&now>act.pausedAt){
       act.pausedMs+=(now-act.pausedAt);
     }
@@ -21757,6 +22526,7 @@ const timeRing=(()=>{
     act.updatedAt=now;
     shortFinishConfirm=false;
     try{persistDoc(state);}catch{}
+    enqueueCloudOp('resume',act.id,act);
     syncTicker();
     renderAll();
     notifyListeners();
@@ -21833,6 +22603,9 @@ const timeRing=(()=>{
         tzOffsetMin:act.tzOffsetMin??tzOffsetOf(endedAt),
         timeZone:act.timeZone||timeZoneName(),
         note:act.note||'',
+        recordVersion:1,
+        deleted:false,
+        source:'timer',
         createdAt:act.createdAt||act.startedAt,
         updatedAt:now
       };
@@ -21865,14 +22638,17 @@ const timeRing=(()=>{
         return {ok:false,reason:'save_failed',error:err};
       }
       state=nextDoc;
+      addClosedSessionId(record.id);
       shortFinishConfirm=false;
+      const isSignedIn=Boolean(uidOfOwner(owner));
+      if(isSignedIn)enqueueCloudOp('finish',record.id,record);
       syncTicker();
       closeFocusModal();
       renderAll();
       notifyListeners();
       toast({
         type:'success',
-        title:'已儲存學習紀錄（本機）',
+        title:isSignedIn?(isCloudOnline()?'已儲存於本機，正在同步雲端':'已儲存於本機（離線待同步）'):'已儲存學習紀錄（本機）',
         detail:`${record.subjectName} · ${formatHMS(record.activeMs)}`,
         key:'tr-saved-'+record.id
       });
@@ -21900,9 +22676,12 @@ const timeRing=(()=>{
   function discardActiveSession(){
     const act=state.activeSession;
     if(!act)return {ok:false,reason:'no_session'};
+    const discardedId=act.id;
     const nextDoc={...state,activeSession:null,updatedAt:nowMs()};
     try{persistDoc(nextDoc);}catch{}
     state=nextDoc;
+    addClosedSessionId(discardedId);
+    enqueueCloudOp('discard',discardedId,{id:discardedId});
     shortFinishConfirm=false;
     syncTicker();
     closeFocusModal();
@@ -21931,6 +22710,7 @@ const timeRing=(()=>{
       return {ok:false,error:err};
     }
     state=nextDoc;
+    enqueueCloudOp('goal',null,{dailyGoal:nextGoal,goalHistory:nextHistory});
     renderAll();
     notifyListeners();
     toast({
@@ -21946,10 +22726,12 @@ const timeRing=(()=>{
   function switchOwner(nextOwner){
     const normalized=nextOwner||'guest';
     if(normalized===owner)return;
-    // Safely preserve outgoing owner's active session under outgoing owner's key
-    if(state.activeSession){
+    // Safely preserve outgoing owner's active session & unsynced pendingOps under outgoing owner's key
+    if(state.activeSession||(state.pendingOps||[]).length>0||(state.conflicts||[]).length>0){
       try{persistDoc(state);}catch{}
     }
+    ownerEpoch++;
+    stopCloudSync();
     stopTicker();
     closeSubjectDialog(false);
     closeFocusModal(false);
@@ -21961,6 +22743,7 @@ const timeRing=(()=>{
     syncTicker();
     renderAll();
     notifyListeners();
+    if(uidOfOwner(owner))startCloudSync();
   }
 
   // ── Frameless Compact UI Renderer (Today Page) ─────────────────
@@ -22059,7 +22842,26 @@ const timeRing=(()=>{
         </div>
         <div class="time-ring-actions">${actionHtml}</div>
       </div>
-    </div>`;
+    </div>${buildSyncNoticeHtml()}`;
+  }
+
+  function buildSyncNoticeHtml(){
+    const cfs=state.conflicts||[];
+    const pending=(state.pendingOps||[]).length;
+    if(cfs.length>0){
+      return `<div class="tr-sync-notice" data-tone="warn" role="status">
+        <span>有 ${cfs.length} 筆離線計時衝突待確認（尚未計入今日統計）</span>
+        <div class="tr-sync-notice-actions"><button type="button" class="btn btn-sand" data-tr-action="open-focus">檢視衝突</button></div>
+      </div>`;
+    }
+    if(uidOfOwner(owner)&&(state.syncStatus==='error'||pending>0)){
+      const isErr=state.syncStatus==='error';
+      return `<div class="tr-sync-notice" data-tone="${isErr?'error':'info'}" role="status">
+        <span>${isErr?'雲端同步失敗，本機紀錄已保留':`尚有 ${pending} 筆計時操作待同步`}</span>
+        <div class="tr-sync-notice-actions"><button type="button" class="btn btn-sand" data-tr-action="retry-cloud">重試同步</button></div>
+      </div>`;
+    }
+    return '';
   }
 
   // ── Focus Learning Modal Renderer ──────────────────────────────
@@ -22148,11 +22950,25 @@ const timeRing=(()=>{
       controlsHtml=`<button type="button" class="btn btn-primary" data-tr-focus-action="open-subject">開始學習</button>`;
     }
 
+    const cfs=state.conflicts||[];
+    const conflictHtml=cfs.map(cf=>{
+      const ls=cf.localSession||{};
+      return `<div class="tr-conflict-box" role="alert" data-conflict-id="${esc(cf.id)}">
+        <strong>離線計時衝突：${esc(ls.subjectName||'未分類')}（${esc(formatHMS(ls.activeMs||0))}）</strong>
+        <span>${esc(cf.reason||'另一台裝置同時有不同計時；未確認前不會重複計入今日統計。')}</span>
+        <div class="tr-conflict-actions">
+          <button type="button" class="btn btn-sand" data-tr-conflict-discard="${esc(cf.id)}">捨棄此筆</button>
+          <button type="button" class="btn btn-primary" data-tr-conflict-keep="${esc(cf.id)}">保留此紀錄</button>
+        </div>
+      </div>`;
+    }).join('');
+
     focusBody.innerHTML=`
       ${subjectHtml}
       <div class="tr-focus-ring-wrap">${ringSvg}</div>
       <p class="tr-focus-status"><span class="time-ring-state-dot ${statusMeta[0]}" aria-hidden="true"></span><span>${statusMeta[1]}</span></p>
       <p class="tr-focus-summary" data-tr-focus-summary>${esc(summaryText)}</p>
+      ${conflictHtml}
       ${guardHtml}
       ${controlsHtml?`<div class="tr-focus-controls">${controlsHtml}</div>`:''}`;
   }
@@ -22366,8 +23182,13 @@ const timeRing=(()=>{
       else if(act==='pause')pauseSession();
       else if(act==='resume')resumeSession();
       else if(act==='retry-save')retrySave();
+      else if(act==='retry-cloud')flushCloudOps();
       return;
     }
+    const cfKeep=event.target.closest('[data-tr-conflict-keep]');
+    if(cfKeep){resolveConflict(cfKeep.dataset.trConflictKeep,'keep');return;}
+    const cfDiscard=event.target.closest('[data-tr-conflict-discard]');
+    if(cfDiscard){resolveConflict(cfDiscard.dataset.trConflictDiscard,'discard');return;}
     if(menuOpen&&!event.target.closest('#today-time-ring .time-ring-more-wrap')){
       closeMenu();
     }
@@ -22417,7 +23238,12 @@ const timeRing=(()=>{
     notifyListeners();
   });
 
+  window.addEventListener('online',()=>{
+    if(uidOfOwner(owner)&&(state.pendingOps||[]).length>0)flushCloudOps();
+  });
+
   syncTicker();
+  if(uidOfOwner(owner))startCloudSync();
 
   function getSummary(){
     const stats=getTodayStats();
@@ -22425,6 +23251,10 @@ const timeRing=(()=>{
     return {
       schemaVersion:SCHEMA_VERSION,
       owner,
+      revision:state.revision||0,
+      syncStatus:state.syncStatus||'local',
+      pendingCount:(state.pendingOps||[]).length,
+      conflictCount:(state.conflicts||[]).length,
       status:act?act.status:'idle',
       activeSession:act?{...act,segments:act.segments.map(s=>({...s}))}:null,
       todayStats:stats,
@@ -22434,11 +23264,24 @@ const timeRing=(()=>{
     };
   }
 
+  function getSyncInfo(){
+    return {
+      owner,
+      deviceId:DEVICE_ID,
+      revision:state.revision||0,
+      syncStatus:state.syncStatus||'local',
+      pendingOps:(state.pendingOps||[]).map(o=>({opId:o.opId,kind:o.kind,sessionId:o.sessionId,baseRevision:o.baseRevision})),
+      conflicts:(state.conflicts||[]).map(c=>({id:c.id,localSessionId:c.localSession?.id,activeMs:c.localSession?.activeMs,reason:c.reason})),
+      serverClockOffsetMs
+    };
+  }
+
   return {
     SCHEMA_VERSION,
     getOwner:()=>owner,
     getState:()=>JSON.parse(JSON.stringify(state)),
     getSummary,
+    getSyncInfo,
     getTodayStats,
     getSubjectCatalog,
     splitSegmentsByLocalDate,
@@ -22450,6 +23293,8 @@ const timeRing=(()=>{
     discardActiveSession,
     setDailyGoal,
     switchOwner,
+    flushCloudOps,
+    resolveConflict,
     renderToday:()=>renderToday(true),
     openSubjectDialog,
     openFocusModal,
@@ -22459,6 +23304,7 @@ const timeRing=(()=>{
     onTick(fn){tickListeners.add(fn);return()=>tickListeners.delete(fn);},
     // QA-only controllable clock hook (never exposed in UI)
     _setClockForQA(fn){_clockFn=typeof fn==='function'?fn:null;refreshLiveDisplays();},
+    _setServerClockOffsetForQA(ms){serverClockOffsetMs=Number.isFinite(Number(ms))?Number(ms):0;refreshLiveDisplays();},
     _reloadFromStorageForQA(){state=loadDoc(owner);shortFinishConfirm=false;lastCompactStatus='';syncTicker();renderAll();}
   };
 })();

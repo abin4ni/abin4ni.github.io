@@ -1126,3 +1126,35 @@
   - 通過 24 / 24 測項（`320×720`、`390×844`、`820×1180`、`1180×820`、`1440×900` 深淺色、0 JS 例外、0 Console Error、零水平溢出、`widthDiff = 0px`、`gapAboveBottomNav = 8px`、`toastGapAboveCapsule = 10px`、重整恢復、`saving` 寫入失敗與重試、帳號隔離、限時模擬考與軟鍵盤避讓）。
   - 報告、`results.json`、10 格 `contact-sheet.png` 與獨立差異 `v1.9-b.1.diff` 位於 `D:\Github\Design-QA\Cadenza-V1.9-B.1`；已同步更新 `DESIGN.md`。
 - **待實機與停止狀態**：iPhone／iPad／Mac Safari 實機 `-webkit-backdrop-filter`、`safe-area-inset-bottom`、實機軟鍵盤與 PWA `v39 → v40` 更新待實機複驗；跨裝置同步、離線衝突與長時間計時提醒留待 V1.9-B.2／B.3。本輪停止，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-B.2 — Cross-device Sync & Conflict Protection
+
+- **Firestore 專屬同步層與原子交易（`index.html`、`firestore.rules`、`sw.js` `v40 → v41`）**：
+  - 確認專案採 Cloud Firestore v10.12.2，於 `window._fb` 新增 `listenTimeRing` 與 `transactTimeRing`，使用獨立路徑 `users/{uid}/data/timeRing` 與 `users/{uid}/data/timeRing/sessions/{sessionId}`（零改動課表、學習室、`syncJournal` 與 Backup Recovery Checkpoint）。
+  - 實作單一有效 Session 競爭收斂、revision 單調檢查、已結束 Session 防復活、雙端同時結束與遺失回應冪等重試、`serverUpdatedAt` 時鐘偏差防護、固化 `dailyBreakdown` 跨時區穩定、離線 `pendingOps` 持久化、雙裝置離線衝突雙保留＋確認 UI（不重複計入統計）及 `ownerEpoch` 帳號切換／延遲回應隔離（不自動合併訪客資料）。
+  - 於 `firestore.rules` 補齊本人 UID 隔離、revision 單調與禁止刪除之 Time Ring 規則（**未自動部署**，交付獨立差異與部署步驟）。
+- **B.1 兩項補查**：`1180×820` 側欄寬度於膠囊出現前後皆為 `253px`（`0px` 差，非膠囊造成之退化）；`390×844` 12 門課長列表捲動至底（`2189px`）最後一項底緣 `646px` 距膠囊頂 `712px` 保有 `+66px` 淨空。
+- **雙獨立 Chrome Profile 模擬驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2`）**：
+  - 因本機無 Firebase CLI／Java，採雙獨立 Chrome Profile＋Firestore 語意交易／SSE 模擬中心通過全部 12 項同步／競爭／離線／衝突／權限模擬測項（0 JS 例外、0 Console Error、`writesDuringTicking = 0`、49 reads / 16 writes / 22 transactions）。
+  - 交付 `report.md`、`results.json`、6 格 `contact-sheet.png`、`v1.9-b.2.diff` 與 `firestore.rules.diff`；已同步更新 `DESIGN.md`。
+- **尚待正式環境驗證與停止狀態**：正式 Firebase Console 發布 `firestore.rules` 後之真實跨裝置 Firestore 同步、真實 Emulator 規則測試、Safari 實機與 PWA `v40 → v41` 更新待驗；長時間計時提醒留待 V1.9-B.3。本輪停止，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-B.2.1 — Sync Safety & Targeted Verification
+
+- **安全與同步補漏（`index.html`、`firestore.rules`、`sw.js` `v41 → v42`）**：
+  - **Firestore Rules 強化**：收緊 `users/{uid}/data/timeRing` 更新僅允許冪等同內容或嚴格 `revision == prev + 1`（阻擋同 revision 異內容覆寫、跳號與倒退）；補齊 `keys().hasOnly(...)` 與陣列上限（`recentOpIds <= 64`、`closedSessionIds <= 200`、`goalHistory <= 366`）；禁止 `activeSession.id` 復活已提交或已關閉之 Session；強化 `sessions/{sessionId}` 時間／時長合理邊界（`activeMs > 0`、`endedAt >= startedAt`、`activeMs <= span + 60s`）。
+  - **V1.9-C 相容預留**：新紀錄寫入 `recordVersion: 1`、`deleted: false`、`source: 'timer'`，`getTodayStats()` 提前略過 `deleted === true`（未提前實作 C UI，亦未放寬 `sessions` 覆寫或實體刪除）。
+  - **同步引擎修正**：修正 `serverClockOffsetMs` 不再誤用其他裝置歷史 `serverUpdatedAt`，改由本機新鮮回聲與交易 RTT 中點校準；`start/pause/resume/getTodayStats` 統一採 `syncNowMs()` 確保跨裝置時鐘偏差下累計一致；新增 64 筆 `recentOpIds` 環形清單確保交錯操作後重播舊 `opId` 仍冪等；收斂 `pendingOps <= 50` 並強化本機寫入失敗保護。
+- **針對性驗證（`D:\Github\Design-QA\Cadenza-V1.9-B.2.1`）**：
+  - 修正 B.2 頁底捲動量測目標為第 12 門課實際元素（`.todo-card` `核心專業科目 12`）：`390×844` 滑至底部 `lastItemTop = 586px`、`lastItemBottom = 646px`、距膠囊淨空 `+66px`、`fullyVisibleInViewport = true`、`clickableNotObscured = true`。
+  - 三獨立 Chrome Profile＋強化規則模擬全數通過（`pass = true`、0 JS 例外）：30 秒反向時鐘偏差差距 `3ms`、10 分鐘舊時間戳記 `bOffsetMs = 0`、交錯重播舊 `opId` 冪等、離線 `pendingOps` 與 `conflicts` 跨重整保留、帳號切換飛行中延遲回應隔離、本機 `QuotaExceededError` 保護、全新裝置 C 首次登入取得完整歷史與 V1.9-C 欄位、12 項正負向規則矩陣。
+- **環境限制與停止狀態**：本機僅具 Node `v24.14.1`，**缺少 Java（JDK 17+）與 Firebase CLI**，故尚無真實 Firestore Emulator 測試證據（最小安裝指令已附於報告）；**正式 Firebase 規則於真實 Emulator 驗證完成前仍不可部署**。本輪停止，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2-R — Radius System & Grouped List Refinement
+
+- **全站圓角與群組清單精修（`index.html` 純 CSS、`sw.js` `v42 → v43`，完整保留未提交之 B.2／B.2.1 與 `firestore.rules`）**：
+  - 建立統一語意圓角規範（`6 / 8 / 12 / 16 / 24px`＋強制保留 `--r-pill` 單行膠囊按鈕與功能性圓形）：主要卡片、月／週曆面板、側欄與所有 V1.4.3 大型霧面玻璃彈窗由 `28px` 收斂至 `24px`（完整保留玻璃透明度、模糊、遮罩與 `8/16/32px` 比例間距），Status Toaster 由 `22px` 收斂至 `16px`。
+  - 當日課程（`#panel-r .day-course-list`）與提醒事項（`#panel-r #day-course-memos`）統一為 `12px` 輕量群組清單（`--group-surface`、低對比細框、零外影）＋`8px` 同心透明內容列＋相鄰細分隔線，科目色點垂直齊平（`dotAlignDiffPx = 0px`）；互動態全面改用同色系 `--row-hover-bg`／`--row-active-bg`（`:hover` 限 `hover:hover` 與 `pointer:fine` 防觸控殘留），取代突兀灰底 `--segment-press`。
+  - 以 `@container day-list (max-width: 280px)` 解決 iPad 橫向 `1180×820`（`253px` 側欄）逐字換行問題：窄欄自動將編輯／刪除鈕下移至右下齊平，上方完整保留科目名稱與不折行時間（`有機化學` `31×96 → 64×24px`、`14:00–16:00` `31×84 → 81×21px`），未加寬側欄或壓縮月曆。
+- **隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R`）**：五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色全數零水平溢出、0 JS 例外／Console Error；開啟中 `#day-edit-dialog` 實測 `24px`、`rgba(41,44,48,0.82)`、`blur(4px) saturate(1.12)`、`8 / 16 / 32px`；報告、`results.json`、局部放大 Before / After `contact-sheet.png` 與差異檔已交付，並已將規範補錄於 `DESIGN.md`。
+- **待實機與停止狀態**：iPhone／iPad／Mac Safari 實機觸控無 Hover 殘留、24px 玻璃顯色與 PWA `v42 → v43` 更新待實機複驗；本輪停止，未自動 Commit／Push／Deploy／發布 Rules。

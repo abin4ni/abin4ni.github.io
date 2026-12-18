@@ -350,6 +350,24 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **幾何自適應配置**：手機（`< 768px`）及 Header 右欄可用空間不足（`< 144px`，如 iPad 直向窄視窗）自動採底部置中浮動膠囊（距 `.bottom-nav` 精確 `8px`、含單行省略科名與 `44×44` 觸控操作鈕，同步增加手機捲動末端安全距 `+64px` 並上移 Status Toaster／PWA 橫幅）；iPad 橫向與桌面 Header 空間充裕時停駐於搜尋鈕左側精簡顯示色點、時間與操作鈕，不擠壓品牌、導覽與工具鈕。
 - **靜默避讓規則**：`idle`、今日主頁且 `#today-time-ring` 可見、開啟任何 Modal／Dropdown、手機軟鍵盤（`data-keyboard-viewport`）或限時模擬考進行中皆自動隱藏膠囊，僅切換顯示且絕不影響計時狀態。
 
+### V1.9-B.2 Cross-device Sync & Conflict Protection（跨裝置同步與衝突保護）
+
+- **專屬 Firestore 路徑與單一引擎**：於 `users/{uid}/data/timeRing`（協調狀態、`revision`、`lastOpId`、`activeSession`、`dailyGoal`、`goalHistory`、`closedSessionIds`）與 `users/{uid}/data/timeRing/sessions/{sessionId}`（不可變已完成紀錄與固化 `dailyBreakdown`）建立獨立同步層；零修改既有課表、學習室與 `syncJournal` 格式，計時過程零高頻寫入，僅於狀態轉換以單次 `runTransaction` 提交。
+- **競爭、離線與衝突保護**：連線同時開始收斂為單一有效 Session；同時結束與遺失回應重試採 `opId`＋`sessionId` 雙重冪等確保僅建立 1 筆紀錄；過期裝置不得復活已結束 Session；雙裝置離線建立不同 Session 時保留兩筆原始資料於 `conflicts[]`（不重複計入統計）並提供簡潔「保留此紀錄／捨棄此筆」確認 UI。
+- **無干擾同步回饋**：正常同步不顯示常駐圖示；僅於待同步、雲端失敗或衝突時呈現低干擾提示與重試／檢視入口（沿用 A.1 語意 Token 與比例間距），並透過 Status Toaster 誠實區分本機成功、離線待同步、雲端失敗與完整同步成功。
+
+### V1.9-B.2-R Radius System, Grouped List & Hover Standard（長期設計規範）
+
+- **Cadenza 全站圓角層級（深淺色統一）**：
+  - `6px`（`--radius-sm`）：小型標籤、徽章、選項代號與題號格。
+  - `8px`（`--radius-row`）：輕量群組內之互動列與 Hover／Active 背景（`max(0px, calc(12px - 4px))`）。
+  - `12px`（`--radius-md`）：輕量群組清單容器（當日課程、提醒事項）、多行輸入與彈窗內巢狀次級容器。
+  - `16px`（`--radius-lg`）：Popover、浮動選單與 Status Toaster（由 `22px` 收斂至 `16px`）。
+  - `24px`（`--radius-card` / `--card-radius`）：主要模組卡片、月／週曆面板、當日課程側欄與 V1.4.3 大型霧面玻璃彈窗（由 `28px` 收斂至 `24px`，完整保留玻璃底板、模糊與遮罩參數）。
+  - **功能性膠囊強制例外（`--r-pill: 999px`）**：所有單行操作按鈕（安排課程、新增課程、開始學習、暫停／繼續、儲存／確認等）、月／週切換、Header／底部導覽與浮動計時膠囊一律維持全圓角，不得改為一般矩形圓角；圓形圖示鈕、色點與圓環維持圓形。
+- **輕量群組清單與同色系互動態（當日課程與提醒事項共用）**：外層 Day Panel 採 `24px` L2 表面，內部課程與提醒事項統一採 `12px` 內嵌群組（`--group-surface`、低對比細框、零外部陰影）＋透明內容列（`8px` 同心圓角、相鄰細分隔線、末項無分隔線），兩區科目色點垂直齊平（`0px` 差，提醒事項不加假勾選鈕）；互動態統一使用 `--row-hover-bg`／`--row-active-bg`（淺色微量加深、深色微量提亮，`:hover` 限 `@media (hover:hover) and (pointer:fine)` 防觸控殘留，零位移動畫，保留 `:focus-visible`）。
+- **窄側欄容器自適應（`@container day-list (max-width: 280px)`）**：不加寬側欄、不壓縮月曆；當課程清單可用寬度 `<= 280px`（如 iPad 橫向 `1180×820` 之 `253px` 側欄），編輯與刪除鈕自動移至內容列下方靠右對齊，上方完整保留科目名稱自然換行與不折行時間區間（`white-space: nowrap`）。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

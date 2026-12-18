@@ -71,5 +71,83 @@ service cloud.firestore {
       allow update: if owner() && request.resource.data == resource.data;
       allow delete: if false;
     }
+
+    match /users/{uid}/data/timeRing {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validActiveSession(a) {
+        return a == null || (
+          a is map
+          && a.keys().hasAll(['id', 'status', 'owner', 'startedAt', 'segments'])
+          && a.id is string && a.id.matches('tr-[A-Za-z0-9_-]{6,64}')
+          && a.status in ['running', 'paused']
+          && a.owner == ('uid:' + uid)
+          && a.startedAt is int && a.startedAt > 0
+          && a.segments is list && a.segments.size() >= 1 && a.segments.size() <= 500
+          && !exists(/databases/$(database)/documents/users/$(uid)/data/timeRing/sessions/$(a.id))
+          && (!('closedSessionIds' in request.resource.data) || !(a.id in request.resource.data.closedSessionIds))
+        );
+      }
+      function validTimeRingState() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['schemaVersion', 'revision', 'updatedAtMs'])
+          && d.keys().hasOnly([
+            'schemaVersion', 'revision', 'lastOpId', 'recentOpIds', 'lastDeviceId',
+            'updatedAtMs', 'serverUpdatedAt', 'lastSubjectId', 'dailyGoal',
+            'goalHistory', 'activeSession', 'closedSessionIds'
+          ])
+          && d.schemaVersion == 1
+          && d.revision is int && d.revision >= 0
+          && d.updatedAtMs is int && d.updatedAtMs >= 0
+          && (!('recentOpIds' in d) || (d.recentOpIds is list && d.recentOpIds.size() <= 64))
+          && (!('closedSessionIds' in d) || (d.closedSessionIds is list && d.closedSessionIds.size() <= 200))
+          && (!('goalHistory' in d) || (d.goalHistory is list && d.goalHistory.size() <= 366))
+          && (!('activeSession' in d) || validActiveSession(d.activeSession));
+      }
+      allow read: if owner();
+      allow create: if owner()
+        && validTimeRingState()
+        && request.resource.data.revision in [0, 1];
+      allow update: if owner()
+        && validTimeRingState()
+        && (
+          request.resource.data == resource.data
+          || request.resource.data.revision == resource.data.revision + 1
+        );
+      allow delete: if false;
+    }
+
+    match /users/{uid}/data/timeRing/sessions/{sessionId} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validTimeRingSession() {
+        let s = request.resource.data;
+        return s.keys().hasAll([
+            'id', 'owner', 'subjectId', 'subjectName', 'startedAt', 'endedAt',
+            'activeMs', 'segments', 'dailyBreakdown'
+          ])
+          && s.id == sessionId
+          && s.id.matches('tr-[A-Za-z0-9_-]{6,64}')
+          && s.owner == ('uid:' + uid)
+          && s.subjectId is string && s.subjectId.size() > 0 && s.subjectId.size() <= 128
+          && s.subjectName is string && s.subjectName.size() > 0 && s.subjectName.size() <= 160
+          && s.startedAt is int && s.startedAt > 0
+          && s.endedAt is int && s.endedAt >= s.startedAt
+          && s.activeMs is int && s.activeMs > 0
+          && s.activeMs <= (s.endedAt - s.startedAt) + 60000
+          && s.activeMs <= 604800000
+          && s.segments is list && s.segments.size() >= 1 && s.segments.size() <= 500
+          && s.dailyBreakdown is map && s.dailyBreakdown.size() >= 1 && s.dailyBreakdown.size() <= 14
+          && (!('recordVersion' in s) || (s.recordVersion is int && s.recordVersion == 1))
+          && (!('deleted' in s) || s.deleted == false)
+          && (!('source' in s) || s.source in ['timer', 'manual']);
+      }
+      allow read: if owner();
+      allow create: if owner() && validTimeRingSession();
+      allow update: if owner() && request.resource.data == resource.data;
+      allow delete: if false;
+    }
   }
 }
