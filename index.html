@@ -23003,7 +23003,8 @@ const timeRing=(()=>{
       sessions:[],
       pendingOps:[],
       conflicts:[],
-      closedSessionIds:[]
+      closedSessionIds:[],
+      importedRecoverySnapshots:[]
     };
   }
 
@@ -23225,7 +23226,7 @@ const timeRing=(()=>{
         pendingOps:Array.isArray(parsed.pendingOps)?parsed.pendingOps.filter(isObj):[],
         conflicts:Array.isArray(parsed.conflicts)?parsed.conflicts.filter(isObj):[],
         closedSessionIds:Array.isArray(parsed.closedSessionIds)?parsed.closedSessionIds.filter(x=>typeof x==='string').slice(-500):[],
-        importedRecoverySnapshots:Array.isArray(parsed.importedRecoverySnapshots)?parsed.importedRecoverySnapshots.filter(isObj).slice(-5):[]
+        importedRecoverySnapshots:Array.isArray(parsed.importedRecoverySnapshots)?parsed.importedRecoverySnapshots.filter(isObj):[]
       };
     }catch{
       const rec=freshDoc(owner);
@@ -23310,11 +23311,80 @@ const timeRing=(()=>{
   function getCurrentCorrectionDraft(){
     const gd=$id('time-ring-guard-dialog');
     if(gd?.open&&!$id('time-ring-guard-correct-view')?.hidden&&state.activeSession){
-      return {kind:'guard_correction',sessionId:state.activeSession.id,capturedAt:nowMs()};
+      const act=state.activeSession;
+      const refNow=syncNowMs();
+      const origSegs=(act.segments||[])
+        .map(seg=>({startMs:seg.startMs,endMs:seg.endMs===null?Math.max(seg.startMs,refNow):seg.endMs}))
+        .filter(seg=>seg.endMs>seg.startMs);
+      const origActiveMs=computeActiveMs(origSegs,refNow);
+      const targetActiveMs=typeof readGuardWheelMs==='function'?readGuardWheelMs():origActiveMs;
+      const clampedMs=Math.max(0,Math.min(targetActiveMs,origActiveMs));
+      const trimmed=clampedMs>0?trimSegmentsToActiveMs(origSegs,clampedMs,refNow):{segments:[],activeMs:0,endedAt:refNow};
+      const dailyBreakdown=trimmed.segments.length?splitSegmentsByLocalDate(trimmed.segments,trimmed.endedAt):{};
+      return {
+        kind:'guard_correction',
+        sessionId:act.id,
+        baseRecordVersion:1,
+        subjectId:act.subjectId,
+        subjectName:act.subjectName,
+        originalActiveMs:origActiveMs,
+        targetActiveMs,
+        note:act.note||'',
+        segments:trimmed.segments,
+        dailyBreakdown,
+        capturedAt:nowMs()
+      };
     }
     const hd=$id('time-ring-history-edit-dialog');
-    if(hd?.open&&historyEditingId){
-      return {kind:'history_edit',sessionId:historyEditingId,note:$id('tr-hist-edit-note')?.value||'',capturedAt:nowMs()};
+    if(hd?.open&&histEditSessionId){
+      const rec=(state.sessions||[]).find(x=>x.id===histEditSessionId&&!x.deleted&&!x.discarded);
+      const selSubjId=histEditSubject?.value||rec?.subjectId||null;
+      const selSubj=selSubjId
+        ?(rec&&selSubjId===rec.subjectId?{id:rec.subjectId,name:rec.subjectName}:resolveSubjectById(selSubjId))
+        :null;
+      const origSegs=rec?(Array.isArray(rec.originalSegments)&&rec.originalSegments.length?rec.originalSegments:rec.segments):[];
+      const maxMs=rec?(Number.isFinite(Number(rec.originalActiveMs))?Number(rec.originalActiveMs):Number(rec.activeMs)):0;
+      const targetActiveMs=typeof readHistEditWheelMs==='function'?readHistEditWheelMs():(Number(rec?.activeMs)||0);
+      const clampedMs=Math.max(0,Math.min(targetActiveMs,maxMs));
+      const trimmed=(rec&&clampedMs>0)?trimSegmentsToActiveMs(origSegs,clampedMs,rec.endedAt):{segments:[],activeMs:0,endedAt:rec?.endedAt||nowMs()};
+      const dailyBreakdown=trimmed.segments.length?splitSegmentsByLocalDate(trimmed.segments,trimmed.endedAt):{};
+      const baseRecordVersion=rec?((Number.isFinite(Number(rec.recordVersion))&&Number(rec.recordVersion)>=1)?Number(rec.recordVersion):1):null;
+      return {
+        kind:'history_edit',
+        sessionId:histEditSessionId,
+        baseRecordVersion,
+        subjectId:selSubj?.id||selSubjId,
+        subjectName:selSubj?.name||(histEditSubject?.selectedOptions?.[0]?.textContent||''),
+        originalActiveMs:maxMs,
+        targetActiveMs,
+        note:histEditNote?.value||'',
+        segments:trimmed.segments,
+        dailyBreakdown,
+        capturedAt:nowMs()
+      };
+    }
+    if(state.activeSession?.correctionDraft&&Number.isFinite(Number(state.activeSession.correctionDraft.targetMs))){
+      const act=state.activeSession;
+      const cd=act.correctionDraft;
+      const origSegs=(act.segments||[])
+        .map(seg=>({startMs:seg.startMs,endMs:seg.endMs===null?Math.max(seg.startMs,act.endedAt||nowMs()):seg.endMs}))
+        .filter(seg=>seg.endMs>seg.startMs);
+      const targetActiveMs=Number(cd.targetMs);
+      const origActiveMs=Number(cd.origActiveMs)||computeActiveMs(origSegs,act.endedAt||nowMs());
+      const trimmed=targetActiveMs>0?trimSegmentsToActiveMs(origSegs,Math.min(targetActiveMs,origActiveMs),act.endedAt||nowMs()):{segments:[],activeMs:0,endedAt:act.endedAt||nowMs()};
+      return {
+        kind:'guard_correction_pending',
+        sessionId:act.id,
+        baseRecordVersion:1,
+        subjectId:act.subjectId,
+        subjectName:act.subjectName,
+        originalActiveMs:origActiveMs,
+        targetActiveMs,
+        note:act.note||'',
+        segments:trimmed.segments,
+        dailyBreakdown:trimmed.segments.length?splitSegmentsByLocalDate(trimmed.segments,trimmed.endedAt):{},
+        capturedAt:cd.updatedAt||nowMs()
+      };
     }
     return null;
   }
@@ -23351,12 +23421,14 @@ const timeRing=(()=>{
     return typeof navigator==='undefined'?true:navigator.onLine!==false;
   }
 
+  function addClosedIdToList(list,id){
+    const arr=Array.isArray(list)?list:[];
+    if(!id||arr.includes(id))return arr;
+    return [...arr.slice(-199),id];
+  }
   function addClosedSessionId(id){
     if(!id)return;
-    if(!Array.isArray(state.closedSessionIds))state.closedSessionIds=[];
-    if(!state.closedSessionIds.includes(id)){
-      state.closedSessionIds=[...state.closedSessionIds.slice(-199),id];
-    }
+    state.closedSessionIds=addClosedIdToList(state.closedSessionIds,id);
   }
 
   function mergeRemoteSessions(remoteList){
@@ -23509,6 +23581,9 @@ const timeRing=(()=>{
   }
 
   const MAX_PENDING_OPS=500;
+  const MAX_CRITICAL_PENDING_OPS=510;
+  const MAX_RECOVERY_SNAPSHOTS=20;
+  const MAX_RECOVERY_SNAPSHOT_BYTES=512*1024;
   function canEnqueueCloudOp(kind,sessionId){
     const uid=uidOfOwner(owner);
     if(!uid)return {ok:true};
@@ -23521,48 +23596,64 @@ const timeRing=(()=>{
     }
     return {ok:true};
   }
-  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false,critical=false}={}){
+  function buildDocWithCloudOp(baseDoc,kind,sessionId,payload,{offlineCreated=false,critical=false,baseRecordVersion=null}={}){
     const uid=uidOfOwner(owner);
-    if(!uid)return null;
+    if(!uid)return {doc:baseDoc,op:null,blocked:false};
     const op={
       opId:makeOpId(),
       kind,
       sessionId:sessionId||null,
-      baseRevision:Number(state.revision)||0,
+      baseRevision:Number(baseDoc.revision)||0,
       offlineCreated:Boolean(offlineCreated||!isCloudOnline()),
       deviceId:DEVICE_ID,
       clientAtMs:syncNowMs(),
       payload:JSON.parse(JSON.stringify(payload||{}))
     };
-    if(!Array.isArray(state.pendingOps))state.pendingOps=[];
+    let nextOps=Array.isArray(baseDoc.pendingOps)?baseDoc.pendingOps.map(x=>({...x})):[];
     if(kind==='goal'){
-      state.pendingOps=state.pendingOps.filter(x=>x.kind!=='goal');
+      nextOps=nextOps.filter(x=>x.kind!=='goal');
     }else if(kind==='edit_session'&&sessionId){
-      const prevEditIdx=state.pendingOps.findIndex(x=>x.kind==='edit_session'&&x.sessionId===sessionId);
+      const prevEditIdx=nextOps.findIndex(x=>x.kind==='edit_session'&&x.sessionId===sessionId);
       if(prevEditIdx>=0){
-        const prevBase=state.pendingOps[prevEditIdx].baseRecordVersion;
+        const prevBase=nextOps[prevEditIdx].baseRecordVersion;
         if(Number.isFinite(Number(prevBase)))op.baseRecordVersion=Number(prevBase);
-        state.pendingOps.splice(prevEditIdx,1);
+        nextOps.splice(prevEditIdx,1);
       }
     }
-    if(!state.pendingOps.some(x=>x.opId===op.opId)){
-      if(!critical&&kind!=='goal'&&state.pendingOps.length>=MAX_PENDING_OPS){
-        toast({type:'warning',title:'待同步佇列已達上限（500 筆）',detail:'為避免遺失未同步資料，請先連線完成同步後再繼續操作',persist:true,key:'tr-pending-cap'});
-        return null;
+    if(baseRecordVersion!==null&&!Number.isFinite(Number(op.baseRecordVersion))&&Number.isFinite(Number(baseRecordVersion))){
+      op.baseRecordVersion=Number(baseRecordVersion);
+    }
+    if(!nextOps.some(x=>x.opId===op.opId)){
+      const cap=critical?MAX_CRITICAL_PENDING_OPS:MAX_PENDING_OPS;
+      if(kind!=='goal'&&nextOps.length>=cap){
+        toast({type:'warning',title:`待同步佇列已達上限（${cap} 筆）`,detail:'為避免遺失未同步資料，請先連線完成同步後再繼續操作',persist:true,key:'tr-pending-cap'});
+        return {doc:baseDoc,op:null,blocked:true};
       }
-      state.pendingOps=[...state.pendingOps,op];
+      nextOps=[...nextOps,op];
     }
-    state.syncStatus='pending';
-    try{
-      persistDoc(state);
-    }catch{
-      state.syncStatus='error';
-      toast({type:'error',title:'本機佇列儲存失敗',detail:'請確認瀏覽器儲存空間，已保留記憶體中待同步狀態',persist:true,key:'tr-outbox-err'});
-    }
-    if(isCloudOnline()){
+    return {
+      doc:{...baseDoc,pendingOps:nextOps,syncStatus:'pending'},
+      op,
+      blocked:false
+    };
+  }
+  function scheduleCloudFlushIfOnline(){
+    if(uidOfOwner(owner)&&isCloudOnline()&&(state.pendingOps||[]).length>0){
       Promise.resolve().then(()=>flushCloudOps());
     }
-    return op;
+  }
+  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false,critical=false,baseRecordVersion=null}={}){
+    const built=buildDocWithCloudOp(state,kind,sessionId,payload,{offlineCreated,critical,baseRecordVersion});
+    if(!built.op)return null;
+    try{
+      persistDoc(built.doc);
+      state=built.doc;
+    }catch{
+      state={...built.doc,syncStatus:'error'};
+      toast({type:'error',title:'本機佇列儲存失敗',detail:'請確認瀏覽器儲存空間，已保留記憶體中待同步狀態',persist:true,key:'tr-outbox-err'});
+    }
+    scheduleCloudFlushIfOnline();
+    return built.op;
   }
 
   async function flushCloudOps(){
@@ -23601,8 +23692,14 @@ const timeRing=(()=>{
           try{persistDoc(state);}catch{}
           renderAll();
           notifyListeners();
-          if(op.kind==='finish'||op.kind==='edit_session'||op.kind==='soft_delete_session'){
-            toast({type:'warning',title:'已儲存於本機，雲端同步暫時失敗',detail:'紀錄未遺失，連線恢復後可自動或手動重試同步',key:'tr-cloud-fail'});
+          if(op.kind==='finish'||op.kind==='discard'||op.kind==='edit_session'||op.kind==='soft_delete_session'||op.kind==='commit_session'){
+            const isPerm=err?.code==='permission-denied'||/permission[-_ ]?denied/i.test(String(err?.message||''));
+            toast({
+              type:'warning',
+              title:isPerm?'雲端規則暫時拒絕此同步操作':'已儲存於本機，雲端同步暫時失敗',
+              detail:isPerm?'原始本機資料與待同步操作已安全保留，請確認網站與 Firebase Rules 已更新至相容版本後重試':'紀錄未遺失，連線恢復後可自動或手動重試同步',
+              key:'tr-cloud-fail'
+            });
           }
           return {ok:false,reason:'network_or_permission',error:err};
         }
@@ -23720,14 +23817,18 @@ const timeRing=(()=>{
     if(idx<0)return {ok:false,reason:'not_found'};
     const cf=state.conflicts[idx];
     const now=nowMs();
-    state.conflicts.splice(idx,1);
+    const nextConflicts=[...(state.conflicts||[])];
+    nextConflicts.splice(idx,1);
+    let nextSessions=state.sessions||[];
+    let nextClosed=state.closedSessionIds||[];
+    let keepRecord=null;
     if(action==='keep'&&cf.localSession){
       const ls=cf.localSession;
       const endedAt=ls.endedAt||now;
       const segs=(ls.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,endedAt):s.endMs}));
       const activeMs=computeActiveMs(segs,endedAt);
       if(activeMs>0){
-        const record={
+        keepRecord={
           id:ls.id,owner,subjectId:ls.subjectId,subjectName:ls.subjectName,subjectColor:ls.subjectColor,
           startedAt:ls.startedAt,endedAt,segments:segs,activeMs,pausedMs:ls.pausedMs||0,
           dailyBreakdown:splitSegmentsByLocalDate(segs,endedAt),
@@ -23735,18 +23836,41 @@ const timeRing=(()=>{
           tzOffsetMin:ls.tzOffsetMin??tzOffsetOf(endedAt),timeZone:ls.timeZone||timeZoneName(),
           note:ls.note||'',createdAt:ls.createdAt||ls.startedAt,updatedAt:now
         };
-        if(!state.sessions.some(s=>s.id===record.id))state.sessions.push(record);
-        addClosedSessionId(record.id);
-        enqueueCloudOp('commit_session',record.id,record);
+        if(!nextSessions.some(s=>s.id===keepRecord.id))nextSessions=[...nextSessions,keepRecord];
+        nextClosed=addClosedIdToList(nextClosed,keepRecord.id);
       }
-      toast({type:'success',title:'已保留離線計時紀錄',detail:ls.subjectName||'',key:'tr-cf-keep'});
+    }
+    let nextDoc={
+      ...state,
+      conflicts:nextConflicts,
+      sessions:nextSessions,
+      closedSessionIds:nextClosed,
+      updatedAt:now
+    };
+    if(keepRecord){
+      const built=buildDocWithCloudOp(nextDoc,'commit_session',keepRecord.id,keepRecord,{critical:true});
+      if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+      nextDoc=built.doc;
+    }
+    nextDoc={
+      ...nextDoc,
+      syncStatus:nextConflicts.length>0?'conflict':((nextDoc.pendingOps||[]).length>0?'pending':(uidOfOwner(owner)?'synced':'local'))
+    };
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({type:'error',title:'本機儲存失敗',detail:'無法更新衝突處理狀態，原始資料已保留',persist:true,key:'tr-cf-save-err'});
+      return {ok:false,reason:'save_failed',error:err};
+    }
+    state=nextDoc;
+    if(action==='keep'&&cf.localSession){
+      toast({type:'success',title:'已保留離線計時紀錄',detail:cf.localSession.subjectName||'',key:'tr-cf-keep'});
     }else{
       toast({type:'info',title:'已捨棄衝突的離線紀錄',key:'tr-cf-discard'});
     }
-    state.syncStatus=(state.conflicts||[]).length>0?'conflict':((state.pendingOps||[]).length>0?'pending':(uidOfOwner(owner)?'synced':'local'));
-    try{persistDoc(state);}catch{}
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     return {ok:true};
   }
 
@@ -24016,6 +24140,8 @@ const timeRing=(()=>{
       toast({type:'warning',title:'其他分頁正在計時中',detail:'已同步目前進行中的計時狀態，避免重複建立紀錄',key:'tr-tab-conflict'});
       return {ok:false,reason:'multi_tab_conflict'};
     }
+    const capCheck=canEnqueueCloudOp('start',null);
+    if(!capCheck.ok)return capCheck;
     const subj=resolveSubjectById(subjectId);
     const now=syncNowMs();
     const nextActive={
@@ -24041,7 +24167,10 @@ const timeRing=(()=>{
       recoveryReason:null,
       saveError:null
     };
-    const nextDoc={...state,activeSession:nextActive,lastSubjectId:subj.id,updatedAt:now};
+    const baseDoc={...state,activeSession:nextActive,lastSubjectId:subj.id,updatedAt:now};
+    const built=buildDocWithCloudOp(baseDoc,'start',nextActive.id,nextActive);
+    if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+    const nextDoc=built.doc;
     try{
       persistDoc(nextDoc);
     }catch(err){
@@ -24050,10 +24179,10 @@ const timeRing=(()=>{
     }
     state=nextDoc;
     shortFinishConfirm=false;
-    enqueueCloudOp('start',nextActive.id,nextActive);
     syncTicker();
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     return {ok:true,sessionId:nextActive.id};
   }
 
@@ -24134,14 +24263,29 @@ const timeRing=(()=>{
         .filter(seg=>seg.endMs>seg.startMs);
       const activeMs=computeActiveMs(closedSegs,now);
       if(activeMs<=0){
-        const nextDoc={...state,activeSession:null,updatedAt:now};
-        try{persistDoc(nextDoc);}catch{}
+        const discardedId=act.id;
+        const baseDoc={
+          ...state,
+          activeSession:null,
+          closedSessionIds:addClosedIdToList(state.closedSessionIds,discardedId),
+          updatedAt:now
+        };
+        const built=buildDocWithCloudOp(baseDoc,'discard',discardedId,{id:discardedId},{critical:true});
+        if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+        const nextDoc=built.doc;
+        try{
+          persistDoc(nextDoc);
+        }catch(err){
+          toast({type:'error',title:'本機儲存失敗',detail:'無法清除 0 秒計時狀態，請清理空間後再試',persist:true,key:'tr-zero-err'});
+          return {ok:false,reason:'save_failed',error:err};
+        }
         state=nextDoc;
         shortFinishConfirm=false;
         syncTicker();
         closeFocusModal();
         renderAll();
         notifyListeners();
+        scheduleCloudFlushIfOnline();
         toast({type:'info',title:'未建立學習紀錄',detail:'有效學習時間為 0，已結束計時',key:'tr-zero-discard'});
         return {ok:true,discarded:true,reason:'zero'};
       }
@@ -24184,13 +24328,22 @@ const timeRing=(()=>{
       };
       const existing=state.sessions.some(s=>s.id===record.id);
       const nextSessions=existing?state.sessions:[...state.sessions,record];
-      const nextDoc={
+      const baseDoc={
         ...state,
         activeSession:null,
         lastSubjectId:record.subjectId,
         sessions:nextSessions,
+        closedSessionIds:addClosedIdToList(state.closedSessionIds,record.id),
         updatedAt:now
       };
+      const isSignedIn=Boolean(uidOfOwner(owner));
+      const built=isSignedIn
+        ?buildDocWithCloudOp(baseDoc,'finish',record.id,record,{critical:true})
+        :{doc:baseDoc,op:null,blocked:false};
+      if(built.blocked){
+        return {ok:false,reason:'pending_ops_full'};
+      }
+      const nextDoc=built.doc;
       try{
         persistDoc(nextDoc);
       }catch(err){
@@ -24211,14 +24364,12 @@ const timeRing=(()=>{
         return {ok:false,reason:'save_failed',error:err};
       }
       state=nextDoc;
-      addClosedSessionId(record.id);
       shortFinishConfirm=false;
-      const isSignedIn=Boolean(uidOfOwner(owner));
-      if(isSignedIn)enqueueCloudOp('finish',record.id,record,{critical:true});
       syncTicker();
       closeFocusModal();
       renderAll();
       notifyListeners();
+      scheduleCloudFlushIfOnline();
       toast({
         type:'success',
         title:isSignedIn?(isCloudOnline()?'已儲存於本機，正在同步雲端':'已儲存於本機（離線待同步）'):'已儲存學習紀錄（本機）',
@@ -24289,13 +24440,22 @@ const timeRing=(()=>{
       };
       const existing=state.sessions.some(s=>s.id===record.id);
       const nextSessions=existing?state.sessions:[...state.sessions,record];
-      const nextDoc={
+      const baseDoc={
         ...state,
         activeSession:null,
         lastSubjectId:record.subjectId,
         sessions:nextSessions,
+        closedSessionIds:addClosedIdToList(state.closedSessionIds,record.id),
         updatedAt:now
       };
+      const isSignedIn=Boolean(uidOfOwner(owner));
+      const built=isSignedIn
+        ?buildDocWithCloudOp(baseDoc,'finish',record.id,record,{critical:true})
+        :{doc:baseDoc,op:null,blocked:false};
+      if(built.blocked){
+        return {ok:false,reason:'pending_ops_full'};
+      }
+      const nextDoc=built.doc;
       try{
         persistDoc(nextDoc);
       }catch(err){
@@ -24318,15 +24478,13 @@ const timeRing=(()=>{
         return {ok:false,reason:'save_failed',error:err};
       }
       state=nextDoc;
-      addClosedSessionId(record.id);
       shortFinishConfirm=false;
-      const isSignedIn=Boolean(uidOfOwner(owner));
-      if(isSignedIn)enqueueCloudOp('finish',record.id,record,{critical:true});
       syncTicker();
       closeGuardDialog(false,false);
       closeFocusModal(false);
       renderAll();
       notifyListeners();
+      scheduleCloudFlushIfOnline();
       toast({
         type:'success',
         title:isSignedIn?(isCloudOnline()?'已修正並儲存於本機，正在同步雲端':'已修正並儲存於本機（離線待同步）'):'已修正並儲存學習紀錄（本機）',
@@ -24352,16 +24510,42 @@ const timeRing=(()=>{
     const act=state.activeSession;
     if(!act)return {ok:false,reason:'no_session'};
     const discardedId=act.id;
-    const nextDoc={...state,activeSession:null,updatedAt:nowMs()};
-    try{persistDoc(nextDoc);}catch{}
+    const now=nowMs();
+    const baseDoc={
+      ...state,
+      activeSession:null,
+      closedSessionIds:addClosedIdToList(state.closedSessionIds,discardedId),
+      updatedAt:now
+    };
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    const built=isSignedIn
+      ?buildDocWithCloudOp(baseDoc,'discard',discardedId,{id:discardedId},{critical:true})
+      :{doc:baseDoc,op:null,blocked:false};
+    if(built.blocked){
+      return {ok:false,reason:'pending_ops_full'};
+    }
+    const nextDoc=built.doc;
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      toast({
+        type:'error',
+        title:'本機儲存空間不足，尚未捨棄本次計時',
+        detail:'已保留原始計時狀態且未送出雲端變更，請清理空間後再試或先複製救援資料',
+        persist:true,
+        key:'tr-discard-err'
+      });
+      renderAll();
+      notifyListeners();
+      return {ok:false,reason:'save_failed',error:err};
+    }
     state=nextDoc;
-    addClosedSessionId(discardedId);
-    enqueueCloudOp('discard',discardedId,{id:discardedId},{critical:true});
     shortFinishConfirm=false;
     syncTicker();
     closeFocusModal();
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     toast({type:'info',title:'已捨棄本次計時紀錄',key:'tr-discarded'});
     return {ok:true};
   }
@@ -24377,7 +24561,9 @@ const timeRing=(()=>{
     if(idx>=0)nextHistory[idx]=entry;
     else nextHistory.push(entry);
     nextHistory.sort((a,b)=>String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
-    const nextDoc={...state,dailyGoal:nextGoal,goalHistory:nextHistory,updatedAt:now};
+    const baseDoc={...state,dailyGoal:nextGoal,goalHistory:nextHistory,updatedAt:now};
+    const built=buildDocWithCloudOp(baseDoc,'goal',null,{dailyGoal:nextGoal,goalHistory:nextHistory});
+    const nextDoc=built.doc;
     try{
       persistDoc(nextDoc);
     }catch(err){
@@ -24385,9 +24571,9 @@ const timeRing=(()=>{
       return {ok:false,error:err};
     }
     state=nextDoc;
-    enqueueCloudOp('goal',null,{dailyGoal:nextGoal,goalHistory:nextHistory});
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     toast({
       type:'success',
       title:nextGoal.enabled?'已更新每日學習目標':'已關閉每日學習目標',
@@ -25371,25 +25557,25 @@ const timeRing=(()=>{
     };
     const nextSessions=[...state.sessions];
     nextSessions[idx]=nextRec;
-    const nextDoc={...state,sessions:nextSessions,updatedAt:now};
+    const baseDoc={...state,sessions:nextSessions,updatedAt:now};
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    const built=isSignedIn
+      ?buildDocWithCloudOp(baseDoc,'edit_session',nextRec.id,nextRec,{baseRecordVersion:baseVer})
+      :{doc:baseDoc,op:null,blocked:false};
+    if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+    const nextDoc=built.doc;
     try{
       persistDoc(nextDoc);
     }catch(err){
-      state=nextDoc;
       renderAll();
-      toast({type:'error',title:'本機儲存空間不足',detail:'修改僅暫存於記憶體中（尚未持久化），請清理空間後重試或複製救援資料',persist:true,key:'tr-edit-save-err'});
+      toast({type:'error',title:'本機儲存空間不足',detail:'尚未寫入本次修改（表單草稿仍保留於編輯視窗，可清理空間後重試或複製救援資料）',persist:true,key:'tr-edit-save-err'});
       return {ok:false,reason:'save_failed',error:err};
     }
     state=nextDoc;
-    const isSignedIn=Boolean(uidOfOwner(owner));
-    if(isSignedIn){
-      const op=enqueueCloudOp('edit_session',nextRec.id,nextRec);
-      if(op&&!Number.isFinite(Number(op.baseRecordVersion)))op.baseRecordVersion=baseVer;
-      try{persistDoc(state);}catch{}
-    }
     closeHistoryEditDialog(true);
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     toast({
       type:'success',
       title:isSignedIn?(isCloudOnline()?'已修改紀錄，正在同步雲端':'已於本機修改紀錄（離線待同步）'):'已儲存紀錄變更（本機）',
@@ -25439,25 +25625,25 @@ const timeRing=(()=>{
     };
     const nextSessions=[...state.sessions];
     nextSessions[idx]=nextRec;
-    const nextDoc={...state,sessions:nextSessions,updatedAt:now};
+    const baseDoc={...state,sessions:nextSessions,updatedAt:now};
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    const built=isSignedIn
+      ?buildDocWithCloudOp(baseDoc,'soft_delete_session',nextRec.id,{id:nextRec.id,deleted:true,deletedAt:now},{baseRecordVersion:baseVer})
+      :{doc:baseDoc,op:null,blocked:false};
+    if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+    const nextDoc=built.doc;
     try{
       persistDoc(nextDoc);
     }catch(err){
-      state=nextDoc;
       renderAll();
-      toast({type:'error',title:'本機儲存失敗',detail:'刪除狀態僅暫存於記憶體中（尚未持久化）',persist:true,key:'tr-del-save-err'});
+      toast({type:'error',title:'本機儲存失敗',detail:'尚未寫入刪除變更，原始紀錄已保留，請清理空間後再試',persist:true,key:'tr-del-save-err'});
       return {ok:false,reason:'save_failed',error:err};
     }
     state=nextDoc;
-    const isSignedIn=Boolean(uidOfOwner(owner));
-    if(isSignedIn){
-      const op=enqueueCloudOp('soft_delete_session',nextRec.id,{id:nextRec.id,deleted:true,deletedAt:now});
-      if(op)op.baseRecordVersion=baseVer;
-      try{persistDoc(state);}catch{}
-    }
     closeHistoryDeleteDialog(true);
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     toast({
       type:'info',
       title:isSignedIn?(isCloudOnline()?'已刪除紀錄，正在同步雲端':'已於本機刪除紀錄（離線待同步）'):'已刪除學習紀錄',
@@ -25761,11 +25947,18 @@ const timeRing=(()=>{
     };
 
     // Preserve activeSession & lastSubjectId untouched!
-    const nextDoc={
+    const baseDoc={
       ...state,
       sessions:[...(state.sessions||[]),record],
+      closedSessionIds:addClosedIdToList(state.closedSessionIds,record.id),
       updatedAt:now
     };
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    const built=isSignedIn
+      ?buildDocWithCloudOp(baseDoc,'commit_session',record.id,record)
+      :{doc:baseDoc,op:null,blocked:false};
+    if(built.blocked)return {ok:false,reason:'pending_ops_full'};
+    const nextDoc=built.doc;
     try{
       persistDoc(nextDoc);
     }catch(err){
@@ -25775,12 +25968,10 @@ const timeRing=(()=>{
     }
     state=nextDoc;
     manDraftBackup=null;
-    addClosedSessionId(record.id);
-    const isSignedIn=Boolean(uidOfOwner(owner));
-    if(isSignedIn)enqueueCloudOp('commit_session',record.id,record);
     closeManualEntryDialog(true);
     renderAll();
     notifyListeners();
+    scheduleCloudFlushIfOnline();
     toast({
       type:'success',
       title:isSignedIn?(isCloudOnline()?'已補登學習紀錄，正在同步雲端':'已於本機補登紀錄（離線待同步）'):'已補登學習紀錄（本機）',
@@ -26474,11 +26665,24 @@ const timeRing=(()=>{
     return result;
   }
 
-  // ── V1.9-Final-B: Complete Backup Export / Merge Plan / Atomic Restore ──
+  // ── V1.9-Final-B / Final-C.1: Complete Backup Export / Merge Plan / Atomic Restore ──
+  function recoverySnapshotSignature(snap){
+    if(!isObj(snap))return '';
+    const clone={...snap};
+    delete clone.importedAt;
+    if(isObj(clone.recoveryOnly)&&clone.recoveryOnly.correctionDraft){
+      const cd={...clone.recoveryOnly.correctionDraft};
+      delete cd.capturedAt;
+      clone.recoveryOnly={...clone.recoveryOnly,correctionDraft:cd};
+    }
+    return JSON.stringify(clone);
+  }
+
   function exportBackupPayload(){
     const actSnap=state.activeSession?JSON.parse(JSON.stringify(state.activeSession)):null;
     const pendingSnap=Array.isArray(state.pendingOps)?JSON.parse(JSON.stringify(state.pendingOps)):[];
     const conflictSnap=Array.isArray(state.conflicts)?JSON.parse(JSON.stringify(state.conflicts)):[];
+    const importedSnap=Array.isArray(state.importedRecoverySnapshots)?JSON.parse(JSON.stringify(state.importedRecoverySnapshots)):[];
     return {
       schemaVersion:SCHEMA_VERSION,
       owner,
@@ -26492,6 +26696,7 @@ const timeRing=(()=>{
         pendingOpsSnapshot:pendingSnap,
         conflictsSnapshot:conflictSnap,
         correctionDraft:getCurrentCorrectionDraft(),
+        importedRecoverySnapshots:importedSnap,
         hasUnsavedMemoryData:Boolean(hasUnsavedMemoryData),
         revision:Number(state.revision)||0,
         syncStatus:state.syncStatus||'local'
@@ -26627,7 +26832,18 @@ const timeRing=(()=>{
 
     let recoveryItems=0;
     const recOnly=isObj(trPayload.recoveryOnly)?trPayload.recoveryOnly:null;
-    const nextImportedRecovery=Array.isArray(state.importedRecoverySnapshots)?state.importedRecoverySnapshots.slice(-4):[];
+    const existingRecoverySnapshots=Array.isArray(state.importedRecoverySnapshots)?state.importedRecoverySnapshots.filter(isObj):[];
+    const nextImportedRecovery=existingRecoverySnapshots.map(x=>JSON.parse(JSON.stringify(x)));
+    const existingRecoverySigs=new Set(nextImportedRecovery.map(recoverySnapshotSignature));
+    const pushRecoveryDedup=snap=>{
+      if(!isObj(snap))return false;
+      const sig=recoverySnapshotSignature(snap);
+      if(!sig||existingRecoverySigs.has(sig))return false;
+      existingRecoverySigs.add(sig);
+      nextImportedRecovery.push(snap);
+      return true;
+    };
+
     const hasRecPayload=Boolean(
       (recOnly?.activeSessionSnapshot?.id&&!closedSet.has(recOnly.activeSessionSnapshot.id)&&!byId.has(recOnly.activeSessionSnapshot.id))
       ||(Array.isArray(recOnly?.pendingOpsSnapshot)&&recOnly.pendingOpsSnapshot.length)
@@ -26639,7 +26855,17 @@ const timeRing=(()=>{
     if(Array.isArray(recOnly?.conflictsSnapshot)&&recOnly.conflictsSnapshot.length)recoveryItems+=recOnly.conflictsSnapshot.length;
     if(recOnly?.correctionDraft)recoveryItems++;
     if(hasRecPayload){
-      nextImportedRecovery.push({importedAt:nowMs(),sourceOwner:trPayload.owner||owner,recoveryOnly:recOnly});
+      const cleanRecOnly={...recOnly};
+      delete cleanRecOnly.importedRecoverySnapshots;
+      pushRecoveryDedup({importedAt:nowMs(),kind:'backup_recovery_only',sourceOwner:trPayload.owner||owner,recoveryOnly:cleanRecOnly});
+    }
+    if(Array.isArray(recOnly?.importedRecoverySnapshots)&&recOnly.importedRecoverySnapshots.length){
+      for(const carried of recOnly.importedRecoverySnapshots){
+        if(isObj(carried)){
+          recoveryItems++;
+          pushRecoveryDedup(JSON.parse(JSON.stringify(carried)));
+        }
+      }
     }
 
     const isSignedIn=Boolean(uidOfOwner(owner));
@@ -26650,12 +26876,24 @@ const timeRing=(()=>{
       else highVersionRescueRecords.push(rec);
     }
     if(highVersionRescueRecords.length){
-      nextImportedRecovery.push({
+      pushRecoveryDedup({
         importedAt:nowMs(),
         kind:'high_version_rescue',
         reason:'高版本已修訂紀錄受現行 Firestore Rules 保護，已保留於本機與救援快照（不放寬 Rules）',
         records:highVersionRescueRecords
       });
+    }
+
+    const recoveryBytes=JSON.stringify(nextImportedRecovery).length;
+    if(nextImportedRecovery.length>MAX_RECOVERY_SNAPSHOTS||recoveryBytes>MAX_RECOVERY_SNAPSHOT_BYTES){
+      return {
+        ok:false,
+        reason:'recovery_snapshots_full',
+        currentCount:existingRecoverySnapshots.length,
+        projectedCount:nextImportedRecovery.length,
+        maxCount:MAX_RECOVERY_SNAPSHOTS,
+        message:`尚有 ${existingRecoverySnapshots.length} 份未處理的救援快照（上限 ${MAX_RECOVERY_SNAPSHOTS} 份／512KB），為避免覆蓋舊救援資料已中止匯入。請先匯出救援 JSON 並明確確認清理不需要的快照後再重試。`
+      };
     }
 
     const existingPending=Array.isArray(state.pendingOps)?state.pendingOps.map(o=>({...o})):[];
@@ -26698,7 +26936,7 @@ const timeRing=(()=>{
       conflicts:nextConflicts,
       pendingOps:nextPendingOps,
       syncStatus:isSignedIn&&nextPendingOps.length>0?'pending':(nextConflicts.length>0?'conflict':state.syncStatus),
-      importedRecoverySnapshots:nextImportedRecovery.slice(-5),
+      importedRecoverySnapshots:nextImportedRecovery,
       updatedAt:nowMs()
     };
     const nextRaw=JSON.stringify(nextDoc);
@@ -26736,6 +26974,27 @@ const timeRing=(()=>{
     if(uidOfOwner(owner)&&isCloudOnline()&&(state.pendingOps||[]).length>0){
       Promise.resolve().then(()=>flushCloudOps());
     }
+  }
+
+  function clearImportedRecoverySnapshots({confirmed=false}={}){
+    const cur=Array.isArray(state.importedRecoverySnapshots)?state.importedRecoverySnapshots:[];
+    if(!confirmed){
+      return {ok:false,reason:'confirmation_required',count:cur.length};
+    }
+    const nextDoc={...state,importedRecoverySnapshots:[],updatedAt:nowMs()};
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      return {ok:false,reason:'save_failed',error:err};
+    }
+    state=nextDoc;
+    renderAll();
+    notifyListeners();
+    return {ok:true,cleared:cur.length};
+  }
+
+  function getImportedRecoverySnapshots(){
+    return JSON.parse(JSON.stringify(state.importedRecoverySnapshots||[]));
   }
 
   function getSyncInfo(){
@@ -26792,6 +27051,9 @@ const timeRing=(()=>{
     computeManualOverlap,
     createManualSession,
     exportMemoryRescueJson,
+    getCurrentCorrectionDraft,
+    getImportedRecoverySnapshots,
+    clearImportedRecoverySnapshots,
     exportBackupPayload,
     planBackupRestore,
     applyBackupRestoreLocal,

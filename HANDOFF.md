@@ -1269,15 +1269,15 @@
   - 互動與隔離通過（進行中計時不中斷並顯示未計入提示、補登／軟刪除即時刷新、切換帳號隔離）。
   - 效能量測：`100` 筆 `0.2ms`、`1,000` 筆 `1.4ms`、`5,000` 筆 `2.1ms`（渲染 `0.2ms`）。
   - 視覺與光學對齊：科目列色點與長名稱首行 `maxDiff = 0.00px`；手機 `390×844` 底部安全距 `197px`；5 視口×深淺色（10 組）零水平溢出、0 Console／Page Error；交付 `report.md`、`results.json`、6 格 `contact-sheet.png` 與 `v1.9-c.3.diff`。
-- **Final 階段待辦狀態（V1.9-Final-B 更新）**：
+- **Final 階段待辦狀態（V1.9-Final-C.1 更新）**：
   - [x] **C.2 離線補登後重整與雙裝置同步補查**（Final-A 完成）。
   - [x] **修訂區段必須為原始區段子集的安全補查**（Final-A 完成）。
-  - [x] **Firestore 新舊版部署相容性與 discard tombstone 混合版本問題**（Final-A 完成矩陣與規劃；正式發布留待 Final-C）。
-  - [x] **Time Ring 完整匯出及匯入**（Final-B 完成 `backupFormatVersion: 2`、舊版 v1 相容、安全合併與 `recoveryOnly` 隔離）。
-  - [x] **備份原子性與 Recovery Checkpoint 整合**（Final-B 完成三階段檢查點、`isBackupSyncBlocked` Time Ring 閘門與 500 筆離線佇列容量前檢）。
-  - [ ] **正式 Firebase Rules 版本確認、混合版本 discard 發布阻擋與安全部署／回退實作**（留待 **Final-C**）。
-  - [ ] **真實 iPhone／iPad／Mac Safari 驗收**（留待 **Final-C**）。
-  - [ ] **PWA 更新（`v55`）及背景喚醒復原**（留待 **Final-C**）。
+  - [x] **Firestore 新舊版部署相容性與 discard tombstone 混合版本過渡手冊**（Final-A 矩陣 + Final-C.1 `deployment-compatibility.md` & `RELEASE_CHECKLIST.md` 完成；**待使用者手動於 Firebase Console 核對並備份 `coursesplan-211e8` 線上 Rules 後執行發布**）。
+  - [x] **Time Ring 完整匯出及匯入**（Final-B 完成 `backupFormatVersion: 2`，Final-C.1 補齊 `correctionDraft` 完整實值與 `importedRecoverySnapshots` 防靜默遺失及完整再匯出）。
+  - [x] **備份原子性與單次寫入 Outbox 原子化**（Final-B/B.1 三階段檢查點 + Final-C.1 全面單次 `persistDoc` 嵌入 Outbox、500 筆上限阻擋新開計時與 `discard` 失敗保護）。
+  - [ ] **正式 Firebase Console (`coursesplan-211e8`) 線上 Rules 手動核對／備份與正式發布**（發布阻擋項：依 `RELEASE_CHECKLIST.md` 由使用者手動執行）。
+  - [ ] **真實 iPhone／iPad／Mac Safari 與 Windows Chrome 實機驗收（Final-C.2）**（依 `REAL_DEVICE_CHECKLIST.md`，目前全項標示 `NOT TESTED`）。
+  - [ ] **PWA 更新（`v57`）及實機鎖屏背景喚醒復原**（留待 **Final-C.2**）。
 
 ## Cadenza V1.9-Final-B — Complete Backup & Atomic Recovery
 
@@ -1301,6 +1301,19 @@
 - **隔離 Chrome 真實 UI 故障注入驗收（`D:\Github\Design-QA\Cadenza-V1.9-Final-B.1`，`PASS = true`，0 Page Error）**：
   - 真實 UI 匯入入口通過 Phase 1／2／3 失敗回滾、回滾失敗 `partial_locked` 鎖定、cleanup 失敗 `committed` 標記、Phase 3 後中斷重整 outbox 保留、499／500 批次拒絕與關鍵操作保底、連續編輯合併＋軟刪除交錯、`recoveryOnly`／`correctionDraft` 取回、舊版 v1 零異動與 v99 拒絕；交付 `report.md`、`results.json`、`recovery-state-matrix.md` 與 `v1.9-final-b.1.diff`。
 - **停止狀態**：已完成 V1.9-Final-B.1 並停止等待驗收；Final-C（正式 Firebase Rules 核對／發布、混合版本 `discard` 發布阻擋、iPhone／iPad／Mac Safari 實機與 PWA `v56` 驗收）留待下一階段；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-Final-C.1 — Production Readiness & Safe Rollout
+
+- **Final-B.1 審查補強與單次寫入原子化（`index.html`、`sw.js` `v56 → v57`，`firestore.rules` 未修改）**：
+  - **2.1 修正草稿完整性**：修復 `getCurrentCorrectionDraft()` 變數拼寫（`histEditSessionId`），重用即時滾輪與表單值完整保存 `guard_correction`、`history_edit` 與失敗重試草稿（`sessionId`、`baseRecordVersion`、即時所選 `subjectId/subjectName`、即時修正 `targetActiveMs`、`note`、裁減 `segments` 與 `dailyBreakdown`），永不自動執行。
+  - **2.2 救援快照防靜默遺失**：移除 `importedRecoverySnapshots` 的 `.slice(-4)`／`.slice(-5)` 靜默截斷，改採內容簽章冪等去重、有界容量預檢（上限 `20` 份／`512 KB`，超限以 `recovery_snapshots_full` 拒絕新增不覆蓋舊資料）、顯式確認清理接口 `clearImportedRecoverySnapshots({ confirmed: true })`，並於 `exportBackupPayload()` 的 `recoveryOnly.importedRecoverySnapshots` 完整再匯出。
+  - **2.3 Critical Outbox 有界保底**：`startSession()` 加入 500 筆佇列上限預檢（達上限阻擋開啟新計時 `pending_ops_full`），同時保留已進行中計時安全 `finish`／`discard`（`critical: true`、硬上限 `510`），跨重整不遺失且不丟棄任何較早待同步操作。
+  - **2.4 持久化失敗與單次寫入原子性**：修正 `discardActiveSession()` 吞掉 `persistDoc` 失敗的風險（寫入失敗不修改記憶體、不顯示成功、不送出雲端）；以共用 `buildDocWithCloudOp()` 重構 `startSession`、`commitFinish`（含 0 秒分支）、`finishWithCorrectedDuration`、`discardActiveSession`、`setDailyGoal`、`editHistorySession`、`softDeleteHistorySession`、`createManualSession` 與 `resolveConflict`，在單次 `localStorage.setItem` 同時原子寫入本機狀態與 `pendingOps`，並強化 `flushCloudOps()` 對 `permission-denied` 的誠實提示與保留重試。
+- **隔離 Chrome 針對性驗收與正式發布準備（`D:\Github\Design-QA\Cadenza-V1.9-Final-C.1`）**：
+  - 隔離 Chrome 故障注入 **ALL 5/5 PASS（`results.json` → `pass: true`，0 Page Error）**；沿用 Final-A（13/13）與 Final-B（4/4）真實 Emulator 驗證結果（`firestore.rules` 未變更）。
+  - 唯讀檢查本機 Firebase CLI 未登入（`! No authorized accounts`），正式專案 `coursesplan-211e8` 線上 Rules **尚未核對（UNVERIFIED）**；本輪判定為 **`BLOCKED`（待使用者依 `RELEASE_CHECKLIST.md` 步驟 0 於 Firebase Console 手動備份與核對線上 Rules 後解鎖為 `READY FOR MANUAL DEPLOYMENT`）**，且完成部署後仍須執行 `REAL_DEVICE_CHECKLIST.md`（Final-C.2 實機驗收，目前全項 `NOT TESTED`）方可宣告 Stable Release。
+  - 交付 `report.md`、`results.json`、`deployment-compatibility.md`、`RELEASE_CHECKLIST.md`、`REAL_DEVICE_CHECKLIST.md` 與 `v1.9-final-c.1.diff`。
+- **停止狀態**：已完成 V1.9-Final-C.1 並停止等待使用者與 ChatGPT 驗收；未自動 Commit、Push、Deploy、發布 Firebase Rules 或建立 Release。
 
 ## Cadenza V1.9-Final-A — Data Integrity & Sync Safety
 
