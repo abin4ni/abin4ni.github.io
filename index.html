@@ -6446,7 +6446,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -6483,7 +6483,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   #global-search-dialog[data-course-glass][data-app-dialog]{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -6525,11 +6525,14 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
 .usage-meter-toggle{
   display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px var(--sp-2);
   width:100%;min-height:36px;padding:4px 6px;margin:-4px -6px 0;
-  border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);
+  border:0;border-radius:var(--radius-row,8px);background:transparent;color:var(--text-2);
   font:inherit;font-variant-numeric:tabular-nums;text-align:start;cursor:pointer;
-  transition:background 150ms ease;
+  transition:background-color 150ms ease;
 }
-.usage-meter-toggle:hover{background:var(--sunken);}
+.usage-meter-toggle:active{background:var(--row-active-bg,rgba(21,27,32,.065));}
+@media (hover:hover) and (pointer:fine){
+  .usage-meter-toggle:hover{background:var(--row-hover-bg,rgba(21,27,32,.038));}
+}
 .usage-meter-toggle:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
 .usage-meter-toggle[disabled]{cursor:default;pointer-events:none;}
 .usage-meter-readout{
@@ -6932,7 +6935,7 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 }
 
 /* ── Time Ring Dialogs (V1.4.3 Frosted Glass + V1.8-R.2 1:2:4 Proportional Spacing) ── */
-#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog{
+#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog{
   --form-unit:var(--sp-2,8px);
   --form-label-gap:var(--form-unit);
   --form-field-gap:calc(var(--form-unit) * 2);
@@ -6943,12 +6946,42 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 }
 #time-ring-subject-dialog .makeup-head,
 #time-ring-focus-dialog .makeup-head,
-#time-ring-goal-dialog .makeup-head{
+#time-ring-goal-dialog .makeup-head,
+#time-ring-guard-dialog .makeup-head{
   margin-block-end:var(--form-field-gap);
 }
 #time-ring-subject-title:focus:not(:focus-visible),
 #time-ring-focus-title:focus:not(:focus-visible),
-#time-ring-goal-title:focus:not(:focus-visible){outline:none;}
+#time-ring-goal-title:focus:not(:focus-visible),
+#time-ring-guard-title:focus:not(:focus-visible){outline:none;}
+.tr-guard-body{display:grid;gap:var(--form-field-gap);min-inline-size:0;}
+.tr-guard-body[hidden]{display:none;}
+.tr-guard-summary{
+  display:grid;gap:var(--form-label-gap);padding:14px 16px;
+  border-radius:max(0px,calc(var(--radius-card) - var(--sp-3)));
+  background:var(--group-surface,var(--sunken));border:1px solid var(--border-l1);
+}
+.tr-guard-subject{display:flex;align-items:center;gap:8px;min-inline-size:0;font-size:var(--ui-label,.875rem);font-weight:var(--ui-bold,600);color:var(--text);}
+.tr-guard-subject-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0;}
+.tr-guard-elapsed{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15;}
+.tr-guard-meta{margin:0;font-size:var(--ui-caption,.8125rem);color:var(--text-2);line-height:1.5;font-variant-numeric:tabular-nums;}
+.tr-guard-notice{
+  margin:0;padding:10px 12px;border-radius:var(--radius-md);
+  background:var(--warn-bg,var(--sunken));color:var(--warn-c,var(--text));
+  border:1px solid var(--border-l1);font-size:var(--ui-caption,.8125rem);line-height:1.45;
+}
+.tr-guard-notice[hidden]{display:none;}
+.tr-guard-actions{display:grid;gap:var(--form-label-gap);margin-block-start:var(--form-field-gap);}
+.tr-guard-actions .btn{min-block-size:44px;border-radius:var(--r-pill);width:100%;justify-content:center;padding-inline:18px;}
+.tr-guard-breakdown{
+  display:grid;gap:6px;padding:12px 14px;
+  border-radius:max(0px,calc(var(--radius-card) - var(--sp-3)));
+  background:var(--group-surface,var(--sunken));border:1px solid var(--border-l1);
+  font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.tr-guard-breakdown-title{font-weight:600;color:var(--text);margin:0 0 2px;}
+.tr-guard-breakdown-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.tr-guard-breakdown-row strong{color:var(--text);font-weight:600;}
 .tr-form{display:grid;gap:var(--form-field-gap);}
 .tr-field-group{display:grid;gap:var(--form-label-gap);min-inline-size:0;}
 .tr-field-group label{font-size:var(--ui-label,.875rem);font-weight:var(--ui-bold,600);color:var(--text-2);margin:0;}
@@ -7235,7 +7268,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* ── L4 Modal / Dialog: unified overlay shadow & concentric inner containers (V1.4.3 glass preserved) ── */
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   border-color:var(--border-l4);
   box-shadow:var(--shadow-overlay);
 }
@@ -7486,7 +7519,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* Converge major cards, panels, glass modals (28px -> 24px) & Status Toaster (22px -> 16px) */
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog],
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog],
 #today-detail-dialog{
   border-radius:var(--radius-card);
 }
@@ -7668,6 +7701,83 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   #panel-r .day-course-list > .day-lesson + .day-lesson::before{
     inset-inline-start:46px;
     inset-inline-end:6px;
+  }
+}
+
+/* ── Cadenza V1.9-B.2-R.1-B: Scale Hover (1.02) & Soft Inset (Plan B) ── */
+:root{
+  --card-hover-scale:1.02;
+  --card-hover-duration:220ms;
+  --card-hover-ease:ease-out;
+  --soft-inset-surface:#f3f5f7;
+  --border-l2-hover:rgba(21,27,32,.12);
+  --shadow-raised-hover:inset 0 1px 0 var(--surface-rim),
+    0 2px 4px rgba(21,27,32,.05),
+    0 8px 20px rgba(21,27,32,.085),
+    0 16px 36px rgba(21,27,32,.06);
+}
+:root[data-theme=dark]{
+  --soft-inset-surface:#25282c;
+  --border-l2-hover:rgba(240,242,244,.16);
+  --shadow-raised-hover:inset 0 1px 0 rgba(240,242,244,.12),
+    0 2px 6px rgba(0,0,0,.22),
+    0 10px 26px rgba(0,0,0,.30);
+}
+
+/* Soft Inset (Plan B): borderless subtle inset surface for Day Courses & Reminders inside 24px Day Panel */
+#panel-r .day-course-list,
+#panel-r #day-course-memos:has(.memo-card){
+  background-color:var(--soft-inset-surface) !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* Prevent parent clipping of elevated card shadows */
+.today-summary-grid,#wide-course-list,.course-overview,#study-home-cards{
+  overflow:visible;
+}
+
+/* Category A: Clickable Independent Cards only (no Category B rows or Category C fixed panels) */
+:is(.today-summary-grid .today-tile,.course-overview-card.wide-course-row,.study-focus-card,#study-home-cards .study-picker-card){
+  transform-origin:center center;
+  transition:transform var(--card-hover-duration) var(--card-hover-ease),
+    box-shadow var(--card-hover-duration) var(--card-hover-ease),
+    border-color var(--card-hover-duration) var(--card-hover-ease);
+}
+
+/* Remove legacy gray background overlay on Category A card hover/focus-within; preserve original surface */
+:root[data-theme] .course-overview-card.wide-course-row:hover,
+:root[data-theme] .course-overview-card.wide-course-row:focus-within{
+  background-color:var(--surface-l2);
+}
+:root[data-theme=dark] .study-focus-card:hover,
+:root[data-theme=dark] #study-home-cards .study-picker-card:hover{
+  background-color:var(--surface-l2);
+}
+:root[data-theme=light] :is(.study-focus-card,#study-home-cards .study-picker-card):hover{
+  background-color:var(--surface);
+}
+
+@media (hover:hover) and (pointer:fine){
+  :root[data-theme] :is(.today-summary-grid .today-tile,.course-overview-card.wide-course-row,.study-focus-card,#study-home-cards .study-picker-card):hover{
+    position:relative;
+    z-index:2;
+    transform:scale(var(--card-hover-scale));
+    box-shadow:var(--shadow-raised-hover) !important;
+    border-color:var(--border-l2-hover) !important;
+  }
+  :root[data-theme=dark] .today-summary-grid .today-tile[data-featured]:hover{
+    box-shadow:inset 0 1px 0 rgba(128,170,167,.24),
+      0 2px 6px rgba(0,0,0,.24),
+      0 10px 26px rgba(0,0,0,.30) !important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  :is(.today-summary-grid .today-tile,.course-overview-card.wide-course-row,.study-focus-card,#study-home-cards .study-picker-card),
+  :is(.today-summary-grid .today-tile,.course-overview-card.wide-course-row,.study-focus-card,#study-home-cards .study-picker-card):hover{
+    transform:none !important;
+    transition:none !important;
   }
 }
 </style>
@@ -8514,6 +8624,53 @@ onAuthStateChanged(auth,user=>{
     <div class="tr-dialog-actions">
       <button type="button" class="btn btn-sand" id="time-ring-goal-disable">關閉目標</button>
       <button type="submit" class="btn btn-primary" id="time-ring-goal-save">儲存目標</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="time-ring-guard-dialog" class="local-dialog" aria-labelledby="time-ring-guard-title">
+  <div class="makeup-head">
+    <h2 id="time-ring-guard-title" tabindex="-1">學習時間確認</h2>
+    <button type="button" class="btn popup-close" id="time-ring-guard-close" aria-label="關閉學習時間確認"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <div id="time-ring-guard-confirm-view" class="tr-guard-body">
+    <div class="tr-guard-summary">
+      <div class="tr-guard-subject">
+        <span class="time-ring-subject-dot" id="time-ring-guard-dot"></span>
+        <span class="tr-guard-subject-name" id="time-ring-guard-subject">未分類</span>
+      </div>
+      <div class="tr-guard-elapsed" id="time-ring-guard-elapsed">06:00:00</div>
+      <p class="tr-guard-meta" id="time-ring-guard-desc">本次有效學習時間已超過 6 小時（不含暫停時間）。系統不會自動停止或扣除時間，請確認是否仍在學習。</p>
+    </div>
+    <p id="time-ring-guard-limit-notice" class="tr-guard-notice" hidden></p>
+    <div class="tr-guard-actions">
+      <button type="button" class="btn btn-primary" id="time-ring-guard-continue">繼續學習</button>
+      <button type="button" class="btn btn-sand" id="time-ring-guard-finish-all">結束並保留全部時間</button>
+      <button type="button" class="btn btn-sand" id="time-ring-guard-correct-open">修正學習時間</button>
+    </div>
+  </div>
+  <form id="time-ring-guard-correct-view" class="tr-guard-body" hidden novalidate>
+    <div class="tr-guard-summary">
+      <div class="tr-guard-subject">
+        <span class="time-ring-subject-dot" id="time-ring-guard-c-dot"></span>
+        <span class="tr-guard-subject-name" id="time-ring-guard-c-subject">未分類</span>
+      </div>
+      <p class="tr-guard-meta" id="time-ring-guard-orig">原始有效時間：06:00:00</p>
+    </div>
+    <p id="time-ring-guard-remote-notice" class="tr-guard-notice" role="status" hidden></p>
+    <p class="tr-goal-preview" id="time-ring-guard-target-preview" aria-live="polite">修正為 2 小時 00 分</p>
+    <div class="time-wheel-headers" aria-hidden="true"><span>小時</span><span>分鐘</span></div>
+    <div class="time-wheel-stage" id="time-ring-guard-wheel-stage">
+      <div class="time-wheel-band" aria-hidden="true"></div>
+      <span class="time-wheel-colon" aria-hidden="true">:</span>
+      <div id="time-ring-guard-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="修正小時"></div>
+      <div id="time-ring-guard-min-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="修正分鐘"></div>
+    </div>
+    <div class="tr-guard-breakdown" id="time-ring-guard-breakdown" aria-live="polite"></div>
+    <p id="time-ring-guard-error" class="tr-error" role="alert"></p>
+    <div class="tr-dialog-actions">
+      <button type="button" class="btn btn-sand" id="time-ring-guard-correct-cancel">取消</button>
+      <button type="submit" class="btn btn-primary" id="time-ring-guard-correct-save">確認修正並儲存</button>
     </div>
   </form>
 </dialog>
@@ -11636,7 +11793,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -21645,6 +21802,9 @@ const timeRing=(()=>{
   const MAX_GOAL_MIN=720;
   const SHORT_SESSION_MS=60000;
   const BACKWARD_ANOMALY_MS=60000;
+  const LONG_GUARD_STEP_MS=6*3600*1000;
+  const MAX_CLOUD_SESSION_MS=604800000;
+  const GUARD_ACK_PREFIX='cadenza-time-ring-guard-v1:';
 
   let _clockFn=null;
   const nowMs=()=>_clockFn?Number(_clockFn()):Date.now();
@@ -21760,6 +21920,35 @@ const timeRing=(()=>{
       total+=(e-s);
     }
     return total;
+  }
+
+  // Deterministic chronological prefix trim: preserves earliest real study segments up to targetMs,
+  // truncating only the trailing forgotten tail. Never invents non-existent segments.
+  function trimSegmentsToActiveMs(segments,targetMs,refNow){
+    const safeTarget=Math.max(0,Math.floor(Number(targetMs)||0));
+    const kept=[];
+    let rem=safeTarget;
+    if(Array.isArray(segments)&&rem>0){
+      for(const seg of segments){
+        if(!isObj(seg))continue;
+        const s=Number(seg.startMs);
+        const e=(seg.endMs===null||seg.endMs===undefined)?refNow:Number(seg.endMs);
+        if(!Number.isFinite(s)||!Number.isFinite(e)||e<=s)continue;
+        const dur=e-s;
+        if(dur<=rem){
+          kept.push({startMs:s,endMs:e});
+          rem-=dur;
+        }else{
+          kept.push({startMs:s,endMs:s+rem});
+          rem=0;
+          break;
+        }
+        if(rem<=0)break;
+      }
+    }
+    const activeMs=kept.reduce((sum,sg)=>sum+(sg.endMs-sg.startMs),0);
+    const endedAt=kept.length?kept[kept.length-1].endMs:refNow;
+    return {segments:kept,activeMs,endedAt};
   }
 
   function sanitizeSessions(list){
@@ -22092,6 +22281,7 @@ const timeRing=(()=>{
       syncTicker();
       renderAll();
       notifyListeners();
+      if(typeof syncGuardWithLatestState==='function')syncGuardWithLatestState(true);
     }
   }
 
@@ -22213,11 +22403,16 @@ const timeRing=(()=>{
           if(rRev>state.revision)state.revision=rRev;
           if(remoteAct&&remoteAct.id===op.sessionId){
             const endAt=Math.max(Number(op.payload?.endedAt)||syncNowMs(),Number(remoteAct.updatedAt)||0);
-            const mergedSegs=(remoteAct.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,endAt):s.endMs}));
-            const mergedMs=computeActiveMs(mergedSegs,endAt);
-            const mergedBd=splitSegmentsByLocalDate(mergedSegs,endAt);
+            const rawMerged=(remoteAct.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,endAt):s.endMs}));
+            const rawMs=computeActiveMs(rawMerged,endAt);
+            let mergedSegs=rawMerged,mergedMs=rawMs,mergedEnd=endAt;
+            if(op.payload?.correctedAt&&Number.isFinite(op.payload?.activeMs)&&op.payload.activeMs>0){
+              const trimmed=trimSegmentsToActiveMs(rawMerged,Math.min(op.payload.activeMs,rawMs),endAt);
+              if(trimmed.activeMs>0){mergedSegs=trimmed.segments;mergedMs=trimmed.activeMs;mergedEnd=trimmed.endedAt;}
+            }
+            const mergedBd=splitSegmentsByLocalDate(mergedSegs,mergedEnd);
             op.baseRevision=rRev;
-            op.payload={...op.payload,segments:mergedSegs,activeMs:mergedMs,endedAt:endAt,dailyBreakdown:mergedBd,endDateKey:dateKeyOf(endAt),updatedAt:endAt};
+            op.payload={...op.payload,segments:mergedSegs,activeMs:mergedMs,endedAt:mergedEnd,dailyBreakdown:mergedBd,endDateKey:dateKeyOf(mergedEnd),updatedAt:mergedEnd};
             const localIdx=state.sessions.findIndex(s=>s.id===op.sessionId);
             if(localIdx>=0)state.sessions[localIdx]={...state.sessions[localIdx],...op.payload};
             try{persistDoc(state);}catch{}
@@ -22523,6 +22718,7 @@ const timeRing=(()=>{
     }
     if(cur>act.lastKnownNowMs)act.lastKnownNowMs=cur;
     refreshLiveDisplays();
+    checkLongDurationGuard();
   }
 
   // ── Core State Transitions ─────────────────────────────────────
@@ -22763,9 +22959,111 @@ const timeRing=(()=>{
     return commitFinish({force});
   }
 
+  function finishWithCorrectedDuration(targetMs){
+    if(finishingLock)return {ok:false,reason:'busy'};
+    const act=state.activeSession;
+    if(!act)return {ok:false,reason:'no_session'};
+    const reqMs=Math.floor(Number(targetMs));
+    if(!Number.isFinite(reqMs)||reqMs<=0)return {ok:false,reason:'invalid_duration'};
+    if(reqMs>MAX_CLOUD_SESSION_MS)return {ok:false,reason:'exceeds_cloud_limit'};
+    const now=syncNowMs();
+    const origSegs=(act.segments||[])
+      .map(seg=>({startMs:seg.startMs,endMs:seg.endMs===null?Math.max(seg.startMs,now):seg.endMs}))
+      .filter(seg=>seg.endMs>seg.startMs);
+    const origActiveMs=computeActiveMs(origSegs,now);
+    if(origActiveMs<=0)return {ok:false,reason:'zero_original'};
+    if(reqMs>origActiveMs)return {ok:false,reason:'exceeds_original',origActiveMs};
+    const trimmed=trimSegmentsToActiveMs(origSegs,reqMs,now);
+    if(trimmed.activeMs<=0||!trimmed.segments.length)return {ok:false,reason:'invalid_trim'};
+
+    finishingLock=true;
+    try{
+      const dailyBreakdown=splitSegmentsByLocalDate(trimmed.segments,trimmed.endedAt);
+      const record={
+        id:act.id,
+        owner:state.owner,
+        subjectId:act.subjectId,
+        subjectName:act.subjectName,
+        subjectColor:act.subjectColor,
+        startedAt:act.startedAt,
+        endedAt:trimmed.endedAt,
+        segments:trimmed.segments,
+        activeMs:trimmed.activeMs,
+        pausedMs:act.pausedMs||0,
+        dailyBreakdown,
+        startDateKey:act.startDateKey||dateKeyOf(act.startedAt),
+        endDateKey:dateKeyOf(trimmed.endedAt),
+        tzOffsetMin:act.tzOffsetMin??tzOffsetOf(trimmed.endedAt),
+        timeZone:act.timeZone||timeZoneName(),
+        note:act.note||'',
+        originalActiveMs:origActiveMs,
+        originalSegments:origSegs,
+        correctedAt:now,
+        recordVersion:1,
+        deleted:false,
+        discarded:false,
+        source:'timer',
+        createdAt:act.createdAt||act.startedAt,
+        updatedAt:now
+      };
+      const existing=state.sessions.some(s=>s.id===record.id);
+      const nextSessions=existing?state.sessions:[...state.sessions,record];
+      const nextDoc={
+        ...state,
+        activeSession:null,
+        lastSubjectId:record.subjectId,
+        sessions:nextSessions,
+        updatedAt:now
+      };
+      try{
+        persistDoc(nextDoc);
+      }catch(err){
+        // Preserve BOTH original segments and correction draft for safe retry!
+        act.segments=origSegs;
+        act.status='saving';
+        act.endedAt=now;
+        act.correctionDraft={targetMs:reqMs,origActiveMs,updatedAt:now};
+        act.saveError=err?.name==='QuotaExceededError'
+          ?'本機儲存空間不足，已保留原始計時與修正草稿，請清理空間後重試。'
+          :'本機寫入失敗，已保留原始計時與修正草稿，請稍後重試。';
+        act.updatedAt=now;
+        shortFinishConfirm=false;
+        try{localStorage.setItem(storageKey(state.owner),JSON.stringify(state));}catch{}
+        syncTicker();
+        closeGuardDialog(false,false);
+        renderAll();
+        notifyListeners();
+        toast({type:'error',title:'本機儲存失敗',detail:'已保留原始計時與修正草稿，可稍後安全重試',persist:true,key:'tr-save-error'});
+        return {ok:false,reason:'save_failed',error:err};
+      }
+      state=nextDoc;
+      addClosedSessionId(record.id);
+      shortFinishConfirm=false;
+      const isSignedIn=Boolean(uidOfOwner(owner));
+      if(isSignedIn)enqueueCloudOp('finish',record.id,record);
+      syncTicker();
+      closeGuardDialog(false,false);
+      closeFocusModal(false);
+      renderAll();
+      notifyListeners();
+      toast({
+        type:'success',
+        title:isSignedIn?(isCloudOnline()?'已修正並儲存於本機，正在同步雲端':'已修正並儲存於本機（離線待同步）'):'已修正並儲存學習紀錄（本機）',
+        detail:`${record.subjectName} · ${formatHMS(record.activeMs)}`,
+        key:'tr-saved-'+record.id
+      });
+      return {ok:true,record};
+    }finally{
+      finishingLock=false;
+    }
+  }
+
   function retrySave(){
     const act=state.activeSession;
     if(!act||act.status!=='saving')return {ok:false,reason:'not_saving'};
+    if(act.correctionDraft&&Number.isFinite(act.correctionDraft.targetMs)){
+      return finishWithCorrectedDuration(act.correctionDraft.targetMs);
+    }
     return commitFinish({force:true});
   }
 
@@ -22832,6 +23130,7 @@ const timeRing=(()=>{
     closeSubjectDialog(false);
     closeFocusModal(false);
     closeGoalDialog(false);
+    closeGuardDialog(false,false);
     owner=normalized;
     state=loadDoc(owner);
     shortFinishConfirm=false;
@@ -23020,11 +23319,13 @@ const timeRing=(()=>{
     }else if(status==='running'){
       controlsHtml=`
         <button type="button" class="btn btn-sand" data-tr-focus-action="pause">暫停</button>
-        <button type="button" class="btn btn-primary" data-tr-focus-action="finish">結束</button>`;
+        <button type="button" class="btn btn-primary" data-tr-focus-action="finish">結束</button>
+        ${stats.sessionActiveMs>=LONG_GUARD_STEP_MS?'<button type="button" class="btn btn-sand" data-tr-focus-action="open-correct">修正時間</button>':''}`;
     }else if(status==='paused'){
       controlsHtml=`
         <button type="button" class="btn btn-primary" data-tr-focus-action="resume">繼續</button>
-        <button type="button" class="btn btn-sand" data-tr-focus-action="finish">結束</button>`;
+        <button type="button" class="btn btn-sand" data-tr-focus-action="finish">結束</button>
+        ${stats.sessionActiveMs>=LONG_GUARD_STEP_MS?'<button type="button" class="btn btn-sand" data-tr-focus-action="open-correct">修正時間</button>':''}`;
     }else if(status==='saving'){
       guardHtml=`<div class="tr-focus-guard" role="alert">
         <p class="tr-focus-guard-msg">${esc(act.saveError||'本機寫入失敗，本次學習紀錄已暫留。')}</p>
@@ -23039,6 +23340,7 @@ const timeRing=(()=>{
         <p class="tr-focus-guard-msg">${esc(act.recoveryReason||'計時狀態不一致，請選擇如何處理。')}</p>
         <div class="tr-focus-guard-actions">
           <button type="button" class="btn btn-sand" data-tr-focus-action="discard">捨棄異常狀態</button>
+          ${hasValidTime?'<button type="button" class="btn btn-sand" data-tr-focus-action="open-correct">修正時間</button>':''}
           ${hasValidTime?'<button type="button" class="btn btn-primary" data-tr-focus-action="keep-short">儲存已完成區段</button>':''}
         </div>
       </div>`;
@@ -23194,22 +23496,336 @@ const timeRing=(()=>{
     if(restoreFocus)goalTriggerEl?.focus?.({preventScroll:true});
   }
 
+  // ── V1.9-B.3: Long-duration Guard & Duration Correction Dialog ──
+  const guardDialog=$id('time-ring-guard-dialog');
+  const guardConfirmView=$id('time-ring-guard-confirm-view');
+  const guardCorrectView=$id('time-ring-guard-correct-view');
+  const guardDot=$id('time-ring-guard-dot');
+  const guardSubject=$id('time-ring-guard-subject');
+  const guardElapsed=$id('time-ring-guard-elapsed');
+  const guardDesc=$id('time-ring-guard-desc');
+  const guardLimitNotice=$id('time-ring-guard-limit-notice');
+  const guardCDot=$id('time-ring-guard-c-dot');
+  const guardCSubject=$id('time-ring-guard-c-subject');
+  const guardOrig=$id('time-ring-guard-orig');
+  const guardRemoteNotice=$id('time-ring-guard-remote-notice');
+  const guardTargetPreview=$id('time-ring-guard-target-preview');
+  const guardBreakdown=$id('time-ring-guard-breakdown');
+  const guardError=$id('time-ring-guard-error');
+
+  let guardTriggerEl=null;
+  let guardMode='confirm';
+  let guardSessionId=null;
+  let guardOpenedRevision=0;
+  let guardNeedsReconfirm=false;
+  let guardWheelSyncing=false;
+  let pendingGuardPrompt=false;
+  const promptedStepBySession=new Map();
+
+  function loadGuardAck(own){
+    try{
+      const raw=localStorage.getItem(GUARD_ACK_PREFIX+(own||owner));
+      const parsed=raw?JSON.parse(raw):null;
+      return isObj(parsed)?parsed:{};
+    }catch{return {};}
+  }
+  function saveGuardAck(own,map){
+    try{
+      const entries=Object.entries(map||{}).sort((a,b)=>(Number(b[1]?.at)||0)-(Number(a[1]?.at)||0)).slice(0,20);
+      localStorage.setItem(GUARD_ACK_PREFIX+(own||owner),JSON.stringify(Object.fromEntries(entries)));
+    }catch{}
+  }
+  function getAcknowledgedStep(sid){
+    if(!sid)return 0;
+    const map=loadGuardAck(owner);
+    return Math.max(0,Math.floor(Number(map[sid]?.step)||0));
+  }
+  function acknowledgeGuardStep(sid,step){
+    if(!sid||!Number.isFinite(step)||step<=0)return;
+    const map=loadGuardAck(owner);
+    const prev=Math.max(0,Math.floor(Number(map[sid]?.step)||0));
+    if(step>prev){
+      map[sid]={step:Math.floor(step),at:nowMs()};
+      saveGuardAck(owner,map);
+    }
+    promptedStepBySession.set(sid,Math.max(promptedStepBySession.get(sid)||0,Math.floor(step)));
+  }
+
+  function isSafeToPromptGuard(){
+    if(document.hidden)return false;
+    if(document.documentElement.hasAttribute('data-keyboard-viewport'))return false;
+    if(typeof studyRoom!=='undefined'&&typeof studyRoom.searchBlocked==='function'&&studyRoom.searchBlocked())return false;
+    const examClock=$id('paper-exam-clock');
+    if(examClock&&examClock.getBoundingClientRect().height>0)return false;
+    if(document.querySelector('dialog[open]'))return false;
+    const cb=$id('confirm-backdrop');
+    if(cb&&cb.classList.contains('show'))return false;
+    const md=$id('modal');
+    if(md&&md.style.display!=='none'&&getComputedStyle(md).display!=='none')return false;
+    const ae=document.activeElement;
+    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return false;
+    return true;
+  }
+
+  const guardHourWheel=createPickerWheel($id('time-ring-guard-hour-wheel'),0,168,padTime,{
+    rowHeight:40,padRows:2,onChange(){if(!guardWheelSyncing)updateGuardCorrectionPreview();},onInteract(){if(!guardWheelSyncing)updateGuardCorrectionPreview();}
+  });
+  const guardMinWheel=createPickerWheel($id('time-ring-guard-min-wheel'),0,59,padTime,{
+    rowHeight:40,padRows:2,onChange(){if(!guardWheelSyncing)updateGuardCorrectionPreview();},onInteract(){if(!guardWheelSyncing)updateGuardCorrectionPreview();}
+  });
+
+  function readGuardWheelMs(){
+    const h=Math.max(0,Math.min(168,Number(guardHourWheel.value)||0));
+    const m=Math.max(0,Math.min(59,Number(guardMinWheel.value)||0));
+    return (h*60+m)*60000;
+  }
+
+  function renderGuardConfirm(){
+    const act=state.activeSession;
+    if(!act)return;
+    const refNow=syncNowMs();
+    const activeMs=computeActiveMs(act.segments,refNow);
+    const step=Math.max(1,Math.floor(activeMs/LONG_GUARD_STEP_MS));
+    if(guardDot)guardDot.style.background=act.subjectColor||UNCATEGORIZED.color;
+    if(guardSubject)guardSubject.textContent=act.subjectName||UNCATEGORIZED.name;
+    if(guardElapsed)guardElapsed.textContent=formatHMS(activeMs);
+    if(guardDesc){
+      guardDesc.textContent=`本次有效學習時間已超過 ${step*6} 小時（不含暫停時間）。系統不會自動停止或扣除時間，請確認是否仍在學習。`;
+    }
+    if(guardLimitNotice){
+      if(activeMs>MAX_CLOUD_SESSION_MS){
+        guardLimitNotice.hidden=false;
+        guardLimitNotice.textContent='本次累計時間已超過單筆雲端紀錄上限（7 天 / 168 小時）。建議使用「修正學習時間」裁減至合理時長後儲存，避免雲端同步被拒。';
+      }else{
+        guardLimitNotice.hidden=true;
+        guardLimitNotice.textContent='';
+      }
+    }
+  }
+
+  function updateGuardCorrectionPreview(){
+    const act=state.activeSession;
+    if(!act)return;
+    const refNow=syncNowMs();
+    const origMs=computeActiveMs(act.segments,refNow);
+    const targetMs=readGuardWheelMs();
+    const mins=Math.floor(targetMs/60000);
+    const h=Math.floor(mins/60);
+    const m=mins%60;
+    if(guardTargetPreview)guardTargetPreview.textContent=`修正為 ${h} 小時 ${padTime(m)} 分`;
+    if(guardOrig)guardOrig.textContent=`原始有效時間：${formatHMS(origMs)}（將保留前段實際有效學習區段）`;
+    guardError.textContent='';
+    if(targetMs<=0){
+      guardError.textContent='修正後的有效學習時間必須大於 0 分鐘。';
+    }else if(targetMs>origMs){
+      guardError.textContent=`修正時間不可超過原始有效時間（${formatHMS(origMs)}）。`;
+    }else if(targetMs>MAX_CLOUD_SESSION_MS){
+      guardError.textContent='單筆學習紀錄不可超過 168 小時（7 天）。';
+    }
+    if(guardBreakdown){
+      const clampedMs=Math.min(targetMs,origMs);
+      const trimmed=trimSegmentsToActiveMs(act.segments,clampedMs,refNow);
+      const bd=splitSegmentsByLocalDate(trimmed.segments,trimmed.endedAt);
+      const entries=Object.entries(bd).sort((a,b)=>a[0].localeCompare(b[0]));
+      if(!entries.length){
+        guardBreakdown.innerHTML='<p class="tr-guard-breakdown-title">日期分配預覽</p><div class="tr-guard-breakdown-row"><span>尚無有效區段</span><strong>00:00</strong></div>';
+      }else{
+        guardBreakdown.innerHTML='<p class="tr-guard-breakdown-title">日期分配預覽（依實際有效區段裁減）</p>'+entries.map(([dk,ms])=>`<div class="tr-guard-breakdown-row"><span>${esc(dk)}</span><strong>${esc(formatHM(ms))}</strong></div>`).join('');
+      }
+    }
+  }
+
+  function renderGuardCorrect(resetWheels=false){
+    const act=state.activeSession;
+    if(!act)return;
+    const refNow=syncNowMs();
+    const origMs=computeActiveMs(act.segments,refNow);
+    if(guardCDot)guardCDot.style.background=act.subjectColor||UNCATEGORIZED.color;
+    if(guardCSubject)guardCSubject.textContent=act.subjectName||UNCATEGORIZED.name;
+    if(resetWheels){
+      const defaultMs=Math.min(origMs,MAX_CLOUD_SESSION_MS);
+      const totalMin=Math.max(1,Math.floor(defaultMs/60000));
+      const defH=Math.min(168,Math.floor(totalMin/60));
+      const defM=defH===168?0:(totalMin%60);
+      guardWheelSyncing=true;
+      guardHourWheel.showSelection(true);
+      guardMinWheel.showSelection(true);
+      guardHourWheel.set(defH,true);
+      guardMinWheel.set(defM,true);
+      guardWheelSyncing=false;
+    }
+    updateGuardCorrectionPreview();
+  }
+
+  function setGuardMode(mode,resetWheels=false){
+    guardMode=mode==='correct'?'correct':'confirm';
+    if(guardConfirmView)guardConfirmView.hidden=(guardMode!=='confirm');
+    if(guardCorrectView)guardCorrectView.hidden=(guardMode!=='correct');
+    if(guardMode==='confirm'){
+      guardRemoteNotice.hidden=true;
+      guardNeedsReconfirm=false;
+      renderGuardConfirm();
+      $id('time-ring-guard-continue')?.focus({preventScroll:true});
+    }else{
+      renderGuardCorrect(resetWheels);
+      $id('time-ring-guard-hour-wheel')?.focus({preventScroll:true});
+    }
+  }
+
+  function openGuardDialog({mode='confirm',trigger=null}={}){
+    const act=state.activeSession;
+    if(!act||!guardDialog)return {ok:false,reason:'no_session'};
+    if(trigger)guardTriggerEl=trigger;
+    guardSessionId=act.id;
+    guardOpenedRevision=Number(state.revision)||0;
+    guardNeedsReconfirm=false;
+    pendingGuardPrompt=false;
+    if(guardRemoteNotice){guardRemoteNotice.hidden=true;guardRemoteNotice.textContent='';}
+    const refNow=syncNowMs();
+    const step=Math.floor(computeActiveMs(act.segments,refNow)/LONG_GUARD_STEP_MS);
+    if(step>=1)promptedStepBySession.set(act.id,Math.max(promptedStepBySession.get(act.id)||0,step));
+    if(!guardDialog.open){
+      showAppDialog(guardDialog,()=>closeGuardDialog(true,true));
+    }
+    setGuardMode(mode,mode==='correct');
+    return {ok:true,mode:guardMode};
+  }
+
+  function closeGuardDialog(acknowledge=true,restoreFocus=true){
+    if(acknowledge&&state.activeSession&&state.activeSession.id===guardSessionId){
+      const step=Math.floor(computeActiveMs(state.activeSession.segments,syncNowMs())/LONG_GUARD_STEP_MS);
+      if(step>=1)acknowledgeGuardStep(state.activeSession.id,step);
+    }
+    guardNeedsReconfirm=false;
+    if(!guardDialog?.open)return;
+    guardDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)guardTriggerEl?.focus?.({preventScroll:true});
+  }
+
+  function syncGuardWithLatestState(fromRemote=false){
+    if(!guardDialog?.open)return;
+    const act=state.activeSession;
+    if(!act||act.id!==guardSessionId){
+      closeGuardDialog(false,false);
+      if(fromRemote){
+        toast({type:'info',title:'此計時已由其他裝置結束或變更',detail:'已關閉過期提醒，未覆蓋遠端紀錄',key:'tr-guard-stale-close'});
+      }
+      return;
+    }
+    const curRev=Number(state.revision)||0;
+    if(guardMode==='correct'&&curRev!==guardOpenedRevision){
+      guardOpenedRevision=curRev;
+      guardNeedsReconfirm=true;
+      if(guardRemoteNotice){
+        guardRemoteNotice.hidden=false;
+        guardRemoteNotice.textContent='偵測到其他裝置更新了計時狀態，已刷新原始有效時間，請重新確認後再儲存。';
+      }
+      renderGuardCorrect(false);
+    }else if(guardMode==='confirm'){
+      renderGuardConfirm();
+    }
+  }
+
+  function checkLongDurationGuard({force=false}={}){
+    const act=state.activeSession;
+    if(!act||(act.status!=='running'&&act.status!=='recovery')){
+      pendingGuardPrompt=false;
+      return {triggered:false,reason:'inactive'};
+    }
+    const refNow=syncNowMs();
+    const activeMs=computeActiveMs(act.segments,refNow);
+    const step=Math.floor(activeMs/LONG_GUARD_STEP_MS);
+    if(step<1)return {triggered:false,reason:'below_threshold',activeMs};
+    const ackStep=getAcknowledgedStep(act.id);
+    const memStep=promptedStepBySession.get(act.id)||0;
+    if(!force&&(step<=ackStep||step<=memStep)){
+      return {triggered:false,reason:'already_acknowledged',step,ackStep};
+    }
+    if(guardDialog?.open)return {triggered:false,reason:'already_open'};
+    if(!isSafeToPromptGuard()){
+      pendingGuardPrompt=true;
+      return {triggered:false,reason:'deferred_unsafe_context',step};
+    }
+    openGuardDialog({mode:'confirm'});
+    return {triggered:true,step,activeMs};
+  }
+
+  function getGuardState(){
+    const act=state.activeSession;
+    const activeMs=act?computeActiveMs(act.segments,syncNowMs()):0;
+    return {
+      open:Boolean(guardDialog?.open),
+      mode:guardMode,
+      sessionId:guardSessionId,
+      pendingGuardPrompt,
+      needsReconfirm:guardNeedsReconfirm,
+      currentStep:Math.floor(activeMs/LONG_GUARD_STEP_MS),
+      acknowledgedStep:act?getAcknowledgedStep(act.id):0,
+      activeMs
+    };
+  }
+
   const tickListeners=new Set();
   function refreshLiveDisplays(){
     renderToday(false);
     if(focusDialog?.open)renderFocusModal(false);
+    if(guardDialog?.open&&guardMode==='confirm')renderGuardConfirm();
     for(const fn of tickListeners){try{fn();}catch{}}
   }
 
   function renderAll(){
     renderToday(true);
     if(focusDialog?.open)renderFocusModal(true);
+    if(guardDialog?.open)syncGuardWithLatestState(false);
   }
 
   // ── Event Bindings ─────────────────────────────────────────────
   bindWideDialog(subjectDialog,()=>closeSubjectDialog(true));
   bindWideDialog(focusDialog,()=>closeFocusModal(true));
   bindWideDialog(goalDialog,()=>closeGoalDialog(true));
+  if(guardDialog)bindWideDialog(guardDialog,()=>closeGuardDialog(true,true));
+
+  $id('time-ring-guard-close')?.addEventListener('click',()=>closeGuardDialog(true,true));
+  $id('time-ring-guard-continue')?.addEventListener('click',()=>closeGuardDialog(true,true));
+  $id('time-ring-guard-finish-all')?.addEventListener('click',()=>{
+    const act=state.activeSession;
+    if(!act||act.id!==guardSessionId){closeGuardDialog(false,true);return;}
+    const activeMs=computeActiveMs(act.segments,syncNowMs());
+    if(activeMs>MAX_CLOUD_SESSION_MS){
+      setGuardMode('correct',true);
+      guardError.textContent='累計時間超過 7 天雲端上限，請先修正至合理時長後再儲存。';
+      return;
+    }
+    closeGuardDialog(false,false);
+    finishSession({force:true});
+  });
+  $id('time-ring-guard-correct-open')?.addEventListener('click',()=>setGuardMode('correct',true));
+  $id('time-ring-guard-correct-cancel')?.addEventListener('click',()=>closeGuardDialog(true,true));
+  $id('time-ring-guard-correct-view')?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const act=state.activeSession;
+    if(!act||act.id!==guardSessionId){
+      closeGuardDialog(false,true);
+      toast({type:'info',title:'此計時已結束或變更',key:'tr-guard-expired'});
+      return;
+    }
+    if(guardNeedsReconfirm){
+      guardNeedsReconfirm=false;
+      if(guardRemoteNotice){
+        guardRemoteNotice.hidden=false;
+        guardRemoteNotice.textContent='已確認最新遠端狀態；請再次點擊「確認修正並儲存」完成紀錄。';
+      }
+      return;
+    }
+    const targetMs=readGuardWheelMs();
+    const res=finishWithCorrectedDuration(targetMs);
+    if(!res.ok){
+      if(res.reason==='invalid_duration')guardError.textContent='修正後的有效學習時間必須大於 0 分鐘。';
+      else if(res.reason==='exceeds_original')guardError.textContent=`修正時間不可超過原始有效時間（${formatHMS(res.origActiveMs||0)}）。`;
+      else if(res.reason==='exceeds_cloud_limit')guardError.textContent='單筆學習紀錄不可超過 168 小時（7 天）。';
+    }
+  });
 
   $id('time-ring-subject-close').addEventListener('click',()=>closeSubjectDialog(true));
   $id('time-ring-subject-cancel').addEventListener('click',()=>closeSubjectDialog(true));
@@ -23234,6 +23850,10 @@ const timeRing=(()=>{
     else if(act==='keep-short')commitFinish({force:true});
     else if(act==='discard')discardActiveSession();
     else if(act==='retry-save')retrySave();
+    else if(act==='open-correct'){
+      closeFocusModal(false);
+      openGuardDialog({mode:'correct',trigger:focusTriggerEl});
+    }
     else if(act==='open-subject'){
       closeFocusModal(false);
       openSubjectDialog(focusTriggerEl);
@@ -23309,10 +23929,15 @@ const timeRing=(()=>{
     }
     syncTicker();
     renderAll();
+    checkLongDurationGuard();
   }
   document.addEventListener('visibilitychange',handleVisibilityResume);
   window.addEventListener('focus',handleVisibilityResume);
   window.addEventListener('pageshow',handleVisibilityResume);
+  // Check deferred guard prompt after another dialog closes safely
+  document.addEventListener('close',()=>{
+    if(pendingGuardPrompt)setTimeout(()=>checkLongDurationGuard(),60);
+  },true);
   window.addEventListener('pagehide',()=>{
     stopTicker();
     if(state.activeSession){try{persistDoc(state);}catch{}}
@@ -23340,6 +23965,7 @@ const timeRing=(()=>{
 
   syncTicker();
   if(uidOfOwner(owner))startCloudSync();
+  setTimeout(()=>checkLongDurationGuard(),250);
 
   function getSummary(){
     const stats=getTodayStats();
@@ -23381,10 +24007,12 @@ const timeRing=(()=>{
     getTodayStats,
     getSubjectCatalog,
     splitSegmentsByLocalDate,
+    trimSegmentsToActiveMs,
     startSession,
     pauseSession,
     resumeSession,
     finishSession,
+    finishWithCorrectedDuration,
     retrySave,
     discardActiveSession,
     setDailyGoal,
@@ -23396,6 +24024,10 @@ const timeRing=(()=>{
     openFocusModal,
     closeFocusModal,
     openGoalDialog,
+    openGuardDialog,
+    closeGuardDialog,
+    checkLongDurationGuard,
+    getGuardState,
     subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
     onTick(fn){tickListeners.add(fn);return()=>tickListeners.delete(fn);},
     // QA-only controllable clock hook (never exposed in UI)

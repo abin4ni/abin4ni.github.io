@@ -1170,3 +1170,34 @@
   - 補上 ChatGPT 審查 3.1–3.5 全數修正：`discard` 同交易永久 tombstone、`finish` `stale_finish_revision` 保護、Rules `existsAfter()`＋缺鍵防禦＋`startDateKey`/`endDateKey` 校驗與重疊去重。
 - **B.2-R 視覺缺口補查**：以實際開啟 `#day-edit-dialog` 與桌面課程頁實測 `#day-edit-form .btn-primary`（「儲存」，`56×44`）與 `#wide-add-open`（「＋新增課程」，`98×44`），皆為 `border-radius: 999px`（Full Radius），零正式 CSS 修改。
 - **手動部署順序與停止狀態**：因新版 `discard` 寫入 tombstone 與舊規則具雙向依賴，手動部署順序為「備份線上 Rules → 部署新版前端（`v44`）→ 於 Firebase Console 發布新版 `firestore.rules` → 雙實機冒煙驗證」（詳見 `report.md` §4）。本輪停止，未自動 Commit／Push／Deploy／發布 Rules，未進入 V1.9-B.3 或 V1.9-C。
+
+## Cadenza V1.9-B.3 — Session Recovery & Long-duration Guard
+
+- **長時間計時提醒、異常時間修正與背景復原（`index.html`、`sw.js` `v44 → v45`，未改動 `firestore.rules`）**：
+  - 於單一 `window.cadenzaTimeRing` 引擎整合 6 小時有效時間門檻（不含暫停、每 `+6h` 進階一階、不自動停止或扣時），由時間戳記於前景與 `visibilitychange`／`focus`／`pageshow` 重算，提醒確認持久化於裝置本機 `cadenza-time-ring-guard-v1:<owner>`（零新增高頻雲端寫入），並避讓限時模擬考、開啟中彈窗與輸入中表單。
+  - 新增 V1.4.3 真實霧面玻璃彈窗 `#time-ring-guard-dialog`（「學習時間確認」，`24px` 圓角、巢狀 `12px` 預覽卡、Full Radius 按鈕）：提供「繼續學習」、「結束並保留全部時間」、「修正學習時間」與右上角 `×`（關閉不停止計時）；修正模式重用 `createPickerWheel` 與前段裁減 `trimSegmentsToActiveMs`，提供跨午夜日期分配預覽、拒絕 `<= 0` 或超時輸入、保留 `originalActiveMs`/`originalSegments`、支援本機寫入失敗 `correctionDraft` 重試、遠端變更二次確認與超 7 天上限安全引導。
+- **真實 Firestore Emulator 與可控時鐘 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.3`）**：
+  - **真實 Emulator 8 / 8 PASS**：完成四象限部署相容性矩陣（`0f19409` 舊規則 vs 現行新規則），證實新版前端＋舊規則下 `start`／`finish`（含 B.3 欄位）相容、僅 `discard` tombstone 暫存等待新規則，確認必須「先部署前端（`v45`）→ 再發布新版 `firestore.rules`」；同時通過跨午夜修正提交、遠端已結束不復活、`stale_finish_revision` 重裁與超 7 天規則阻擋後裁減提交。
+  - **隔離 Chrome 驗收 PASS**：通過 6h／暫停排除／繼續維持計時／重整防重彈／12h 再彈、跨午夜修正與 `QuotaExceededError` 重試、避讓安全與零水平溢出（0 JS／Console 錯誤）；6 格 `contact-sheet.png`、`results.json`、`emulator.log`、`v1.9-b.3.diff` 與 `report.md` 已交付並同步更新 `DESIGN.md`。
+- **待實機與停止狀態**：正式 Firebase 手動發布（`v45` 前端 → 新版 Rules）後之雙實機同步、Safari 鎖屏喚醒與 PWA `v44 → v45` 更新待實機複驗；本輪停止，未進入 V1.9-C，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2-R.1-A — Card Elevation Refinement
+
+- **Apple-inspired 獨立卡片 Hover 抬升（`index.html` 純 CSS、`sw.js` `v45 → v46`，完整保留未提交之 B.3 修改）**：
+  - 於既有 DS-001 Elevation System 延伸 `--card-hover-lift: -2px`、`--card-hover-duration: 220ms`、`--card-hover-ease: ease-out`、`--border-l2-hover` 與 `--shadow-raised-hover`（深淺色獨立調校）。
+  - 嚴格僅套用於可點擊獨立卡片（今日摘要卡 `.today-tile`、我的課程卡 `.course-overview-card.wide-course-row`、學習室入口卡 `.study-focus-card` 與 `#study-home-cards .study-picker-card`），限 `@media (hover:hover) and (pointer:fine)` 觸發，移除舊版 `:hover` 反灰並維持原 L2 表面；內部清單列與固定工作面板（月曆、Day Panel）零抬升；完整遵循 `prefers-reduced-motion`。
+- **隔離 Chrome 前後對照驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R.1-A`）**：
+  - 深淺色實測全部可點擊獨立卡片皆精準抬升 `-2px`、背景材質 100% 維持、多層陰影與邊框升階、`0.22s ease-out`、圓角維持 `24px`；內部列與固定面板靜止；Reduced Motion 停用位移；`1440 / 820 / 390px` 零水平溢出、0 JS／Console 錯誤。
+  - 交付 `report.md`、`results.json` 與 6 格 Before / After `contact-sheet.png`，已同步更新 `DESIGN.md`。
+- **待實機與停止狀態**：iPhone／iPad Safari 實機觸控無 Hover 殘留與 PWA `v45 → v46` 更新待實機複驗；本輪停止等待使用者確認視覺效果，不提前進入 R.1-B，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2-R.1-B — Nested Card Geometry & Scale Hover Refinement
+
+- **中心放大 Hover（`scale(1.02)`）、Soft Inset（方案 B）與 Usage Meters 底板精修（`index.html` 純 CSS、`sw.js` `v46 → v47`，完整保留未提交之 B.3 修改）**：
+  - 將 R.1-A 獨立卡片 Hover 由 `translateY(-2px)` 改為 `--card-hover-scale: 1.02`、`transform-origin: center center`、`220ms ease-out`＋局部 `z-index: 2`（零位移、中心不動、保留 `--shadow-raised-hover` 與原 L2 表面），限 `@media (hover:hover) and (pointer:fine)` 並遵循 `prefers-reduced-motion`。
+  - 當日課程（`#panel-r .day-course-list`）與提醒事項（`#panel-r #day-course-memos:has(.memo-card)`）改採方案 B Soft Inset：移除完整內部描邊（`border: 0`），改用接近外卡明度之 `--soft-inset-surface`（深色 `#25282C`、淺色 `#F3F5F7`），保留 `12px` 群組圓角、`8px` 同心內容列、色點齊平（`0px`）與 `1180×820` 窄側欄容器自適應。
+  - 查明 Usage Meters 灰色底板來源為 `.usage-meter-toggle:hover { background: var(--sunken); }`（已完成／剩餘堂數切換按鈕），保留預設透明與切換圖示 `⇅`，將 Hover 收斂為限精準指標之極淡 `--row-hover-bg`（`8px` 圓角），完整保留點擊切換與外部卡片事件隔離。
+- **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R.1-B`）**：
+  - `ALL PASS = true`：今日摘要／課程／學習室卡皆實測 `matrix(1.02, 0, 0, 1.02, 0, 0)`、`centerDriftPx <= 0.6px`、原背景不變、陰影與邊框升階；深／淺 Soft Inset 無描邊無外影且色點齊平；Usage Meters 點擊切換 `0/12堂完成 ↔ 12堂未完成` 正常；內部列／固定面板／Reduced Motion 零縮放；`320 / 390 / 820 / 1180 / 1440px` 五視口零水平溢出、0 JS／Console 錯誤。
+  - 交付 `report.md`、`results.json`、6 格 Before / After `contact-sheet.png` 與 `v1.9-b.2-r.1-b.diff`，已同步收錄至 `DESIGN.md`。
+- **待實機與停止狀態**：iPhone／iPad Safari 實機觸控與 PWA `v46 → v47` 更新待實機複驗；本輪停止，等待使用者與 ChatGPT 驗收，不提前進入 R.1-C，未自動 Commit／Push／Deploy／發布 Rules。

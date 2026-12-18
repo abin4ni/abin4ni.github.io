@@ -368,6 +368,21 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **輕量群組清單與同色系互動態（當日課程與提醒事項共用）**：外層 Day Panel 採 `24px` L2 表面，內部課程與提醒事項統一採 `12px` 內嵌群組（`--group-surface`、低對比細框、零外部陰影）＋透明內容列（`8px` 同心圓角、相鄰細分隔線、末項無分隔線），兩區科目色點垂直齊平（`0px` 差，提醒事項不加假勾選鈕）；互動態統一使用 `--row-hover-bg`／`--row-active-bg`（淺色微量加深、深色微量提亮，`:hover` 限 `@media (hover:hover) and (pointer:fine)` 防觸控殘留，零位移動畫，保留 `:focus-visible`）。
 - **窄側欄容器自適應（`@container day-list (max-width: 280px)`）**：不加寬側欄、不壓縮月曆；當課程清單可用寬度 `<= 280px`（如 iPad 橫向 `1180×820` 之 `253px` 側欄），編輯與刪除鈕自動移至內容列下方靠右對齊，上方完整保留科目名稱自然換行與不折行時間區間（`white-space: nowrap`）。
 
+### V1.9-B.3 Session Recovery & Long-duration Guard（長時間計時提醒與異常修正）
+
+- **學習時間確認彈窗（`#time-ring-guard-dialog`）**：採 V1.4.3 真實霧面玻璃（`data-course-glass`＋`data-app-dialog`、`24px` 圓角、巢狀 `12px` 摘要與日期分配預覽卡、`8/16/32px` 比例間距、全數單行按鈕維持 Full Radius `999px`），不新增品牌色。
+- **6 小時有效門檻與防騷擾**：僅計算有效學習區段（不含暫停時間），每增加 6 小時提示一次，不強制停止或扣除時間；提醒確認採裝置本機持久化（`cadenza-time-ring-guard-v1:<owner>`）零額外雲端寫入，並避讓限時模擬考、開啟中彈窗與編輯中表單。
+- **跨午夜前段裁減策略**：異常時間修正重用 `createPickerWheel`，採時間順序前段保留（`trimSegmentsToActiveMs`）裁減忘記關計時的尾端，不憑空新增區段、不將跨日時間歸入今日，即時顯示日期分配預覽，並保留 `originalActiveMs`／`originalSegments` 供追溯與 `saving` 失敗安全重試。
+
+### V1.9-B.2-R.1-A / R.1-B Card Scale Hover & Soft Inset Standard（長期設計規範）
+
+- **三類元件互動分層與中心放大 Hover（`scale(1.02)`）**：
+  - **可點擊獨立卡片**（`.today-summary-grid .today-tile`、`.course-overview-card.wide-course-row`、`.study-focus-card`、`#study-home-cards .study-picker-card`）：採 `transform-origin: center center`，僅於 `@media (hover:hover) and (pointer:fine)` 啟用 `transform: scale(1.02)`（不使用 `translateY`）＋局部 `z-index: 2`＋柔和多層陰影升階（`--shadow-raised-hover`）＋微幅邊框提亮（`--border-l2-hover`），過渡 `220ms ease-out`，移除灰色覆蓋並維持原始 L2 表面與 `24px` 圓角；父層網格維持 `overflow: visible` 防陰影裁切。
+  - **內部內容列**（當日課程、提醒事項、任務列、選單、搜尋列與 `.usage-meter-toggle`）：維持零縮放、零位移、零外影，僅於精準滑鼠 Hover 採極淡同色系 `--row-hover-bg`（`8px` 圓角）。
+  - **固定工作面板**（月曆主面板、Day Panel、表單與 Modal）：維持靜止穩定不浮動。
+- **Soft Inset 柔和內嵌群組（方案 B）**：`24px` 外層 Day Panel 內之當日課程（`.day-course-list`）與提醒事項（`#day-course-memos:has(.memo-card)`）採無完整描邊（`border: 0`）、零外影與接近外卡明度之 `--soft-inset-surface`（深色 `#25282C`、淺色 `#F3F5F7`），消除卡中卡描邊衝突；群組採協調之 `12px` 圓角，內部 `4px` 內縮之互動列維持同心 `8px` 圓角與色點垂直齊平。
+- **無障礙與觸控保護**：遵循 `@media (prefers-reduced-motion:reduce)` 停用縮放與過渡；觸控裝置不套用 Hover 縮放防殘留。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
