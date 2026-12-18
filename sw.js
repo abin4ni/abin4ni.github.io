@@ -1,10 +1,10 @@
-// ── Cadenza Service Worker v36 ──────────────────────────────────
+// ── Cadenza Service Worker v37 ──────────────────────────────────
 // HTML 先向網路重新驗證，離線時才讀取頁面快取。介面發版時一併更新快取版本。
 //        同源靜態資源 → cache-first（加速載入）
 //        Firebase / Google → 直接穿透
 // 全部使用相對路徑，放在 GitHub Pages 子路徑（/repo-name/）也能正常運作
 
-const CACHE_NAME  = 'course-tracker-v36';
+const CACHE_NAME  = 'course-tracker-v37';
 const APP_ROOT = new URL('./', self.location.href);
 const APP_INDEX = new URL('index.html', APP_ROOT);
 const STATIC_EXTS = ['.js', '.css', '.png', '.jpg', '.svg', '.ico', '.woff2', '.json'];
@@ -22,17 +22,13 @@ self.addEventListener('install', event => {
   })());
 });
 
-// ── Activate：清除舊快取並接管；只有「升級」時才通知頁面 ──────────────
+// ── Activate：清除舊快取並接管；由 controllerchange 驅動頁面更新 ─────────
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     const old = keys.filter(key => /^course-tracker-v\d+$/.test(key) && key !== CACHE_NAME);
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
-    if (old.length) {
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach(c => c.postMessage({ type: 'SW_UPDATED' }));
-    }
   })());
 });
 

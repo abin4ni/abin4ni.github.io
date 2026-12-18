@@ -1072,3 +1072,9 @@
   4. **Command Palette（Compact Frosted Search）**：正式接入 V1.4.3 霧面玻璃並採 `height: fit-content` 使空搜尋依預設 4 項單行快捷操作自然收縮（`390×844` 僅 `327.5px`），其餘 6 項收納於「所有操作（另有 6 項）」展開／收合並保護 `aria-activedescendant`，手機上限 `75dvh` 與軟鍵盤避讓，完整保留 10 項直接搜尋與 V1.8-C.2／C.3 防護。
 - **隔離 Chrome 驗收（`320 / 390 / 820 / 1180 / 1440px` 深淺色）**：五種視口編輯課堂左右緣差皆 `0.00px`、當日課程三條對齊線差皆 `0.00px`、彈窗與頁面零水平溢出、真實玻璃透色像素實測通過（`ΔR = +25.1`、`ΔB = +21.1`）、時間設定（`00:00`／`23:59`／未定／獨立清除結束／無效阻擋／鍵盤）與 Command Palette（4↔10 切換／搜尋／IME／模擬軟鍵盤／`Ctrl+K`）全數通過、零 JS 例外與 Console Error。報告、`results.json` 與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-R.1`。
 - **待驗與停止狀態**：真實 iPhone／iPad／Mac Safari 實機（原生日期選擇器、實機軟鍵盤、`-webkit-backdrop-filter` 顯色與滾輪觸控慣性）及正式 Firebase 待實機確認；本輪停止，未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.8-R.2 — Form Spacing & PWA Update Fix
+
+- **編輯課堂與改期表單間距統一（`index.html`）**：移除受 `#day-edit-conflicts` 中斷之 `.day-edit-field + .day-edit-field` 相鄰 `margin-top`，改由 `#day-edit-form` 與 `#reschedule-form` 單一網格統一節奏：標籤→欄位 `8px`（`var(--sp-2)`，補齊 `label:has(+ .date-field)`）、相鄰欄位群組 `16px`（`var(--sp-4)`）、獨立區塊「對應章節（選填）」與底部操作列 `24px`（`var(--sp-6)`）、空錯誤訊息 `:empty { display: none; }`。隔離 Chrome 五種視口（`320 / 390 / 820 / 1180 / 1440px`）實測全數吻合 `8 / 16 / 24px`、欄位左右緣差 `0.00px`、零水平溢出。
+- **PWA 更新提示重複出現根因修正（`sw.js` `v36` → `v37`、`index.html`）**：定位根因為 `sw.js` `activate` 在 `caches.delete()`＋`clients.claim()` 後仍廣播 `SW_UPDATED` 且 `index.html` 無條件呼叫 `showUpdateBanner()`，在頁面重整競態下使新版頁面重複彈出更新提示。已移除冗餘 `SW_UPDATED` 廣播，改以標準 `waiting`＋`controllerchange` 搭配 `WeakSet` 防重複綁定、`swReloading` 單次重載鎖定、舊訊息保守檢查 `_swReg?.waiting` 及 6 秒逾時重試保護；隔離 Chrome 真實版本切換（`v36 → v37 → v38`）驗證單次重載、舊快取清理、重載後不重複提示、離線快取與 `localStorage` 100% 保留、未來 `v38` 仍可正常通知、零 JS 例外。
+- **交付與待驗**：報告、`results.json` 與局部 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-R.2`；iPad／iPhone Safari 實機 PWA 更新流程與表單視覺待實機複驗；本輪停止，未自動 Commit／Push／Deploy／Release。

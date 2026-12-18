@@ -3303,22 +3303,35 @@ body:has(#lesson-time-dialog[open]) #phone-course-dialog[data-calendar-schedule]
 #panel-r .day-lesson-time{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap;}
 #panel-r .day-lesson-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;}
 #panel-r .day-lesson-actions .act-btn{font-weight:500;color:var(--text-2);}
-#day-edit-study-link{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-2);min-inline-size:0;margin:0;padding:0;border:0;}
-#day-edit-study-link legend{display:block;margin:0 0 var(--sp-2);padding:0;font-weight:600;}
+#day-edit-study-link{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-inline-size:0;margin:var(--sp-2) 0 0;padding:0;border:0;}
+#day-edit-study-link legend{display:block;margin:0 0 var(--sp-3);padding:0;font-weight:600;}
 #panel-r .day-completed{border-top:1px solid var(--border-lt);}
 #panel-r .day-completed > summary{cursor:pointer;align-content:center;min-height:44px;font-size:14px;font-weight:600;color:var(--text-2);}
 #panel-r .day-completed-list .day-lesson{border-top:1px solid var(--border-lt);}
 
 #day-edit-panel [hidden]{display:none!important;}
-#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;}
+#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--sp-4);}
 #day-edit-panel h2{margin:0;font-size:1.25rem;overflow-wrap:anywhere;outline:none;}
-#day-edit-form{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;}
-#day-edit-form .day-edit-field{min-width:0;max-width:100%;}
-#day-edit-form input,#day-edit-panel #lesson-time-input,#day-edit-time-trigger{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;}
+#day-edit-form{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-width:0;max-width:100%;}
+#day-edit-form .day-edit-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);min-width:0;max-width:100%;margin:0;}
+#day-edit-form #day-edit-study-link{row-gap:var(--sp-4);margin-top:var(--sp-2);}
+#day-edit-form .day-edit-field>label,#day-edit-form .study-field>span{margin:0;color:var(--text-2);font-size:var(--ui-label);font-weight:var(--ui-medium);line-height:var(--ui-section-leading);}
+#day-edit-form .study-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);margin:0;}
+#day-edit-form .schedule-time-error{margin:0;}
+#day-edit-form .schedule-time-error:empty{display:none;}
+#day-edit-form input,#day-edit-panel #lesson-time-input,#day-edit-time-trigger{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;}
 #day-edit-form :is(input,select,textarea,.schedule-time-trigger){border:1px solid var(--border-lt);}
-#day-edit-form .day-edit-field+.day-edit-field{margin-top:16px;}
 #day-edit-form input[type=date]{min-width:0;}
+#day-edit-form .dialog-actions{margin-top:var(--sp-2);}
 #day-edit-dialog :is(.popup-close):focus:not(:focus-visible){outline:none;box-shadow:none;}
+#reschedule-form{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-width:0;max-width:100%;}
+#reschedule-form .makeup-head{margin:0;}
+#reschedule-form .reschedule-field,#reschedule-form .schedule-time-picker{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);margin:0;min-width:0;}
+#reschedule-form .reschedule-field>label,#reschedule-form .schedule-time-picker>label{margin:0;color:var(--text-2);font-size:var(--ui-label);font-weight:var(--ui-medium);line-height:var(--ui-section-leading);}
+#reschedule-form input[type="date"],#reschedule-form input[type="text"],#reschedule-form .schedule-time-trigger{margin:0;}
+#reschedule-form :is(#reschedule-original,#reschedule-message){margin:0;}
+#reschedule-form :is(#reschedule-original,#reschedule-message):empty{display:none;}
+#reschedule-form .dialog-actions{margin-top:var(--sp-2);}
 #wide-day[data-stage=edit] #panel-r > :not(#day-edit-panel){display:none;}
 
 #wide-memo-area{margin-top:24px;border-top:1px solid var(--border-lt);padding:16px 0;}
@@ -3445,9 +3458,7 @@ body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-clo
 .memo-card:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 /* 手機巡查修正：編輯時間彈窗、彈窗層級、課程卡色點對齊（只改樣式） */
 .local-dialog{padding:clamp(20px,3vw,24px);}
-#day-edit-panel .day-edit-head{margin-bottom:16px;}
-#day-edit-form .day-edit-field+.day-edit-field{margin-top:16px;}
-#day-edit-form .dialog-actions{margin-top:24px;}
+#day-edit-panel .day-edit-head{margin-bottom:var(--sp-4);}
 /* 任何彈窗開啟時，背景的日期詳情 × 暫時隱藏；寬版的日期詳情本身就是彈窗，不受影響 */
 body:has(dialog[open]:not(#wide-day)) #day-panel-close{visibility:hidden;}
 /* iOS Safari 的日期欄預設置中，改為靠左，與時間欄一致 */
@@ -4607,10 +4618,10 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
 :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger):is([aria-invalid=true],:user-invalid){--field-focus-stroke:var(--danger-c);border-color:var(--danger-c);}
 :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger)[readonly]{background-color:var(--card-2);color:var(--text-2);}
 :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger):disabled{background-color:var(--sunken);color:var(--text-3);-webkit-text-fill-color:currentColor;opacity:1;cursor:not-allowed;}
-:is(.form-label,.study-field,.lesson-time-field legend,label:has(+ :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger))){
+:is(.form-label,.study-field,.lesson-time-field legend,label:has(+ :is(.date-field,input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger))){
   color:var(--text-2);font-size:var(--ui-label);font-weight:var(--ui-medium);line-height:var(--ui-section-leading);letter-spacing:normal;
 }
-:is(.form-label,.lesson-time-field legend,label:has(+ :is(input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger))){display:block;margin-block-end:var(--field-label-gap);}
+:is(.form-label,.lesson-time-field legend,label:has(+ :is(.date-field,input:not([type]),input:is([type=text],[type=search],[type=number],[type=date],[type=time],[type=email],[type=password],[type=url],[type=tel]),select,textarea,.schedule-time-trigger))){display:block;margin-block-end:var(--field-label-gap);}
 .lesson-range-row .form-label{margin:0;}
 #quick-input{padding-inline-end:36px;}
 #paper-query-clear[hidden],#study-paper-form button[hidden]{display:none;}
@@ -7565,10 +7576,12 @@ onAuthStateChanged(auth,user=>{
   <form id="reschedule-form" novalidate onsubmit="submitLessonReschedule(event)">
     <div class="makeup-head"><h2 id="reschedule-title">改期</h2><button type="button" class="btn popup-close" aria-label="取消改期" onclick="closeLessonReschedule()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
     <p id="reschedule-original"></p>
-    <label for="reschedule-date">新日期</label>
-    <div class="date-field">
-      <input type="date" id="reschedule-date" required aria-describedby="reschedule-message"/>
-      <svg class="date-field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    <div class="reschedule-field">
+      <label for="reschedule-date">新日期</label>
+      <div class="date-field">
+        <input type="date" id="reschedule-date" required aria-describedby="reschedule-message"/>
+        <svg class="date-field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
     </div>
     <div id="reschedule-time-slot"></div>
     <p class="course-plan-message is-error" id="reschedule-message" role="alert"></p>
@@ -7771,10 +7784,16 @@ onAuthStateChanged(auth,user=>{
 let _swReg = null;
 let lastWorkerCheck = -Infinity;
 let reloadAfterWorkerChange = false;
+let swReloading = false;
+let swUpdateTimeout = 0;
+
+function hideUpdateBanner() {
+  document.getElementById('update-banner')?.remove();
+}
 
 function checkServiceWorkerUpdate() {
-  if (!_swReg || !navigator.onLine) return;
-  if (_swReg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+  if (!_swReg || !navigator.onLine || swReloading) return;
+  if (_swReg.waiting && navigator.serviceWorker.controller) showUpdateBanner(false);
   if (performance.now() - lastWorkerCheck < 30000) return;
   lastWorkerCheck = performance.now();
   _swReg.update().catch(error => console.warn('[PWA] Update check failed', error));
@@ -7783,18 +7802,36 @@ function checkServiceWorkerUpdate() {
 if ('serviceWorker' in navigator) {
   const workers = navigator.serviceWorker;
   let controlled = Boolean(workers.controller);
+  const watchedWorkers = new WeakSet();
+  const watchWorker = worker => {
+    if (!worker || watchedWorkers.has(worker)) return;
+    watchedWorkers.add(worker);
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && workers.controller && !reloadAfterWorkerChange && !swReloading) {
+        showUpdateBanner(false);
+      }
+    });
+  };
   workers.addEventListener('controllerchange', () => {
+    if (swReloading) return;
+    clearTimeout(swUpdateTimeout);
+    swUpdateTimeout = 0;
     if (reloadAfterWorkerChange) {
+      swReloading = true;
+      reloadAfterWorkerChange = false;
+      hideUpdateBanner();
       location.reload();
       return;
     }
-    if (controlled) showUpdateBanner();
+    if (controlled) showUpdateBanner(true);
     controlled = Boolean(workers.controller);
   });
   workers.addEventListener('message', event => {
     const type = event.data?.type;
     if (type === 'FLUSH_SYNC') flushOfflineQueue().then(() => render());
-    if (type === 'SW_UPDATED') showUpdateBanner();
+    if (type === 'SW_UPDATED' && _swReg?.waiting && workers.controller && !reloadAfterWorkerChange && !swReloading) {
+      showUpdateBanner(false);
+    }
   });
 
   window.addEventListener('load', async () => {
@@ -7802,12 +7839,9 @@ if ('serviceWorker' in navigator) {
       _swReg = await workers.register('./sw.js', { updateViaCache: 'none' });
       lastWorkerCheck = performance.now();
       console.log('[PWA] SW registered:', _swReg.scope);
-      const watch = worker => worker?.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && workers.controller) showUpdateBanner();
-      });
-      _swReg.addEventListener('updatefound', () => watch(_swReg.installing));
-      watch(_swReg.installing);
-      if (_swReg.waiting && workers.controller) showUpdateBanner();
+      _swReg.addEventListener('updatefound', () => watchWorker(_swReg.installing));
+      watchWorker(_swReg.installing);
+      if (_swReg.waiting && workers.controller) showUpdateBanner(false);
     } catch (error) {
       console.warn('[PWA] SW registration failed', error);
     }
@@ -7820,22 +7854,42 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-function showUpdateBanner() {
-  if (document.getElementById('update-banner')) return;
+function showUpdateBanner(alreadyActivated = false) {
+  if (reloadAfterWorkerChange || swReloading) return;
+  const existing = document.getElementById('update-banner');
+  if (existing) {
+    if (alreadyActivated) existing.textContent = '新版本已就緒，點此重新載入';
+    return;
+  }
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'update-banner';
   button.className = 'btn btn-primary';
-  button.textContent = '有新版本，點此更新';
+  button.textContent = alreadyActivated ? '新版本已就緒，點此重新載入' : '有新版本，點此更新';
   button.style.cssText = 'position:fixed;top:calc(var(--nav-h,52px) + 8px);left:50%;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 24px)';
   button.addEventListener('click', () => {
+    if (swReloading) return;
     const waiting = _swReg?.waiting;
-    if (!waiting) {
+    if (!waiting || waiting.state === 'activated' || alreadyActivated) {
+      swReloading = true;
+      button.disabled = true;
+      button.textContent = '重新載入中…';
       location.reload();
       return;
     }
     reloadAfterWorkerChange = true;
     button.disabled = true;
+    button.textContent = '更新中…';
+    clearTimeout(swUpdateTimeout);
+    swUpdateTimeout = setTimeout(() => {
+      if (swReloading) return;
+      reloadAfterWorkerChange = false;
+      button.disabled = false;
+      button.textContent = '更新未完成，點此重試';
+      if (typeof toast === 'function') {
+        toast('新版服務尚未完成切換，請再點一次重試或手動重新整理頁面。', 'warn', 6000);
+      }
+    }, 6000);
     waiting.postMessage({ type: 'SKIP_WAITING' });
   });
   document.body.appendChild(button);

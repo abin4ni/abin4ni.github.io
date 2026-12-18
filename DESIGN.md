@@ -311,6 +311,11 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 - **時間設定 Single Active Picker（`#lesson-time-dialog`，方案 A）**：改採置中 V1.4.3 霧面玻璃單一滾輪設計（手機／iPad／桌面共用）：右上角中性 `×`、重用 `pillMotion` 之開始／結束摘要滑動膠囊（獨立草稿、`tabular-nums`、切換不覆寫且未設定結束不自動寫入 `00:00`）、單一 5 列小時／分鐘滾輪配連續水平 Mist Teal 選定帶與自然漸淡遮罩、真實課程長度與獨立「清除結束時間」，完整保留 `00:00` 有效時間語意與既有驗證規則。
 - **Command Palette Compact Frosted Search（`#global-search-dialog`）**：正式接入 V1.4.3 霧面玻璃（實測真實透色）並改採 `height: fit-content` 使空搜尋依預設 4 項單行快捷操作（`今日複習`、`快速排課`、`新增課程`、`本週回顧`）自然收縮；其餘 6 項收納於原面板「所有操作（另有 6 項）」可展開／收合並保護 `aria-activedescendant`；縮短提示為「搜尋或輸入指令…」，手機上限 `75dvh` 並依 `--keyboard-viewport-height` 避讓軟鍵盤，完整保留全部 10 項直接搜尋與 V1.8-C.2／C.3 防護機制。
 
+### V1.8-R.2 Form Spacing & PWA Update Fix
+
+- **編輯課堂與改期表單間距統一（`#day-edit-form`、`#reschedule-form`）**：改採統一單欄網格 `row-gap: var(--sp-4)`（`16px`）取代受 `#day-edit-conflicts` 中斷之相鄰兄弟 `margin-top`，各欄位容器統一 `row-gap: var(--sp-2)`（`8px`）並補齊 `label:has(+ .date-field)`；獨立區塊「對應章節（選填）」與底部操作列維持 `24px`（`var(--sp-6)`）分隔，五種視口實測零疊加、零溢出、等寬 `0.00px` 差。
+- **PWA 更新生命週期修正（`sw.js` `v37` 與 `index.html`）**：移除 `sw.js` `activate` 階段於 `caches.delete()` 後之冗餘 `SW_UPDATED` 廣播（避免重整後競態重複觸發更新提示），統一由標準 `waiting`＋`controllerchange` 搭配 `WeakSet` 防重複監聽、`swReloading` 單次重載鎖定與 6 秒切換逾時重試保護控制更新流程。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。
