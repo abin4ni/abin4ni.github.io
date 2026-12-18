@@ -3365,11 +3365,11 @@ body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-clo
 #lesson-time-dialog h2{margin:0;outline:none;}
 #lesson-time-dialog .popup-close{margin:0;}
 #lesson-time-dialog .popup-close:focus:not(:focus-visible){outline:none;box-shadow:none;}
-#lesson-time-tabs.time-seg-tabs{
+:is(#lesson-time-tabs,#tr-man-time-tabs).time-seg-tabs{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0 0 12px;
   gap:4px;overflow:visible;
 }
-#lesson-time-tabs.time-seg-tabs>button{
+:is(#lesson-time-tabs,#tr-man-time-tabs).time-seg-tabs>button{
   display:grid;justify-items:center;align-content:center;gap:2px;width:100%;min-height:52px;padding:6px 10px;
   border:0;background:transparent;box-shadow:none;
   text-align:center;line-height:1.25;
@@ -3400,18 +3400,18 @@ body:has(#lesson-time-dialog[open]) :is(#wide-day #day-panel-close,#day-edit-clo
   pointer-events:none;z-index:2;transition:opacity 160ms ease;
 }
 .time-wheel-stage[data-unset] .time-wheel-colon{opacity:.45;color:var(--text-3);}
-:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog) .picker-wheel{
+:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-manual-entry-dialog) .picker-wheel{
   position:relative;z-index:1;height:200px;border-radius:0;background:transparent;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 18%,#000 38%,#000 62%,rgba(0,0,0,.45) 82%,transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 18%,#000 38%,#000 62%,rgba(0,0,0,.45) 82%,transparent 100%);
 }
-:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog) .picker-wheel:focus:not(:focus-visible){outline:none;box-shadow:none;}
-:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog) .picker-wheel:focus-visible{outline:2px solid var(--brand-accent);outline-offset:-3px;border-radius:14px;}
-:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog) .picker-wheel-row{
+:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-manual-entry-dialog) .picker-wheel:focus:not(:focus-visible){outline:none;box-shadow:none;}
+:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-manual-entry-dialog) .picker-wheel:focus-visible{outline:2px solid var(--brand-accent);outline-offset:-3px;border-radius:14px;}
+:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-manual-entry-dialog) .picker-wheel-row{
   height:40px;font-size:16px;font-weight:500;color:var(--text-2);opacity:.62;
   background:transparent;transition:color 120ms ease,opacity 120ms ease;
 }
-:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog) .picker-wheel-row[aria-selected=true]{
+:is(#lesson-time-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-manual-entry-dialog) .picker-wheel-row[aria-selected=true]{
   background:transparent;color:var(--text);opacity:1;font-size:19px;font-weight:700;
 }
 .time-picker-meta{
@@ -6232,7 +6232,13 @@ input::placeholder,textarea::placeholder{color:var(--text-3);opacity:1;}
   -webkit-backdrop-filter:var(--today-detail-blur);backdrop-filter:var(--today-detail-blur);
 }
 .today-detail-pane[hidden],.today-detail-content[hidden]{display:none;}
-.today-detail-pane h3{margin:0 0 var(--sp-3);font-size:var(--ui-dialog-title);}
+.today-detail-pane .today-detail-heading{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-block-end:var(--sp-3);
+}
+.today-detail-pane .today-detail-heading .today-detail-back{grid-column:1 / -1;}
+.today-detail-pane h3{margin:0;font-size:var(--ui-dialog-title);overflow-wrap:anywhere;}
+#today-detail-dialog .today-detail-heading #today-history-add{margin-inline-start:auto;flex:none;}
+#today-history-add{flex:none;box-sizing:border-box;}
 .today-detail-close{display:none;}
 #panel-r .today-detail-back{
   width:fit-content;max-width:100%;min-height:44px;margin-block-end:var(--sp-3);
@@ -6446,7 +6452,7 @@ dialog:is([data-calendar-glass],[data-course-glass]){
   --calendar-scrim:rgba(37,49,62,.13);
   --calendar-dialog-highlight:rgba(255,255,255,.38);
 }
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   background:var(--calendar-dialog-fill);border-color:var(--border-lt);border-radius:28px;
   box-shadow:inset 0 1px 0 var(--calendar-dialog-highlight),0 12px 36px rgba(21,27,32,.14);
   /* The scrim already filters the page beneath the translucent surface. */
@@ -6483,7 +6489,7 @@ dialog[data-course-glass][data-course-covered][data-app-dialog]::backdrop{
   #global-search-dialog[data-course-glass][data-app-dialog]{-webkit-backdrop-filter:initial;backdrop-filter:initial;}
 }
 @media (forced-colors:active){
-  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
+  :is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;}
   #phone-course-dialog:is([data-calendar-glass],[data-course-glass]) :is(#day-schedule-form,#new-course-form){background:transparent;}
 }
 /* My Courses shares one detail pane across the inline and native dialog layouts. */
@@ -6935,13 +6941,14 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 }
 
 /* ── Time Ring Dialogs (V1.4.3 Frosted Glass + V1.8-R.2 1:2:4 Proportional Spacing) ── */
-#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog{
+#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog{
   --form-unit:var(--sp-2,8px);
   --form-label-gap:var(--form-unit);
   --form-field-gap:calc(var(--form-unit) * 2);
   --form-section-gap:calc(var(--form-unit) * 4);
   width:min(420px,calc(100% - 32px));
-  max-height:min(88dvh,740px);
+  max-height:min(88dvh,760px);
+  overflow-y:auto;overscroll-behavior:contain;
   padding:clamp(18px,3vw,24px);
 }
 #time-ring-subject-dialog .makeup-head,
@@ -6949,7 +6956,8 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 #time-ring-goal-dialog .makeup-head,
 #time-ring-guard-dialog .makeup-head,
 #time-ring-history-edit-dialog .makeup-head,
-#time-ring-history-delete-dialog .makeup-head{
+#time-ring-history-delete-dialog .makeup-head,
+#time-ring-manual-entry-dialog .makeup-head{
   margin-block-end:var(--form-field-gap);
 }
 #time-ring-subject-title:focus:not(:focus-visible),
@@ -6957,7 +6965,8 @@ body:has(dialog[data-course-glass][open]) .app-shell{overflow-y:hidden!important
 #time-ring-goal-title:focus:not(:focus-visible),
 #time-ring-guard-title:focus:not(:focus-visible),
 #time-ring-history-edit-title:focus:not(:focus-visible),
-#time-ring-history-delete-title:focus:not(:focus-visible){outline:none;}
+#time-ring-history-delete-title:focus:not(:focus-visible),
+#time-ring-manual-entry-title:focus:not(:focus-visible){outline:none;}
 .tr-guard-body{display:grid;gap:var(--form-field-gap);min-inline-size:0;}
 .tr-guard-body[hidden]{display:none;}
 .tr-guard-summary{
@@ -7272,7 +7281,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* ── L4 Modal / Dialog: unified overlay shadow & concentric inner containers (V1.4.3 glass preserved) ── */
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog]{
   border-color:var(--border-l4);
   box-shadow:var(--shadow-overlay);
 }
@@ -7523,7 +7532,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* Converge major cards, panels, glass modals (28px -> 24px) & Status Toaster (22px -> 16px) */
-:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog],
+:is(#wide-day,#phone-course-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#wide-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog,#wide-legacy-modal,#wide-legacy-confirm,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog):is([data-calendar-glass],[data-course-glass])[data-app-dialog],
 #today-detail-dialog{
   border-radius:var(--radius-card);
 }
@@ -7814,7 +7823,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 
 /* 2. Add Plus (36px subtle circle inside 44x44 hit area) & Frameless Three-dot Menus */
-:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open){
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add){
   position:relative;isolation:isolate;
   width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
   border:0 !important;border-radius:50%;
@@ -7822,15 +7831,17 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   color:var(--brand-accent-text,var(--text)) !important;
   font-size:18px;line-height:1;display:grid;place-items:center;
 }
-:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open)::before{
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add)[hidden]{display:none !important;}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;pointer-events:none;}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add)::before{
   content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;
   background:var(--brand-accent-subtle,var(--soft-inset-surface));
   border:0;transition:background-color 150ms ease,filter 150ms ease;
 }
-:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):active::before{background:var(--row-active-bg);}
-:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add):active::before{background:var(--row-active-bg);}
+:is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px;}
 @media (hover:hover) and (pointer:fine){
-  :is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open):hover::before{filter:brightness(.96);}
+  :is(#today-task-add,#wide-calendar-add,#panel-cal #phone-schedule-open,#today-history-add):hover::before{filter:brightness(.96);}
 }
 
 :is(.time-ring-more,.today-task-more,.paper-actions-menu-btn,#calendar-more>summary){
@@ -8016,6 +8027,26 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 .tr-history-load-more{display:flex;justify-content:center;padding-block-start:4px;}
 .tr-history-load-more .btn{min-block-size:44px;border-radius:var(--r-pill);padding-inline:20px;}
+.tr-history-badge-muted{background:var(--sunken);color:var(--text-2);}
+/* Ensure mobile Learning History bottom row clears Timer Capsule + Bottom Nav + Toasts */
+@media (max-width:767px){
+  #today-detail-history{padding-block-end:calc(140px + env(safe-area-inset-bottom,0px));}
+}
+/* Manual Entry cross-midnight & overlap confirmation */
+.tr-man-check{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--radius-md);
+  background:var(--soft-inset-surface);font-size:var(--ui-caption,.8125rem);color:var(--text);line-height:1.45;cursor:pointer;
+}
+.tr-man-check[hidden]{display:none;}
+.tr-man-check input{margin-top:2px;accent-color:var(--brand-accent);flex:none;width:16px;height:16px;}
+.tr-man-overlap{
+  display:grid;gap:10px;padding:14px 16px;border-radius:var(--radius-md);
+  background:var(--soft-inset-surface);border:1px solid var(--border-l2);
+}
+.tr-man-overlap[hidden]{display:none;}
+.tr-man-overlap-title{margin:0;font-size:var(--ui-label,.875rem);font-weight:700;color:var(--text);}
+.tr-man-overlap-stats{display:grid;gap:4px;font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-variant-numeric:tabular-nums;}
+.tr-man-overlap-stats strong{color:var(--text);}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -9045,6 +9076,69 @@ onAuthStateChanged(auth,user=>{
       <button type="button" class="btn btn-danger" id="tr-hist-del-confirm">確認刪除</button>
     </div>
   </div>
+</dialog>
+
+<dialog id="time-ring-manual-entry-dialog" class="local-dialog" aria-labelledby="time-ring-manual-entry-title">
+  <div class="makeup-head">
+    <h2 id="time-ring-manual-entry-title" tabindex="-1">手動補登學習紀錄</h2>
+    <button type="button" class="btn popup-close" id="time-ring-manual-close" aria-label="關閉手動補登"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </div>
+  <form id="time-ring-manual-form" class="tr-form" novalidate>
+    <div class="tr-field-group">
+      <label for="tr-man-subject">學習科目</label>
+      <select id="tr-man-subject"></select>
+    </div>
+    <div class="tr-field-group">
+      <label for="tr-man-date">學習日期</label>
+      <div class="date-field">
+        <input id="tr-man-date" type="date" required>
+      </div>
+    </div>
+    <div class="tr-field-group">
+      <label>學習時間（開始與結束）</label>
+      <div class="study-mode-options time-seg-tabs" id="tr-man-time-tabs" data-pill-key="tr-manual-time-tabs" role="group" aria-label="選擇開始或結束時間">
+        <button type="button" id="tr-man-tab-start" data-man-tab="start" aria-pressed="true">
+          <span class="time-seg-label">開始</span>
+          <strong class="time-seg-val is-unset" id="tr-man-start-preview">未設定</strong>
+        </button>
+        <button type="button" id="tr-man-tab-end" data-man-tab="end" aria-pressed="false">
+          <span class="time-seg-label">結束</span>
+          <strong class="time-seg-val is-unset" id="tr-man-end-preview">未設定</strong>
+        </button>
+      </div>
+      <div class="time-wheel-headers" aria-hidden="true"><span>小時</span><span>分鐘</span></div>
+      <div class="time-wheel-stage" id="tr-man-wheel-stage" data-unset>
+        <div class="time-wheel-band" aria-hidden="true"></div>
+        <span class="time-wheel-colon" aria-hidden="true">:</span>
+        <div id="tr-man-hour-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="補登小時"></div>
+        <div id="tr-man-min-wheel" class="picker-wheel" tabindex="0" role="listbox" aria-label="補登分鐘"></div>
+      </div>
+    </div>
+    <label class="tr-man-check" id="tr-man-crossday-wrap" hidden>
+      <input type="checkbox" id="tr-man-crossday-confirm">
+      <span id="tr-man-crossday-label">結束時間早於開始時間，請確認為隔日結束（跨午夜）。</span>
+    </label>
+    <p class="tr-goal-preview" id="tr-man-preview" aria-live="polite">請設定開始與結束時間</p>
+    <div class="tr-guard-breakdown" id="tr-man-breakdown" aria-live="polite" hidden></div>
+    <div class="tr-field-group">
+      <label for="tr-man-note">備註（選填）</label>
+      <textarea id="tr-man-note" rows="2" maxlength="1000" placeholder="記錄本次補登的學習內容…"></textarea>
+    </div>
+    <div class="tr-man-overlap" id="tr-man-overlap-box" role="alert" hidden>
+      <p class="tr-man-overlap-title">偵測到與既有有效紀錄重疊</p>
+      <div class="tr-man-overlap-stats" id="tr-man-overlap-stats"></div>
+      <p class="tr-guard-meta" id="tr-man-overlap-note"></p>
+      <div class="tr-dialog-actions" style="margin-block-start:8px;">
+        <button type="button" class="btn btn-sand" id="tr-man-overlap-back">返回修改</button>
+        <button type="button" class="btn btn-primary" id="tr-man-overlap-confirm">確認保留紀錄</button>
+      </div>
+    </div>
+    <p id="tr-man-error" class="tr-error" role="alert"></p>
+    <div class="tr-dialog-actions" id="tr-man-primary-actions">
+      <button type="button" class="btn btn-sand" id="tr-man-cancel">取消</button>
+      <button type="submit" class="btn btn-primary" id="tr-man-save">儲存紀錄</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="calendar-jump" class="local-dialog" aria-labelledby="calendar-jump-title">
@@ -12165,7 +12259,7 @@ function showAppDialog(dialog,dismiss){
     dialog.toggleAttribute('data-calendar-glass',calendar);
   }
   const onCourses=isMobile()?$id('bn-course').hasAttribute('aria-current'):document.body.dataset.widePage==='courses';
-  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
+  const courseGlass=dialog.matches('#wide-course-dialog,#study-subject-dialog,#paper-manage-dialog,#knowledge-manage-dialog,#study-batch,#paper-answer-key,#backup-import-dialog,#global-search-dialog,#day-edit-dialog,#lesson-time-dialog,#reschedule-dialog,#time-ring-subject-dialog,#time-ring-focus-dialog,#time-ring-goal-dialog,#time-ring-guard-dialog,#time-ring-history-edit-dialog,#time-ring-history-delete-dialog,#time-ring-manual-entry-dialog')||onCourses&&dialog.matches('#phone-course-dialog,#memo-modal,#repeat-preview,#exam-progress-dialog,#makeup-dialog')||dialog.dataset.courseAction!==undefined;
   dialog.toggleAttribute('data-course-glass',courseGlass);
   if(dialog.matches('#wide-legacy-modal,#wide-legacy-confirm'))dialog.classList.toggle('wide-legacy',!courseGlass);
   dialog.showModal();
@@ -14809,6 +14903,7 @@ function todayModularHTML(details,pending){
       <div class="today-detail-heading">
         <button type="button" class="btn btn-sand today-detail-back">← 返回今日</button>
         <h3 id="today-detail-title" tabindex="-1"></h3>
+        <button type="button" id="today-history-add" class="btn" data-tr-action="open-manual" aria-label="手動補登學習紀錄" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" class="btn popup-close today-detail-close" aria-label="關閉今日詳細資訊"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
       </div>
       <div class="today-detail-scroll">${todayDetailHTML(details)}</div>
@@ -14858,6 +14953,8 @@ function syncTodayDetail(){
   title.textContent=todayDetail==='reminders'?todayRemindersTitle:todayDetail==='history'?'學習歷史':todayModules[todayDetail]||'';
   const histPane=$id('today-detail-history');
   if(histPane)histPane.hidden=todayDetail!=='history';
+  const histAddBtn=$id('today-history-add');
+  if(histAddBtn)histAddBtn.hidden=todayDetail!=='history';
   pane.hidden=!todayDetail;
   if(floating){
     dialog.dataset.detail=todayDetail;
@@ -23687,6 +23784,7 @@ const timeRing=(()=>{
             <button type="button" class="time-ring-more" data-tr-action="toggle-menu" aria-haspopup="menu" aria-expanded="false" aria-label="學習時間選項"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
             <div class="time-ring-menu" role="menu" hidden>
               <button type="button" class="time-ring-menu-item" role="menuitem" data-tr-action="open-history">學習歷史</button>
+              <button type="button" class="time-ring-menu-item" role="menuitem" data-tr-action="open-manual">手動補登</button>
               <button type="button" class="time-ring-menu-item" role="menuitem" data-tr-action="open-goal">每日學習目標</button>
             </div>
           </div>
@@ -24406,7 +24504,8 @@ const timeRing=(()=>{
       const rowsHtml=take.map(({session:s,sliceMs,isCrossDay})=>{
         const rowKey=dk+':'+s.id;
         const isCorrected=Boolean(s.correctedAt||(Number.isFinite(Number(s.originalActiveMs))&&Number(s.originalActiveMs)!==Number(s.activeMs)));
-        const badges=(isCrossDay?'<span class="tr-history-badge">跨日</span>':'')+(isCorrected?'<span class="tr-history-badge">已修正</span>':'');
+        const isManual=s.source==='manual';
+        const badges=(isManual?'<span class="tr-history-badge tr-history-badge-muted">補登</span>':'')+(isCrossDay?'<span class="tr-history-badge">跨日</span>':'')+(isCorrected?'<span class="tr-history-badge">已修正</span>':'');
         const rangeStr=formatClockRange(s.startedAt,s.endedAt);
         const menuOpenHere=historyOpenMenuId===rowKey;
         return `<div class="tr-history-row" data-tr-hist-session="${esc(s.id)}">
@@ -24653,6 +24752,366 @@ const timeRing=(()=>{
   $id('tr-hist-del-cancel')?.addEventListener('click',()=>closeHistoryDeleteDialog(true));
   $id('tr-hist-del-confirm')?.addEventListener('click',()=>softDeleteHistorySession(histDelSessionId));
 
+  // ── V1.9-C.2: Manual Entry & Segment-Level Overlap Check ───────
+  const manDialog=$id('time-ring-manual-entry-dialog');
+  const manForm=$id('time-ring-manual-form');
+  const manSubject=$id('tr-man-subject');
+  const manDate=$id('tr-man-date');
+  const manTabStart=$id('tr-man-tab-start');
+  const manTabEnd=$id('tr-man-tab-end');
+  const manStartPreview=$id('tr-man-start-preview');
+  const manEndPreview=$id('tr-man-end-preview');
+  const manWheelStage=$id('tr-man-wheel-stage');
+  const manCrossWrap=$id('tr-man-crossday-wrap');
+  const manCrossCheck=$id('tr-man-crossday-confirm');
+  const manCrossLabel=$id('tr-man-crossday-label');
+  const manPreview=$id('tr-man-preview');
+  const manBreakdown=$id('tr-man-breakdown');
+  const manNote=$id('tr-man-note');
+  const manOverlapBox=$id('tr-man-overlap-box');
+  const manOverlapStats=$id('tr-man-overlap-stats');
+  const manOverlapNote=$id('tr-man-overlap-note');
+  const manPrimaryActions=$id('tr-man-primary-actions');
+  const manError=$id('tr-man-error');
+
+  let manTriggerEl=null;
+  let manActiveTab='start';
+  let manStartMin=null; // minutes from 00:00 (0..1439) or null until user confirms
+  let manEndMin=null;
+  let manWheelSyncing=false;
+  let manPendingOverlap=null;
+  let manDraftBackup=null;
+
+  const manHourWheel=createPickerWheel($id('tr-man-hour-wheel'),0,23,padTime,{
+    rowHeight:40,padRows:2,
+    onChange(){if(!manWheelSyncing)applyManWheelToActiveTab();},
+    onInteract(){if(!manWheelSyncing)applyManWheelToActiveTab();}
+  });
+  const manMinWheel=createPickerWheel($id('tr-man-min-wheel'),0,59,padTime,{
+    rowHeight:40,padRows:2,
+    onChange(){if(!manWheelSyncing)applyManWheelToActiveTab();},
+    onInteract(){if(!manWheelSyncing)applyManWheelToActiveTab();}
+  });
+
+  function formatMinHHMM(mins){
+    if(!Number.isFinite(mins))return '未設定';
+    return padTime(Math.floor(mins/60))+':'+padTime(mins%60);
+  }
+
+  function applyManWheelToActiveTab(){
+    const m=(Number(manHourWheel.value)||0)*60+(Number(manMinWheel.value)||0);
+    if(manActiveTab==='start')manStartMin=m;
+    else manEndMin=m;
+    manPendingOverlap=null;
+    if(manOverlapBox)manOverlapBox.hidden=true;
+    if(manPrimaryActions)manPrimaryActions.hidden=false;
+    updateManualEntryPreview();
+  }
+
+  function setManActiveTab(tab){
+    manActiveTab=tab==='end'?'end':'start';
+    manTabStart?.setAttribute('aria-pressed',String(manActiveTab==='start'));
+    manTabEnd?.setAttribute('aria-pressed',String(manActiveTab==='end'));
+    const cur=manActiveTab==='start'?manStartMin:manEndMin;
+    const ref=Number.isFinite(cur)?cur:(manActiveTab==='end'&&Number.isFinite(manStartMin)?Math.min(1439,manStartMin+60):9*60);
+    const h=Math.floor(ref/60),m=ref%60;
+    const sync=()=>{
+      manWheelSyncing=true;
+      manHourWheel.showSelection(Number.isFinite(cur));
+      manMinWheel.showSelection(Number.isFinite(cur));
+      manHourWheel.set(h,true);
+      manMinWheel.set(m,true);
+      manWheelSyncing=false;
+    };
+    sync();
+    requestAnimationFrame(sync);
+    if(manWheelStage)manWheelStage.toggleAttribute('data-unset',!Number.isFinite(cur));
+  }
+
+  function resolveManualRange(){
+    const dateStr=String(manDate?.value||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr))return {valid:false,reason:'invalid_date',msg:'請選擇有效的學習日期。'};
+    if(!Number.isFinite(manStartMin)||!Number.isFinite(manEndMin)){
+      return {valid:false,reason:'unset_time',msg:'請分別設定開始與結束時間。'};
+    }
+    if(manStartMin===manEndMin){
+      return {valid:false,reason:'zero_duration',msg:'開始與結束時間不可相同，有效學習時間必須大於 0。'};
+    }
+    const [y,mo,da]=dateStr.split('-').map(Number);
+    const crossMidnight=manEndMin<manStartMin;
+    const startedAt=new Date(y,mo-1,da,Math.floor(manStartMin/60),manStartMin%60,0,0).getTime();
+    const endedAt=new Date(y,mo-1,da+(crossMidnight?1:0),Math.floor(manEndMin/60),manEndMin%60,0,0).getTime();
+    const activeMs=endedAt-startedAt;
+    if(!Number.isFinite(activeMs)||activeMs<=0)return {valid:false,reason:'invalid_range',msg:'時間區間無效。'};
+    if(activeMs>MAX_CLOUD_SESSION_MS)return {valid:false,reason:'exceeds_limit',msg:'單筆補登不可超過 7 天上限。'};
+    if(endedAt>syncNowMs()+60000)return {valid:false,reason:'future_time',msg:'不可補登尚未發生的未來時間。'};
+    return {valid:true,startedAt,endedAt,activeMs,crossMidnight,startDateKey:dateKeyOf(startedAt),endDateKey:dateKeyOf(endedAt)};
+  }
+
+  // Exact segment-level interval-union overlap calculation (never counts paused gaps, deleted, discarded, or unresolved conflicts!)
+  function computeManualOverlap(startedAt,endedAt){
+    const manualMs=Math.max(0,endedAt-startedAt);
+    if(manualMs<=0)return {manualMs:0,overlapMs:0,addedMs:0,subjects:[],dates:[],offlinePreview:false};
+    const overlapIntervals=[];
+    const subjSet=new Set();
+    const dateSet=new Set();
+    const refNow=syncNowMs();
+
+    const inspectSegs=(segs,subjName)=>{
+      for(const sg of (segs||[])){
+        if(!isObj(sg))continue;
+        const s=Number(sg.startMs);
+        const e=(sg.endMs===null||sg.endMs===undefined)?refNow:Number(sg.endMs);
+        if(!Number.isFinite(s)||!Number.isFinite(e)||e<=s)continue;
+        const ovS=Math.max(startedAt,s);
+        const ovE=Math.min(endedAt,e);
+        if(ovE>ovS){
+          overlapIntervals.push([ovS,ovE]);
+          if(subjName)subjSet.add(subjName);
+          dateSet.add(dateKeyOf(ovS));
+          dateSet.add(dateKeyOf(ovE));
+        }
+      }
+    };
+
+    for(const s of (state.sessions||[])){
+      if(!isObj(s)||s.deleted||s.discarded||Number(s.activeMs)<=0)continue;
+      inspectSegs(s.segments,s.subjectName||UNCATEGORIZED.name);
+    }
+    if(state.activeSession&&(state.activeSession.status==='running'||state.activeSession.status==='paused'||state.activeSession.status==='saving')){
+      inspectSegs(state.activeSession.segments,state.activeSession.subjectName||UNCATEGORIZED.name);
+    }
+
+    let overlapMs=0;
+    if(overlapIntervals.length){
+      overlapIntervals.sort((a,b)=>a[0]-b[0]);
+      let [cS,cE]=overlapIntervals[0];
+      for(let i=1;i<overlapIntervals.length;i++){
+        const [ns,ne]=overlapIntervals[i];
+        if(ns<cE){if(ne>cE)cE=ne;}
+        else{overlapMs+=(cE-cS);cS=ns;cE=ne;}
+      }
+      overlapMs+=(cE-cS);
+    }
+    const addedMs=Math.max(0,manualMs-overlapMs);
+    return {
+      manualMs,overlapMs,addedMs,
+      subjects:[...subjSet],
+      dates:[...dateSet].sort(),
+      offlinePreview:Boolean(uidOfOwner(owner)&&!isCloudOnline())
+    };
+  }
+
+  function updateManualEntryPreview(){
+    if(manStartPreview){
+      manStartPreview.textContent=formatMinHHMM(manStartMin);
+      manStartPreview.classList.toggle('is-unset',!Number.isFinite(manStartMin));
+    }
+    if(manEndPreview){
+      manEndPreview.textContent=formatMinHHMM(manEndMin);
+      manEndPreview.classList.toggle('is-unset',!Number.isFinite(manEndMin));
+    }
+    if(manWheelStage){
+      const cur=manActiveTab==='start'?manStartMin:manEndMin;
+      manWheelStage.toggleAttribute('data-unset',!Number.isFinite(cur));
+    }
+    const r=resolveManualRange();
+    manError.textContent='';
+    if(!r.valid){
+      if(manCrossWrap)manCrossWrap.hidden=true;
+      if(manBreakdown)manBreakdown.hidden=true;
+      if(manPreview)manPreview.textContent=r.reason==='unset_time'?'請設定開始與結束時間':r.msg;
+      if(r.reason!=='unset_time')manError.textContent=r.msg;
+      return;
+    }
+    if(manCrossWrap){
+      manCrossWrap.hidden=!r.crossMidnight;
+      if(r.crossMidnight&&manCrossLabel){
+        manCrossLabel.textContent=`結束時間早於開始時間，請確認為隔日結束（跨午夜至 ${r.endDateKey} ${formatMinHHMM(manEndMin)}）。`;
+      }
+    }
+    const mins=Math.floor(r.activeMs/60000);
+    if(manPreview)manPreview.textContent=`有效學習時間 ${Math.floor(mins/60)} 小時 ${padTime(mins%60)} 分`;
+    if(manBreakdown){
+      const bd=splitSegmentsByLocalDate([{startMs:r.startedAt,endMs:r.endedAt}],r.endedAt);
+      const entries=Object.entries(bd).sort((a,b)=>a[0].localeCompare(b[0]));
+      manBreakdown.hidden=false;
+      manBreakdown.innerHTML='<p class="tr-guard-breakdown-title">日期分配預覽</p>'+entries.map(([dk,ms])=>`<div class="tr-guard-breakdown-row"><span>${esc(dk)}</span><strong>${esc(formatHM(ms))}</strong></div>`).join('');
+    }
+  }
+
+  function openManualEntryDialog(trigger=null){
+    if(!manDialog)return {ok:false};
+    manTriggerEl=trigger;
+    manPendingOverlap=null;
+    if(manOverlapBox)manOverlapBox.hidden=true;
+    if(manPrimaryActions)manPrimaryActions.hidden=false;
+    if(manCrossCheck)manCrossCheck.checked=false;
+    manError.textContent='';
+
+    // Populate subjects: default to last valid subject; if deleted/missing, do NOT silently substitute another course!
+    const catalog=getSubjectCatalog();
+    const lastId=state.lastSubjectId;
+    const lastValid=lastId&&(lastId===UNCATEGORIZED.id||catalog.some(c=>c.id===lastId));
+    const opts=[...(lastValid?[]:[{id:'',name:'請選擇學習科目…'}]),...catalog,UNCATEGORIZED];
+    manSubject.innerHTML=opts.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+    manSubject.value=lastValid?lastId:'';
+
+    manDate.value=dateKeyOf(nowMs());
+    manStartMin=null;
+    manEndMin=null;
+    manNote.value='';
+
+    if(!manDialog.open)showAppDialog(manDialog,()=>closeManualEntryDialog(true));
+    if(typeof pillMotion!=='undefined'&&pillMotion.mount)pillMotion.mount(manDialog);
+    setManActiveTab('start');
+    updateManualEntryPreview();
+    return {ok:true};
+  }
+
+  function closeManualEntryDialog(restoreFocus=true){
+    manPendingOverlap=null;
+    if(!manDialog?.open)return;
+    manDialog.close();
+    syncCourseBackdrops();
+    if(restoreFocus)manTriggerEl?.focus?.({preventScroll:true});
+  }
+
+  function createManualSession({subjectId,startedAt,endedAt,note='',allowOverlap=false,confirmCrossMidnight=false}={}){
+    if(!subjectId)return {ok:false,reason:'missing_subject',msg:'請選擇學習科目。'};
+    if(!Number.isFinite(startedAt)||!Number.isFinite(endedAt)||endedAt<=startedAt){
+      return {ok:false,reason:'invalid_range',msg:'請設定有效的開始與結束時間。'};
+    }
+    const activeMs=endedAt-startedAt;
+    if(activeMs>MAX_CLOUD_SESSION_MS)return {ok:false,reason:'exceeds_limit',msg:'單筆補登不可超過 7 天上限。'};
+    if(endedAt>syncNowMs()+60000)return {ok:false,reason:'future_time',msg:'不可補登尚未發生的未來時間。'};
+    const startDk=dateKeyOf(startedAt),endDk=dateKeyOf(endedAt);
+    if(startDk!==endDk&&!confirmCrossMidnight){
+      return {ok:false,reason:'needs_cross_midnight_confirm',msg:'跨午夜紀錄請先勾選確認隔日結束。'};
+    }
+
+    const overlap=computeManualOverlap(startedAt,endedAt);
+    if(overlap.overlapMs>0&&!allowOverlap){
+      return {ok:false,reason:'needs_overlap_confirm',overlap};
+    }
+
+    const subj=resolveSubjectById(subjectId);
+    const now=syncNowMs();
+    const segs=[{startMs:startedAt,endMs:endedAt}];
+    const record={
+      id:makeSessionId(),
+      owner:state.owner,
+      subjectId:subj.id,
+      subjectName:subj.name,
+      subjectColor:subj.color,
+      startedAt,
+      endedAt,
+      segments:segs,
+      activeMs,
+      pausedMs:0,
+      dailyBreakdown:splitSegmentsByLocalDate(segs,endedAt),
+      startDateKey:startDk,
+      endDateKey:endDk,
+      tzOffsetMin:tzOffsetOf(endedAt),
+      timeZone:timeZoneName(),
+      note:String(note||'').trim().slice(0,1000),
+      originalActiveMs:activeMs,
+      originalSegments:segs,
+      recordVersion:1,
+      deleted:false,
+      discarded:false,
+      source:'manual',
+      createdAt:now,
+      updatedAt:now
+    };
+
+    // Preserve activeSession & lastSubjectId untouched!
+    const nextDoc={
+      ...state,
+      sessions:[...(state.sessions||[]),record],
+      updatedAt:now
+    };
+    try{
+      persistDoc(nextDoc);
+    }catch(err){
+      manDraftBackup={subjectId,startedAt,endedAt,note};
+      toast({type:'error',title:'本機儲存空間不足',detail:'補登資料尚未持久化，已保留草稿，請清理空間後重試或複製救援資料',persist:true,key:'tr-manual-save-err'});
+      return {ok:false,reason:'save_failed',error:err};
+    }
+    state=nextDoc;
+    manDraftBackup=null;
+    addClosedSessionId(record.id);
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    if(isSignedIn)enqueueCloudOp('commit_session',record.id,record);
+    closeManualEntryDialog(true);
+    renderAll();
+    notifyListeners();
+    toast({
+      type:'success',
+      title:isSignedIn?(isCloudOnline()?'已補登學習紀錄，正在同步雲端':'已於本機補登紀錄（離線待同步）'):'已補登學習紀錄（本機）',
+      detail:`${record.subjectName} · ${formatHM(record.activeMs)}`,
+      key:'tr-manual-saved-'+record.id
+    });
+    return {ok:true,record,overlap};
+  }
+
+  if(manDialog)bindWideDialog(manDialog,()=>closeManualEntryDialog(true));
+  $id('time-ring-manual-close')?.addEventListener('click',()=>closeManualEntryDialog(true));
+  $id('tr-man-cancel')?.addEventListener('click',()=>closeManualEntryDialog(true));
+  manTabStart?.addEventListener('click',()=>setManActiveTab('start'));
+  manTabEnd?.addEventListener('click',()=>setManActiveTab('end'));
+  manDate?.addEventListener('change',updateManualEntryPreview);
+  manCrossCheck?.addEventListener('change',()=>{manError.textContent='';});
+  $id('tr-man-overlap-back')?.addEventListener('click',()=>{
+    manPendingOverlap=null;
+    if(manOverlapBox)manOverlapBox.hidden=true;
+    if(manPrimaryActions)manPrimaryActions.hidden=false;
+  });
+  $id('tr-man-overlap-confirm')?.addEventListener('click',()=>{
+    if(!manPendingOverlap)return;
+    const p=manPendingOverlap;
+    manPendingOverlap=null;
+    createManualSession({...p,allowOverlap:true,confirmCrossMidnight:true});
+  });
+  manForm?.addEventListener('submit',event=>{
+    event.preventDefault();
+    manError.textContent='';
+    const subjId=manSubject.value;
+    if(!subjId){manError.textContent='請選擇學習科目。';return;}
+    const r=resolveManualRange();
+    if(!r.valid){manError.textContent=r.msg;return;}
+    if(r.crossMidnight&&!manCrossCheck.checked){
+      manError.textContent='結束時間早於開始時間，請先勾選確認為隔日結束。';
+      return;
+    }
+    const res=createManualSession({
+      subjectId:subjId,startedAt:r.startedAt,endedAt:r.endedAt,note:manNote.value,
+      allowOverlap:false,confirmCrossMidnight:Boolean(manCrossCheck.checked)
+    });
+    if(!res.ok&&res.reason==='needs_overlap_confirm'){
+      const ov=res.overlap;
+      manPendingOverlap={subjectId:subjId,startedAt:r.startedAt,endedAt:r.endedAt,note:manNote.value};
+      if(manOverlapStats){
+        manOverlapStats.innerHTML=`
+          <div>本次補登總時長：<strong>${esc(formatHM(ov.manualMs))}</strong></div>
+          <div>與既有紀錄重疊：<strong>${esc(formatHM(ov.overlapMs))}</strong></div>
+          <div>實際新增有效時長：<strong>${esc(formatHM(ov.addedMs))}</strong></div>
+          ${ov.subjects.length?`<div>重疊科目：${esc(ov.subjects.join('、'))}（${esc(ov.dates.join('、'))}）</div>`:''}`;
+      }
+      if(manOverlapNote){
+        let noteTxt=ov.addedMs===0
+          ?'此區間與既有紀錄完全重疊，保留後不會增加整體有效時長（仍會保留原始紀錄）。'
+          :'將完整保留兩筆原始紀錄，統計時以有效區間聯集去重計算，不裁減既有紀錄。';
+        if(ov.offlinePreview)noteTxt+='（目前離線，僅依本機既有紀錄預覽重疊）';
+        manOverlapNote.textContent=noteTxt;
+      }
+      if(manOverlapBox)manOverlapBox.hidden=false;
+      if(manPrimaryActions)manPrimaryActions.hidden=true;
+    }else if(!res.ok&&res.msg){
+      manError.textContent=res.msg;
+    }
+  });
+
   // ── Event Bindings ─────────────────────────────────────────────
   bindWideDialog(subjectDialog,()=>closeSubjectDialog(true));
   bindWideDialog(focusDialog,()=>closeFocusModal(true));
@@ -24751,7 +25210,7 @@ const timeRing=(()=>{
 
   // Delegated click handler on Today page container
   document.addEventListener('click',event=>{
-    const trBtn=event.target.closest('#today-time-ring [data-tr-action]');
+    const trBtn=event.target.closest('#today-time-ring [data-tr-action], #today-history-add[data-tr-action]');
     if(trBtn){
       const act=trBtn.dataset.trAction;
       if(act==='toggle-menu'){
@@ -24769,6 +25228,7 @@ const timeRing=(()=>{
       else if(act==='open-subject')openSubjectDialog(trBtn);
       else if(act==='open-goal')openGoalDialog($id('today-time-ring')?.querySelector('.time-ring-more'));
       else if(act==='open-history')openHistory();
+      else if(act==='open-manual')openManualEntryDialog(trBtn);
       else if(act==='copy-rescue')exportMemoryRescueJson();
       else if(act==='retry-persist'){
         try{persistDoc(state);renderAll();toast({type:'success',title:'已重新寫入本機儲存',key:'tr-persist-ok'});}
@@ -24942,6 +25402,10 @@ const timeRing=(()=>{
     softDeleteHistorySession,
     openHistoryEditDialog,
     openHistoryDeleteDialog,
+    openManualEntryDialog,
+    closeManualEntryDialog,
+    computeManualOverlap,
+    createManualSession,
     exportMemoryRescueJson,
     hasUnsavedMemoryData:()=>hasUnsavedMemoryData,
     subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},

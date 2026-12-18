@@ -167,6 +167,12 @@ service cloud.firestore {
           validTimeRingSessionBody(s)
           && (!('recordVersion' in s) || (s.recordVersion is int && s.recordVersion == 1))
           && (!('deleted' in s) || s.deleted == false)
+          && (!('originalActiveMs' in s) || (
+            s.originalActiveMs is int
+            && s.originalActiveMs >= s.activeMs
+            && s.originalActiveMs <= 604800000
+            && (!('source' in s) || s.source != 'manual' || s.originalActiveMs == s.activeMs)
+          ))
         );
       }
       function validTimeRingSessionUpdate() {
@@ -174,29 +180,40 @@ service cloud.firestore {
         let s = request.resource.data;
         let prevVer = ('recordVersion' in prev && prev.recordVersion is int) ? prev.recordVersion : 1;
         let maxActive = ('originalActiveMs' in prev && prev.originalActiveMs is int) ? prev.originalActiveMs : prev.activeMs;
+        let maxEnd = ('originalEndedAt' in prev && prev.originalEndedAt is int) ? prev.originalEndedAt : prev.endedAt;
+        // 8.5: Neither discard tombstones nor already soft-deleted records may be mutated further
         return (!('discarded' in prev) || prev.discarded == false)
           && (!('discarded' in s) || s.discarded == false)
+          && (!('deleted' in prev) || prev.deleted == false)
           && s.id == prev.id
           && s.owner == prev.owner
           && s.startedAt == prev.startedAt
+          && s.startDateKey == prev.startDateKey
           && (!('source' in prev) || s.source == prev.source)
-          && (!('originalActiveMs' in prev) || s.originalActiveMs == prev.originalActiveMs)
+          // 8.1: Lock originalActiveMs to trusted ceiling (prev.originalActiveMs or legacy prev.activeMs)
+          && (!('originalActiveMs' in s) || s.originalActiveMs == maxActive)
+          // 8.3: Preserve originalSegments snapshot once present
+          && (!('originalSegments' in prev) || s.originalSegments == prev.originalSegments)
           && s.recordVersion is int && s.recordVersion == prevVer + 1
           && s.lastOpId is string && s.lastOpId.size() > 0 && s.lastOpId.size() <= 128
           && s.updatedAt is int && s.updatedAt > 0
           && (!('recentOpIds' in s) || (s.recentOpIds is list && s.recentOpIds.size() <= 16))
           && (
             (
-              (!('deleted' in prev) || prev.deleted == false)
-              && (!('deleted' in s) || s.deleted == false)
+              // Active Edit: trim-only within original span, never inflate or shift past original end
+              (!('deleted' in s) || s.deleted == false)
               && validTimeRingSessionBody(s)
               && s.activeMs <= maxActive
+              && s.endedAt <= maxEnd
             )
             || (
+              // 8.2: Soft Delete restricted strictly to deletion metadata fields only
               s.deleted == true
               && s.deletedAt is int && s.deletedAt > 0
-              && s.activeMs == prev.activeMs
-              && s.endedAt == prev.endedAt
+              && s.diff(prev).affectedKeys().hasOnly([
+                'deleted', 'deletedAt', 'recordVersion', 'lastOpId', 'recentOpIds',
+                'lastDeviceId', 'updatedAt', 'serverUpdatedAt'
+              ])
             )
           );
       }

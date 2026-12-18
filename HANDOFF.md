@@ -1233,3 +1233,16 @@
   - 真實 Emulator **12 / 12 PASS**（9 項 Rules 正負向矩陣＋3 項雙裝置交易衝突／冪等／軟刪除保護）；隔離 Chrome 五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色全數通過，0 水平溢出、0 JS／Console 錯誤。
   - 交付 `report.md`、`results.json`、`emulator-results.json`、`emulator.log`、6 格 `contact-sheet.png`、`firestore.rules.diff` 與 `v1.9-c.1.diff`，已同步更新 `DESIGN.md`。
 - **停止狀態**：未提前進入 C.2 手動補登、C.3 圖表分析或 Final 備份整合；正式部署相容性與 Safari 實機留待 Final 驗收；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-C.2 — Manual Entry & Record Integrity
+
+- **手動補登與 C.1 安全補強（`index.html`、`firestore.rules`、`sw.js` `v50 → v51`）**：
+  - 於「學習歷史」標題右側新增 `#today-history-add`（`36px` 柔和圓底、`44×44px` 操作區）與今日 Time Ring 三點選單「手動補登」，共用 `#time-ring-manual-entry-dialog`（V1.4.3 `24px` 真實霧面玻璃、Single Active Picker 雙欄滑動膠囊與 `200px`/`40px` 滾輪）。
+  - 強制指定日期與起迄時間（禁止純時長、未來時間、零時長），`end < start` 需勾選「隔日結束」並預覽跨日 `dailyBreakdown`；重疊檢查以真實有效 `segments` 區間聯集計算（排除暫停空檔、已軟刪除與已捨棄 tombstone），顯示總時長／重疊／實際新增並保留原始紀錄；寫入 `source: 'manual'` 走既有 `enqueueCloudOp('commit_session')`，不影響 `activeSession` 與 `lastSubjectId`。
+  - **跨科重疊統計語意（供 V1.9-C.3 承接）**：全體總時長為全體有效區段聯集，單科為該科有效區段聯集；跨科重疊時各科加總可能大於全體總時長，保留原始紀錄供 C.3 明確處理。
+  - **C.1 Firestore Rules 安全補強（8.1–8.5）**：鎖定舊資料 `originalActiveMs` 上限防膨脹（8.1）、軟刪除改採 `affectedKeys().hasOnly(...)` 嚴格白名單（8.2）、禁止拉長 `endedAt`／偏移 `startDateKey` 或改寫 `originalSegments`（8.3）、已軟刪除與已捨棄文件永久不可再變更（8.5）。
+  - **C.1 UI 補查（§9）**：手機 `390×844` 歷史底部補齊 `140px + safe-area` 安全距，實測捲動 `#panel-r` 至底最後一筆與三點選單清出浮動膠囊＋底部導覽 `201px`；Time Ring 彈窗補齊 `overflow-y: auto; overscroll-behavior: contain;`。
+- **真實 Firestore Emulator 與隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-C.2`）**：
+  - 真實 Emulator **8 / 8 PASS**（手動補登建檔／冪等／跨 UID／膨脹拒絕＋C.1 8.1–8.5 全部正負向規則）；隔離 Chrome 全數項目 PASS（雙入口、淺深色 `24px` 玻璃、滾輪 `0px` 誤差、暫停空檔排除重疊、跨午夜、手機底部 `201px` 安全距、5 視口×深淺色零水平溢出、0 JS／Console 錯誤）。
+  - 交付 `report.md`、`results.json`、`emulator-results.json`、`emulator.log`、6 格 `contact-sheet.png`、`firestore.rules.diff` 與 `v1.9-c.2.diff`，已同步更新 `DESIGN.md`。
+- **停止狀態**：本輪完成後停止，不提前進入 V1.9-C.3 圖表分析或 Final 備份整合；Safari 實機與正式 Firebase Rules 部署留待後續階段；未自動 Commit／Push／Deploy／發布 Rules。
