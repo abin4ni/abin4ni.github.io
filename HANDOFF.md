@@ -1103,3 +1103,15 @@
   - 對照 `HEAD` (`ca55884`) 與本輪工作目錄，於 `320×720`、`390×844`、`820×1180`、`1180×820`、`1440×900` 深淺色共 10 組全數通過：零水平溢出、零 JS 例外／Console 錯誤、Time Ring 維持無外框、`pillReady: true`、L2／L3／L4 層級與巢狀圓角數值吻合。
   - 產出 `report.md`（含前後 Token 對照表）、`results.json`、12 組前後對照 `contact-sheet.png` 與本輪獨立差異 `v1.9-a.1.diff`；已同步更新 `DESIGN.md` 與本檔。
 - **未驗證與停止狀態**：iPhone／iPad／Mac Safari 實機 `-webkit-backdrop-filter` 顯色、系統降透明度及真實 PWA 更新（`v38 → v39`）待實機複驗；本輪停止，暫不進入 V1.9-B，等待使用者與 ChatGPT 完成 V1.9-A + A.1 整合驗收；未自動 Commit／Push／Deploy／Release。
+
+## Cadenza V1.9-A + A.1 — Integrated Acceptance（整合驗收完成）
+
+- **A.1 缺口補查結論（零正式程式修改，SW 維持 `course-tracker-v39`）**：
+  - 逐一實測並確認前輪 5 項 QA 缺口皆為測試腳本選擇器／未開啟彈窗／未重置 `data-detail` 所致，非正式程式退化：
+    1. 實際開啟 `#day-edit-dialog`（深淺色皆 `open: true`）與 `#reschedule-dialog`（深淺色皆 `open: true`）：皆具 `data-calendar-glass`＋`data-app-dialog`、真實玻璃底板（淺 `rgba(251,252,253,0.7)`／深 `rgba(41,44,48,0.82)`）、`28px` 圓角、`::backdrop` `blur(4px) saturate(1.12)`，且 `#day-edit-form` 精準符合 `8 / 16 / 32px` 比例間距（`#reschedule-form` `labelToField = 8px`）。
+    2. `#account-panel` 外層 `16px`＋`blur(18px) saturate(1.18)`，獨立互動項目 `#account-settings` 與 `#account-login` 深淺色皆為同心 `8px`（`#account-export` 位於 `12px` `.control-rows` 群組內刻意為 `0px`）。
+    3. 桌面 `.wide-tabs` 與手機 `.bottom-nav` 滑動膠囊切換與 `data-pill-ready` 正常；`390×844` 淺／深色實測真正今日頁＋無外框 Time Ring（`32px` 間距、`rgba(0,0,0,0)`／`0px`／`none`）。
+- **V1.9-A + A.1 整合驗收與交接準備（`D:\Github\Design-QA\Cadenza-V1.9-A-Final`）**：
+  - 引用 V1.9-A 原始 19 項計時／故障注入與 6 項統計證據，並於 A.1 基準上補測科目確認（未確認前維持 `idle`＋自動帶入 `course:1`）、專注面板計時中／暫停中／關閉續跑、每日目標滾輪彈窗、`320×720` 超長科名零溢出與 5 視口深淺色掃描（10 / 10 零水平溢出、零 JS 例外與 Console Error）。
+  - 報告（含完整 V1.9-B `window.cadenzaTimeRing` 介面與狀態模型交接規格）、`results.json` 與 10 格 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.9-A-Final`。
+- **尚待驗證與下一步**：iPhone／iPad／Mac Safari 實機顯色／觸控／背景喚醒與 PWA `v39` 更新待實機複驗；跨裝置同步、離線衝突、浮動計時膠囊、長時間計時提醒與完整備份整合留待 V1.9-B／Final。本輪停止，**具備進入 V1.9-B 條件**，未自動 Commit／Push／Deploy／Release。
