@@ -23224,7 +23224,8 @@ const timeRing=(()=>{
         sessions:sanitizeSessions(parsed.sessions),
         pendingOps:Array.isArray(parsed.pendingOps)?parsed.pendingOps.filter(isObj):[],
         conflicts:Array.isArray(parsed.conflicts)?parsed.conflicts.filter(isObj):[],
-        closedSessionIds:Array.isArray(parsed.closedSessionIds)?parsed.closedSessionIds.filter(x=>typeof x==='string').slice(-500):[]
+        closedSessionIds:Array.isArray(parsed.closedSessionIds)?parsed.closedSessionIds.filter(x=>typeof x==='string').slice(-500):[],
+        importedRecoverySnapshots:Array.isArray(parsed.importedRecoverySnapshots)?parsed.importedRecoverySnapshots.filter(isObj).slice(-5):[]
       };
     }catch{
       const rec=freshDoc(owner);
@@ -23306,6 +23307,17 @@ const timeRing=(()=>{
       event.returnValue='';
     }
   });
+  function getCurrentCorrectionDraft(){
+    const gd=$id('time-ring-guard-dialog');
+    if(gd?.open&&!$id('time-ring-guard-correct-view')?.hidden&&state.activeSession){
+      return {kind:'guard_correction',sessionId:state.activeSession.id,capturedAt:nowMs()};
+    }
+    const hd=$id('time-ring-history-edit-dialog');
+    if(hd?.open&&historyEditingId){
+      return {kind:'history_edit',sessionId:historyEditingId,note:$id('tr-hist-edit-note')?.value||'',capturedAt:nowMs()};
+    }
+    return null;
+  }
   function exportMemoryRescueJson(){
     const snap=JSON.stringify({
       exportedAt:new Date().toISOString(),
@@ -23313,7 +23325,9 @@ const timeRing=(()=>{
       activeSession:state.activeSession,
       sessions:state.sessions,
       pendingOps:state.pendingOps,
-      conflicts:state.conflicts
+      conflicts:state.conflicts,
+      importedRecoverySnapshots:state.importedRecoverySnapshots||[],
+      correctionDraft:getCurrentCorrectionDraft()
     },null,2);
     try{
       if(navigator.clipboard?.writeText)navigator.clipboard.writeText(snap).catch(()=>{});
@@ -23507,7 +23521,7 @@ const timeRing=(()=>{
     }
     return {ok:true};
   }
-  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false}={}){
+  function enqueueCloudOp(kind,sessionId,payload,{offlineCreated=false,critical=false}={}){
     const uid=uidOfOwner(owner);
     if(!uid)return null;
     const op={
@@ -23521,7 +23535,6 @@ const timeRing=(()=>{
       payload:JSON.parse(JSON.stringify(payload||{}))
     };
     if(!Array.isArray(state.pendingOps))state.pendingOps=[];
-    // Prune superseded goal ops & bound queue to 50 entries
     if(kind==='goal'){
       state.pendingOps=state.pendingOps.filter(x=>x.kind!=='goal');
     }else if(kind==='edit_session'&&sessionId){
@@ -23533,8 +23546,8 @@ const timeRing=(()=>{
       }
     }
     if(!state.pendingOps.some(x=>x.opId===op.opId)){
-      if(state.pendingOps.length>=500){
-        toast({type:'warning',title:'待同步佇列已達上限',detail:'為避免遺失未同步資料，請先連線完成同步後再繼續操作',persist:true,key:'tr-pending-cap'});
+      if(!critical&&kind!=='goal'&&state.pendingOps.length>=MAX_PENDING_OPS){
+        toast({type:'warning',title:'待同步佇列已達上限（500 筆）',detail:'為避免遺失未同步資料，請先連線完成同步後再繼續操作',persist:true,key:'tr-pending-cap'});
         return null;
       }
       state.pendingOps=[...state.pendingOps,op];
@@ -24201,7 +24214,7 @@ const timeRing=(()=>{
       addClosedSessionId(record.id);
       shortFinishConfirm=false;
       const isSignedIn=Boolean(uidOfOwner(owner));
-      if(isSignedIn)enqueueCloudOp('finish',record.id,record);
+      if(isSignedIn)enqueueCloudOp('finish',record.id,record,{critical:true});
       syncTicker();
       closeFocusModal();
       renderAll();
@@ -24308,7 +24321,7 @@ const timeRing=(()=>{
       addClosedSessionId(record.id);
       shortFinishConfirm=false;
       const isSignedIn=Boolean(uidOfOwner(owner));
-      if(isSignedIn)enqueueCloudOp('finish',record.id,record);
+      if(isSignedIn)enqueueCloudOp('finish',record.id,record,{critical:true});
       syncTicker();
       closeGuardDialog(false,false);
       closeFocusModal(false);
@@ -24343,7 +24356,7 @@ const timeRing=(()=>{
     try{persistDoc(nextDoc);}catch{}
     state=nextDoc;
     addClosedSessionId(discardedId);
-    enqueueCloudOp('discard',discardedId,{id:discardedId});
+    enqueueCloudOp('discard',discardedId,{id:discardedId},{critical:true});
     shortFinishConfirm=false;
     syncTicker();
     closeFocusModal();
@@ -25371,7 +25384,7 @@ const timeRing=(()=>{
     const isSignedIn=Boolean(uidOfOwner(owner));
     if(isSignedIn){
       const op=enqueueCloudOp('edit_session',nextRec.id,nextRec);
-      if(op)op.baseRecordVersion=baseVer;
+      if(op&&!Number.isFinite(Number(op.baseRecordVersion)))op.baseRecordVersion=baseVer;
       try{persistDoc(state);}catch{}
     }
     closeHistoryEditDialog(true);
@@ -26478,6 +26491,7 @@ const timeRing=(()=>{
         activeSessionSnapshot:actSnap,
         pendingOpsSnapshot:pendingSnap,
         conflictsSnapshot:conflictSnap,
+        correctionDraft:getCurrentCorrectionDraft(),
         hasUnsavedMemoryData:Boolean(hasUnsavedMemoryData),
         revision:Number(state.revision)||0,
         syncStatus:state.syncStatus||'local'
@@ -26613,11 +26627,64 @@ const timeRing=(()=>{
 
     let recoveryItems=0;
     const recOnly=isObj(trPayload.recoveryOnly)?trPayload.recoveryOnly:null;
-    if(recOnly?.activeSessionSnapshot?.id&&!closedSet.has(recOnly.activeSessionSnapshot.id)&&!byId.has(recOnly.activeSessionSnapshot.id)){
-      recoveryItems++;
+    const nextImportedRecovery=Array.isArray(state.importedRecoverySnapshots)?state.importedRecoverySnapshots.slice(-4):[];
+    const hasRecPayload=Boolean(
+      (recOnly?.activeSessionSnapshot?.id&&!closedSet.has(recOnly.activeSessionSnapshot.id)&&!byId.has(recOnly.activeSessionSnapshot.id))
+      ||(Array.isArray(recOnly?.pendingOpsSnapshot)&&recOnly.pendingOpsSnapshot.length)
+      ||(Array.isArray(recOnly?.conflictsSnapshot)&&recOnly.conflictsSnapshot.length)
+      ||recOnly?.correctionDraft
+    );
+    if(recOnly?.activeSessionSnapshot?.id&&!closedSet.has(recOnly.activeSessionSnapshot.id)&&!byId.has(recOnly.activeSessionSnapshot.id))recoveryItems++;
+    if(Array.isArray(recOnly?.pendingOpsSnapshot)&&recOnly.pendingOpsSnapshot.length)recoveryItems+=recOnly.pendingOpsSnapshot.length;
+    if(Array.isArray(recOnly?.conflictsSnapshot)&&recOnly.conflictsSnapshot.length)recoveryItems+=recOnly.conflictsSnapshot.length;
+    if(recOnly?.correctionDraft)recoveryItems++;
+    if(hasRecPayload){
+      nextImportedRecovery.push({importedAt:nowMs(),sourceOwner:trPayload.owner||owner,recoveryOnly:recOnly});
     }
-    if(Array.isArray(recOnly?.pendingOpsSnapshot)&&recOnly.pendingOpsSnapshot.length){
-      recoveryItems+=recOnly.pendingOpsSnapshot.length;
+
+    const isSignedIn=Boolean(uidOfOwner(owner));
+    const syncableV1Records=[];
+    const highVersionRescueRecords=[];
+    for(const rec of toSyncRecords){
+      if((Number(rec.recordVersion)||1)===1)syncableV1Records.push(rec);
+      else highVersionRescueRecords.push(rec);
+    }
+    if(highVersionRescueRecords.length){
+      nextImportedRecovery.push({
+        importedAt:nowMs(),
+        kind:'high_version_rescue',
+        reason:'高版本已修訂紀錄受現行 Firestore Rules 保護，已保留於本機與救援快照（不放寬 Rules）',
+        records:highVersionRescueRecords
+      });
+    }
+
+    const existingPending=Array.isArray(state.pendingOps)?state.pendingOps.map(o=>({...o})):[];
+    if(isSignedIn&&existingPending.length+syncableV1Records.length>MAX_PENDING_OPS){
+      return {
+        ok:false,
+        reason:'pending_ops_capacity_exceeded',
+        currentPending:existingPending.length,
+        neededOps:syncableV1Records.length,
+        message:`待同步佇列剩餘容量不足（目前 ${existingPending.length} / ${MAX_PENDING_OPS}，本次需新增 ${syncableV1Records.length} 筆）。請先連線完成同步後再匯入，尚未修改任何資料。`
+      };
+    }
+
+    const nextPendingOps=[...existingPending];
+    if(isSignedIn){
+      for(const rec of syncableV1Records){
+        if(!nextPendingOps.some(o=>o.kind==='commit_session'&&o.sessionId===rec.id)){
+          nextPendingOps.push({
+            opId:makeOpId(),
+            kind:'commit_session',
+            sessionId:rec.id,
+            baseRevision:Number(state.revision)||0,
+            offlineCreated:!isCloudOnline(),
+            deviceId:DEVICE_ID,
+            clientAtMs:nowMs(),
+            payload:rec
+          });
+        }
+      }
     }
 
     const nextDoc={
@@ -26629,6 +26696,9 @@ const timeRing=(()=>{
       sessions:[...byId.values()].sort((a,b)=>(a.startedAt||0)-(b.startedAt||0)),
       closedSessionIds:[...closedSet].slice(-500),
       conflicts:nextConflicts,
+      pendingOps:nextPendingOps,
+      syncStatus:isSignedIn&&nextPendingOps.length>0?'pending':(nextConflicts.length>0?'conflict':state.syncStatus),
+      importedRecoverySnapshots:nextImportedRecovery.slice(-5),
       updatedAt:nowMs()
     };
     const nextRaw=JSON.stringify(nextDoc);
@@ -26638,13 +26708,13 @@ const timeRing=(()=>{
       ok:true,
       owner,
       totalBackupSessions:rawList.length,
-      summary:{added,skipped,keptNewer,conflicts,recoveryItems},
+      summary:{added,skipped,keptNewer,conflicts,recoveryItems,highVersionLocalOnly:highVersionRescueRecords.length},
       nextDoc,
       nextRaw,
       prevRaw,
       prevHash:typeof backupRawHash==='function'?backupRawHash(prevRaw):String(prevRaw?.length||0),
       expectedHash:typeof backupRawHash==='function'?backupRawHash(nextRaw):String(nextRaw.length),
-      toSyncRecords
+      toSyncRecords:syncableV1Records
     };
   }
 
@@ -26660,16 +26730,12 @@ const timeRing=(()=>{
     if(!plan?.ok||!plan.nextDoc)return;
     state=loadDoc(owner);
     invalidateAnalyticsCache();
-    const isSignedIn=Boolean(uidOfOwner(owner));
-    if(isSignedIn&&Array.isArray(plan.toSyncRecords)&&plan.toSyncRecords.length){
-      for(const rec of plan.toSyncRecords){
-        if(!canEnqueueCloudOp('commit_session',rec.id).ok)break;
-        enqueueCloudOp('commit_session',rec.id,rec);
-      }
-    }
     syncTicker();
     renderAll();
     notifyListeners();
+    if(uidOfOwner(owner)&&isCloudOnline()&&(state.pendingOps||[]).length>0){
+      Promise.resolve().then(()=>flushCloudOps());
+    }
   }
 
   function getSyncInfo(){

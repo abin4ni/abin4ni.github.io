@@ -1292,6 +1292,16 @@
   - 交付 `report.md`、`backup-schema.md`、`recovery-state-matrix.md`、`results.json`、`emulator-results.json`、`emulator.log`、4 格 `contact-sheet.png` 與 `v1.9-final-b.diff`。
 - **停止狀態**：已完成 V1.9-Final-B 並停止等待驗收；不提前進入 Final-C；未自動 Commit／Push／Deploy／發布 Rules。
 
+## Cadenza V1.9-Final-B.1 — Targeted Recovery Verification
+
+- **針對性故障注入、Outbox 原子化與救援補齊（`index.html`、`sw.js` `v55 → v56`，`firestore.rules` 未修改）**：
+  - **本機提交與同步佇列原子化（§2）**：`planBackupRestore()` 於 Phase 3 寫入 `localStorage` 前直接將 `commit_session` 嵌入 `plan.nextDoc.pendingOps`，消除「本機已提交、outbox 未建立前重整」造成的孤立資料風險（重整後 `already_completed` 仍完整保留待同步 op 與 `syncStatus='pending'`）。
+  - **500 筆 Outbox 完整邊界（§3）**：`planBackupRestore()` 預檢批次匯入容量（499 筆時匯入多筆於寫入前安全拒絕）；`finishSession` 與 `discardActiveSession` 採 `{ critical: true }` 確保已投入學習時間永不因佇列上限遺失；修正連續離線 `edit_session` 合併覆寫 `baseRecordVersion` 的缺陷（保留最早 `baseRecordVersion: 1`）。
+  - **Recovery-Only 與高版本紀錄可取回性（§4–§5）**：`exportBackupPayload()` 與 `exportMemoryRescueJson()` 加入實際 `correctionDraft` 內容，並將匯入之 `recoveryOnly` 與受現行 Rules 保護的 `recordVersion > 1` 紀錄保存至 `importedRecoverySnapshots`（排除於統計外、不自動執行、不放寬 Rules，隨時可由 JSON 救援取回）。
+- **隔離 Chrome 真實 UI 故障注入驗收（`D:\Github\Design-QA\Cadenza-V1.9-Final-B.1`，`PASS = true`，0 Page Error）**：
+  - 真實 UI 匯入入口通過 Phase 1／2／3 失敗回滾、回滾失敗 `partial_locked` 鎖定、cleanup 失敗 `committed` 標記、Phase 3 後中斷重整 outbox 保留、499／500 批次拒絕與關鍵操作保底、連續編輯合併＋軟刪除交錯、`recoveryOnly`／`correctionDraft` 取回、舊版 v1 零異動與 v99 拒絕；交付 `report.md`、`results.json`、`recovery-state-matrix.md` 與 `v1.9-final-b.1.diff`。
+- **停止狀態**：已完成 V1.9-Final-B.1 並停止等待驗收；Final-C（正式 Firebase Rules 核對／發布、混合版本 `discard` 發布阻擋、iPhone／iPad／Mac Safari 實機與 PWA `v56` 驗收）留待下一階段；未自動 Commit／Push／Deploy／發布 Rules。
+
 ## Cadenza V1.9-Final-A — Data Integrity & Sync Safety
 
 - **風險盤點與最小必要修正（`index.html`、`firestore.rules`、`sw.js` `v53 → v54`）**：
