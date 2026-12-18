@@ -7831,7 +7831,7 @@ window._fb={
   transactTimeRing:async(uid,op)=>{
     const stateRef=doc(db,'users',uid,'data','timeRing');
     const sessRef=op.sessionId?doc(db,'users',uid,'data','timeRing','sessions',op.sessionId):null;
-    return await runTransaction(db,async tx=>{
+    const execTx=()=>runTransaction(db,async tx=>{
       const stateSnap=await tx.get(stateRef);
       const remote=stateSnap.exists()?stateSnap.data():{
         schemaVersion:1,revision:0,lastOpId:null,recentOpIds:[],lastDeviceId:null,updatedAtMs:0,
@@ -7910,9 +7910,13 @@ window._fb={
           }
           return {ok:true,idempotent:true,record:existingSess.data(),state:nextState};
         }
+        // Prevent stale device from overwriting newer pause/resume segments on finish!
+        if(remote.activeSession?.id===op.sessionId&&Number.isFinite(op.baseRevision)&&op.baseRevision<remoteRev){
+          return {ok:false,code:'stale_finish_revision',state:remote};
+        }
         const record={
           ...op.payload,id:op.sessionId,owner:'uid:'+uid,deviceId:op.deviceId,opId:op.opId,
-          recordVersion:1,deleted:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
+          recordVersion:1,deleted:false,discarded:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
         };
         const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
         const clearsActive=remote.activeSession?.id===op.sessionId;
@@ -7938,7 +7942,7 @@ window._fb={
         if(existingSess?.exists())return {ok:true,idempotent:true,record:existingSess.data(),state:remote};
         const record={
           ...op.payload,id:op.sessionId,owner:'uid:'+uid,deviceId:op.deviceId,opId:op.opId,
-          recordVersion:1,deleted:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
+          recordVersion:1,deleted:false,discarded:false,source:op.payload?.source||'timer',serverCommittedAt:serverTimestamp()
         };
         const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
         const nextState={
@@ -7952,11 +7956,20 @@ window._fb={
 
       if(op.kind==='discard'){
         if(remote.activeSession?.id!==op.sessionId)return {ok:true,idempotent:true,state:remote};
+        const existingSess=sessRef?(await tx.get(sessRef)):null;
         const nextClosed=closed.includes(op.sessionId)?closed:[...closed.slice(-199),op.sessionId];
         const nextState={
           ...remote,schemaVersion:1,revision:remoteRev+1,lastOpId:op.opId,recentOpIds:pushOp(op.opId),lastDeviceId:op.deviceId,
           updatedAtMs:op.clientAtMs,serverUpdatedAt:serverTimestamp(),activeSession:null,closedSessionIds:nextClosed
         };
+        // Write permanent discard tombstone so discarded session can NEVER be resurrected even after closedSessionIds rotates (>200)
+        if(!existingSess?.exists()&&sessRef){
+          tx.set(sessRef,{
+            id:op.sessionId,owner:'uid:'+uid,discarded:true,deleted:true,activeMs:0,
+            recordVersion:1,source:'timer',deviceId:op.deviceId,opId:op.opId,
+            serverCommittedAt:serverTimestamp()
+          });
+        }
         tx.set(stateRef,nextState);
         return {ok:true,state:nextState};
       }
@@ -7981,6 +7994,22 @@ window._fb={
 
       return {ok:false,code:'unknown_op',state:remote};
     });
+    // Firestore evaluates Security Rules (e.g. revision == resource.revision + 1) before
+    // returning ABORTED on concurrent transaction contention, yielding permission-denied.
+    // Bounded retry re-reads fresh state so concurrent start/finish races resolve cleanly.
+    let lastErr=null;
+    for(let attempt=0;attempt<3;attempt++){
+      try{return await execTx();}catch(err){
+        lastErr=err;
+        const code=String(err?.code||'');
+        if(attempt<2&&(code==='permission-denied'||code==='aborted'||code==='failed-precondition')){
+          await new Promise(r=>setTimeout(r,25+Math.floor(Math.random()*40)));
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastErr;
   },
 };
 window._fbReady=true;
@@ -22177,6 +22206,24 @@ const timeRing=(()=>{
           if(state.activeSession?.id===op.sessionId)state.activeSession=null;
           if(res.state?.revision>state.revision)state.revision=res.state.revision;
           toast({type:'info',title:'此計時已由其他裝置結束',detail:'已同步最新紀錄，未覆蓋已完成資料',key:'tr-already-closed'});
+        }else if(res?.code==='stale_finish_revision'){
+          // Recompute finish payload from authoritative remote segments so newer pause/resume segments are never lost!
+          const remoteAct=res.state?.activeSession;
+          const rRev=Number(res.state?.revision)||state.revision;
+          if(rRev>state.revision)state.revision=rRev;
+          if(remoteAct&&remoteAct.id===op.sessionId){
+            const endAt=Math.max(Number(op.payload?.endedAt)||syncNowMs(),Number(remoteAct.updatedAt)||0);
+            const mergedSegs=(remoteAct.segments||[]).map(s=>({startMs:s.startMs,endMs:s.endMs==null?Math.max(s.startMs,endAt):s.endMs}));
+            const mergedMs=computeActiveMs(mergedSegs,endAt);
+            const mergedBd=splitSegmentsByLocalDate(mergedSegs,endAt);
+            op.baseRevision=rRev;
+            op.payload={...op.payload,segments:mergedSegs,activeMs:mergedMs,endedAt:endAt,dailyBreakdown:mergedBd,endDateKey:dateKeyOf(endAt),updatedAt:endAt};
+            const localIdx=state.sessions.findIndex(s=>s.id===op.sessionId);
+            if(localIdx>=0)state.sessions[localIdx]={...state.sessions[localIdx],...op.payload};
+            try{persistDoc(state);}catch{}
+            continue;
+          }
+          state.pendingOps.shift();
         }else if(res?.code==='stale_revision'||res?.code==='session_mismatch'){
           state.pendingOps.shift();
           applyRemoteState(res.state,null);
@@ -22322,18 +22369,59 @@ const timeRing=(()=>{
     return null;
   }
 
-  // ── Stats & Ring Geometry ──────────────────────────────────────
+  // ── Stats & Ring Geometry (with Interval-Union Overlap Deduplication) ──
+  function unionSegmentsMsForDate(intervals,targetDateKey){
+    if(!intervals.length)return 0;
+    const dayStart=new Date(targetDateKey+'T00:00:00').getTime();
+    const dayEnd=dayStart+86400000;
+    const clipped=[];
+    for(const [s,e] of intervals){
+      const cs=Math.max(s,dayStart);
+      const ce=Math.min(e,dayEnd);
+      if(ce>cs)clipped.push([cs,ce]);
+    }
+    if(!clipped.length)return 0;
+    clipped.sort((a,b)=>a[0]-b[0]);
+    let total=0,[curS,curE]=clipped[0];
+    for(let i=1;i<clipped.length;i++){
+      const [ns,ne]=clipped[i];
+      if(ns<=curE){if(ne>curE)curE=ne;}
+      else{total+=(curE-curS);curS=ns;curE=ne;}
+    }
+    total+=(curE-curS);
+    return total;
+  }
+
   function getTodayStats(){
     const now=syncNowMs();
     const todayKey=dateKeyOf(now);
     const seen=new Set();
     let completedTodayMs=0;
+    const segIntervals=[];
+    let nonSegTodayMs=0;
     for(const s of state.sessions){
-      if(!s||!s.id||s.deleted===true||seen.has(s.id))continue;
+      if(!s||!s.id||s.deleted===true||s.discarded===true||seen.has(s.id))continue;
       seen.add(s.id);
       if(Number.isFinite(s.startedAt)&&s.startedAt>now+60000)continue;
       const ms=Number(s.dailyBreakdown?.[todayKey]);
-      if(Number.isFinite(ms)&&ms>0&&ms<=86400000)completedTodayMs+=ms;
+      if(Number.isFinite(ms)&&ms>0&&ms<=86400000){
+        completedTodayMs+=ms;
+        // Collect valid segment intervals if available for overlap deduplication
+        let addedSeg=false;
+        if(Array.isArray(s.segments)&&s.segments.length){
+          const bdFromSeg=splitSegmentsByLocalDate(s.segments,s.endedAt||now);
+          // Only use segment union when session's segments match its frozen dailyBreakdown (same timezone)
+          if(Math.abs((bdFromSeg[todayKey]||0)-ms)<=2000){
+            for(const seg of s.segments){
+              if(isObj(seg)&&Number.isFinite(seg.startMs)&&Number.isFinite(seg.endMs)&&seg.endMs>seg.startMs){
+                segIntervals.push([seg.startMs,seg.endMs]);
+                addedSeg=true;
+              }
+            }
+          }
+        }
+        if(!addedSeg)nonSegTodayMs+=ms;
+      }
     }
     let activeTodayMs=0;
     let sessionActiveMs=0;
@@ -22344,9 +22432,17 @@ const timeRing=(()=>{
       if(!seen.has(act.id)&&['running','paused','saving'].includes(act.status)){
         const bd=splitSegmentsByLocalDate(act.segments,effNow);
         activeTodayMs=Number(bd[todayKey])||0;
+        for(const seg of (act.segments||[])){
+          const s=Number(seg?.startMs);
+          const e=(seg?.endMs===null||seg?.endMs===undefined)?effNow:Number(seg.endMs);
+          if(Number.isFinite(s)&&Number.isFinite(e)&&e>s)segIntervals.push([s,e]);
+        }
       }
     }
-    const todayMs=completedTodayMs+activeTodayMs;
+    const rawSum=completedTodayMs+activeTodayMs;
+    const dedupTodayMs=segIntervals.length?(nonSegTodayMs+unionSegmentsMsForDate(segIntervals,todayKey)):rawSum;
+    const todayMs=Math.min(rawSum,dedupTodayMs);
+    const hasOverlap=rawSum-todayMs>1000;
     const goalEnabled=Boolean(state.dailyGoal?.enabled&&Number.isFinite(state.dailyGoal.minutes)&&state.dailyGoal.minutes>=MIN_GOAL_MIN);
     const goalMinutes=goalEnabled?state.dailyGoal.minutes:null;
     const goalMs=goalEnabled?goalMinutes*60000:0;
@@ -22355,7 +22451,7 @@ const timeRing=(()=>{
     const remainingMs=goalEnabled?Math.max(0,goalMs-todayMs):null;
     const goalReached=goalEnabled&&todayMs>=goalMs;
     return {
-      todayKey,todayMs,completedTodayMs,activeTodayMs,sessionActiveMs,
+      todayKey,todayMs,completedTodayMs,activeTodayMs,sessionActiveMs,hasOverlap,
       goalEnabled,goalMinutes,goalMs,pct,filledTicks,remainingMs,goalReached
     };
   }

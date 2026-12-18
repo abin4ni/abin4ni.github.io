@@ -1158,3 +1158,15 @@
   - 以 `@container day-list (max-width: 280px)` 解決 iPad 橫向 `1180×820`（`253px` 側欄）逐字換行問題：窄欄自動將編輯／刪除鈕下移至右下齊平，上方完整保留科目名稱與不折行時間（`有機化學` `31×96 → 64×24px`、`14:00–16:00` `31×84 → 81×21px`），未加寬側欄或壓縮月曆。
 - **隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-B.2-R`）**：五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色全數零水平溢出、0 JS 例外／Console Error；開啟中 `#day-edit-dialog` 實測 `24px`、`rgba(41,44,48,0.82)`、`blur(4px) saturate(1.12)`、`8 / 16 / 32px`；報告、`results.json`、局部放大 Before / After `contact-sheet.png` 與差異檔已交付，並已將規範補錄於 `DESIGN.md`。
 - **待實機與停止狀態**：iPhone／iPad／Mac Safari 實機觸控無 Hover 殘留、24px 玻璃顯色與 PWA `v42 → v43` 更新待實機複驗；本輪停止，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-B.2.2 — Real Firestore Emulator Acceptance
+
+- **本機真實 Firestore Emulator 環境與 36 / 36 全數通過（`D:\Github\Design-QA\Cadenza-V1.9-B.2.2`）**：
+  - 安裝 Eclipse Temurin `JDK 21.0.13` 與 Firebase CLI（全域 `16.0.1`＋隔離於 scratch 之 JDK-21 相容 `13.35.1`），以 `cloud-firestore-emulator-v1.19.8.jar` 與隔離專案 `demo-cadenza-rules` 載入正式 `firestore.rules` 實測，**未連線正式 Firebase、未部署正式 Rules**。
+  - **真實 Rules 矩陣 26 / 26 PASS**：未登入與跨 UID 拒絕、`revision` 單調遞增／禁跳號／禁倒退／同版異內容拒絕、`existsAfter()` 強制清除 `activeSession` 必伴隨同交易紀錄或 discard tombstone、已提交／已捨棄 Session 永久防復活、時間與時長邊界及 `recentOpIds <= 64`／`closedSessionIds <= 200` 上限。
+  - **真實 SDK 交易／監聽 10 / 10 PASS**：跨裝置 `onSnapshot`＋真實 `serverTimestamp()`、同時開始／結束競爭、遺失回應冪等重試、66 筆操作後重播舊 `opId` 防覆寫、捨棄 tombstone 跨 200 筆輪替防復活、舊裝置 `stale_finish_revision` 自動合併最新 `segments` 不丟失時長，以及保留離線衝突紀錄後的 `unionSegmentsMsForDate` 區間聯集去重（保留雙原始紀錄、不重複累加今日累計）。
+- **真實 Emulator 揭露之關鍵修正（`index.html`、`firestore.rules`、`sw.js` `v43 → v44`）**：
+  - 真實 Firestore 於併發交易競爭時會先求值 Security Rules（`revision == prev + 1`）而回傳 `permission-denied` 而非 `aborted`；於 `transactTimeRing()` 補上有界 3 次退避重試（不放寬任何 Rules），確保雙端同時開始／結束競爭穩定收斂。
+  - 補上 ChatGPT 審查 3.1–3.5 全數修正：`discard` 同交易永久 tombstone、`finish` `stale_finish_revision` 保護、Rules `existsAfter()`＋缺鍵防禦＋`startDateKey`/`endDateKey` 校驗與重疊去重。
+- **B.2-R 視覺缺口補查**：以實際開啟 `#day-edit-dialog` 與桌面課程頁實測 `#day-edit-form .btn-primary`（「儲存」，`56×44`）與 `#wide-add-open`（「＋新增課程」，`98×44`），皆為 `border-radius: 999px`（Full Radius），零正式 CSS 修改。
+- **手動部署順序與停止狀態**：因新版 `discard` 寫入 tombstone 與舊規則具雙向依賴，手動部署順序為「備份線上 Rules → 部署新版前端（`v44`）→ 於 Firebase Console 發布新版 `firestore.rules` → 雙實機冒煙驗證」（詳見 `report.md` §4）。本輪停止，未自動 Commit／Push／Deploy／發布 Rules，未進入 V1.9-B.3 或 V1.9-C。

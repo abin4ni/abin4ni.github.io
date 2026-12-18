@@ -114,6 +114,12 @@ service cloud.firestore {
         && (
           request.resource.data == resource.data
           || request.resource.data.revision == resource.data.revision + 1
+        )
+        && (
+          !('activeSession' in resource.data)
+          || resource.data.activeSession == null
+          || ('activeSession' in request.resource.data && request.resource.data.activeSession != null)
+          || existsAfter(/databases/$(database)/documents/users/$(uid)/data/timeRing/sessions/$(resource.data.activeSession.id))
         );
       allow delete: if false;
     }
@@ -122,11 +128,22 @@ service cloud.firestore {
       function owner() {
         return request.auth != null && request.auth.uid == uid;
       }
+      function validDiscardTombstone(s) {
+        return s.keys().hasAll(['id', 'owner', 'discarded', 'deleted', 'activeMs'])
+          && s.id == sessionId
+          && s.id.matches('tr-[A-Za-z0-9_-]{6,64}')
+          && s.owner == ('uid:' + uid)
+          && s.discarded == true
+          && s.deleted == true
+          && s.activeMs == 0
+          && (!('recordVersion' in s) || s.recordVersion == 1);
+      }
       function validTimeRingSession() {
         let s = request.resource.data;
-        return s.keys().hasAll([
+        return validDiscardTombstone(s) || (
+          s.keys().hasAll([
             'id', 'owner', 'subjectId', 'subjectName', 'startedAt', 'endedAt',
-            'activeMs', 'segments', 'dailyBreakdown'
+            'activeMs', 'segments', 'dailyBreakdown', 'startDateKey', 'endDateKey'
           ])
           && s.id == sessionId
           && s.id.matches('tr-[A-Za-z0-9_-]{6,64}')
@@ -140,9 +157,13 @@ service cloud.firestore {
           && s.activeMs <= 604800000
           && s.segments is list && s.segments.size() >= 1 && s.segments.size() <= 500
           && s.dailyBreakdown is map && s.dailyBreakdown.size() >= 1 && s.dailyBreakdown.size() <= 14
+          && s.startDateKey is string && s.startDateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && s.endDateKey is string && s.endDateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
           && (!('recordVersion' in s) || (s.recordVersion is int && s.recordVersion == 1))
           && (!('deleted' in s) || s.deleted == false)
-          && (!('source' in s) || s.source in ['timer', 'manual']);
+          && (!('discarded' in s) || s.discarded == false)
+          && (!('source' in s) || s.source in ['timer', 'manual'])
+        );
       }
       allow read: if owner();
       allow create: if owner() && validTimeRingSession();
