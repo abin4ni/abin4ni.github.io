@@ -1036,3 +1036,29 @@
 - **D.2 局部視覺與邊界補查修正**：在不更動全站 V1.4.3 Token 下提升 `#study-batch` 淺色手機內容區可讀性；於 `#study-batch`／`#backup-import-dialog` 內抬升 `#toast-container` 至 `bottom: 108px` 解決深色寫入失敗 Toast 覆蓋底部確認列問題（實測間距 `+16px`、零重疊）；補齊知識庫目標章節已刪除檢查與背景更新暫停保護。
 - **隔離 Chrome 故障注入與視覺驗收**：全數通過無效格式零寫入、Phase 1 失敗零異動、Phase 2 失敗自動復原 `LS`（含重整驗證還原為原始資料）、復原失敗誠實鎖定與匯出入口、正常訪客還原＋雙擊防呆、舊版無 `learning` 備份相容、模擬登入帳號失敗零雲端呼叫＋成功合併、快速重選競態、背景異動防護、寫入失敗記憶體／持久化一致與淺色手機可讀性（零 JS 例外）。報告與 `contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-D.3`。
 - **已知邊界與待審查事項**：因 Web Storage（`localStorage`）本身無跨鍵硬體原子交易，進程當機／斷電於 Phase 1→2 毫秒窗口內之極端情境仍為平台固有邊界（已誠實載明於報告）；正式 Firebase 實機同步與 iPhone／iPad Safari 實機待驗；P1 發布阻擋解除與否待 ChatGPT 二次審查確認。未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8-D.4 Backup Recovery Gate
+
+- **持久 Recovery Checkpoint 與同步閘門（零 UI 改動）**：新增獨立版本化檢查點鍵 `cadenza-backup-recovery-v1`（僅存 `version`／`status`／`owner`／`prevScheduleRaw`／`nextScheduleHash`，不複製龐大題庫），於 Phase 1 前可靠寫入（寫入失敗即中止還原）、Phase 1→2 與回滾前比對雜湊避免覆寫其他分頁較新資料；`loadState()` 與 `onFirebaseLogin()` 於任何自動同步前執行 `reconcileBackupRecovery()`，自動復原中斷還原或跨重整維持 `partial_locked` 鎖定；`isBackupSyncBlocked()` 攔截 `saveState()`、`flushOfflineQueue()`、`onFirebaseLogin()` 首次上傳與 `flushLearning()`；清除檢查點失敗時標記 `committed` 防重複套用或誤回滾；`sw.js` 快取更新至 `course-tracker-v32`。
+- **隔離 Chrome 針對性故障注入**：全數通過檢查點寫入失敗零異動、Phase 1 後模擬中斷重整自動復原、Phase 2 與回滾皆失敗後跨重整持久鎖定且 4 處雲端同步呼叫皆為 `0`、清除檢查點失敗標記 `committed` 且重整不回滾／不重套、啟動復原再失敗升級鎖定、跨分頁較新課表保留不覆寫、帳號／訪客身分隔離及正常還原非退化（零 JS 例外）。報告與數據位於 `D:\Github\Design-QA\Cadenza-V1.8-D.4`。
+- **未驗證與發布阻擋評估**：真實 OS 行程當機／斷電、實機雙開分頁競爭、正式 Firebase 實機與 iPhone／iPad Safari 實機待驗（誠實註明非跨鍵 ACID 交易或分散式鎖）。執行期與重啟後資料安全閘門均已驗證通過，**建議具備解除 P1 發布阻擋條件**，靜候使用者與 ChatGPT 最終審查確認；未自動 Commit／Push／Deploy。
+
+## Cadenza V1.8 Final — Integrated QA & Stable Release Gate
+
+- **Section 3A／3B 最終安全補強（2 項 P1 修正）**：
+  - **3A（Phase 2 已寫入後中斷防誤回滾）**：檢查點 `cadenza-backup-recovery-v1` 新增輕量 16-byte `prevLearningHash`（`learningFingerprint(owner)`，不複製題庫），重啟若偵測 Phase 2 已寫入學習資料，直接清理檢查點並保留完整新課表與新題庫，絕不錯誤回滾造成新舊混合。
+  - **3B（帳號切換共用 `course-tracker-v1` 保護）**：新增 `isScheduleSyncBlocked(owner)` 並於 `saveState()` 寫入前、`flushOfflineQueue()` 與 `onFirebaseLogin()` 初次上傳前攔截；`uid:A` 部分寫入鎖定期間切換至尚無雲端資料之 `uid:B` 時，阻擋誤傳共用 `LS` 至 `uid:B` 雲端（0 次上傳）且不誤鎖 `uid:B` 自身學習同步，待 `uid:B` 乾淨雲端資料抵達覆蓋 `LS` 後自動解鎖；`sw.js` 遞增至 `course-tracker-v33`。
+  - **補查 3 項邊界（已全數驗證通過）**：① 檢查點建立後、Phase 1 尚未寫入即中斷重啟安全清理（`aborted_before_phase1`、不誤鎖）；② `removeItem` 與 `setItem(committed)` 雙重失敗重啟仍以 `prevLearningHash` 完整保留雙新資料並補清檢查點；③ 單一 `cadenza-backup-recovery-v1` 檢查點拒絕被他帳號新還原覆寫（`cpStillBelongsToA: true`、`accountBCloudUploads: 0`）。
+- **全站整合驗收（隔離 Chrome）**：通過行事曆星期一起算、Usage Meters、今日 Grouped Task List 與 Goal Rings、學習室交卷檢討、Command Palette（10 項快捷＋搜尋）、Import Queue 200 題效能（預覽 `43.3 ms`、初始 `0` 個 `<textarea>`、寫入 `108.2 ms`）、Backup Recovery 3A／3B／3C、5 種視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色視覺與品牌非退化、零水平溢出、零 JS 例外、零未處理 Promise rejection。報告、`results.json` 與 `final-contact-sheet.png` 位於 `D:\Github\Design-QA\Cadenza-V1.8-Final`。
+- **發布建議與待驗項目**：建議解除 P1 阻擋並進入 **V1.8 Stable 發布前實機驗收**；iPhone／iPad／Mac Safari 實機、系統選檔器、正式 Firebase 實機同步、真實 OS 行程當機與雙開舊版分頁限制已明確載明於報告（含實機檢查清單）。本輪停止，未自動 Commit／Push／Deploy／Release。
+
+### V1.8 Final — Last Verification（`results.json` 釐清與 Checkpoint 精確雜湊強化）
+
+- **6 項 `false` 釐清與修正**：確認 `weekViewActive`、`searchBlockedDuringMock`、`searchBtnDisabled`、`hasPdfExportBtn` 皆為原測試腳本選擇器／流程問題，修正後實測全數為 `true`（含 `Ctrl+K` 封鎖與 `#paper-pdf-dialog` 開啟）；確認 `blockedScheduleForBWhilePartialLS` 與 `lsNotOverwrittenByB` 為真實 P1 邊界（`saveState()` 先覆寫 `LS` 使第二次呼叫可能繞過閘門），已新增 `isOtherOwnerTaintedLS()` 於 `saveState()` 寫入前即阻擋，實測連續兩次 `saveState()` 零覆寫、零上傳，且帳號 B 收到乾淨雲端課表後解鎖並完整保留帳號 A 之檢查點。
+- **Recovery Checkpoint 精確判定（`expectedLearningHash`）**：新增 `studyRoom.expectedRestoreFingerprint()`，僅於 `curLearningHash === expectedLearningHash` 才認定 Phase 2 完整成功；他分頁修改學習資料、登入帳號部分 outbox 寫入或非確定性合併皆保守升級 `partial_locked`（`ambiguous_learning_state`）；還原前後學習資料相同則安全回滾 `LS`。因正式資源更新，Service Worker 遞增至 `course-tracker-v34`；全程零 JS 例外。未自動 Commit／Push／Deploy／Release。
+
+### V1.8 Final — Legacy Drag Cleanup（獨立紀錄：移除舊版課程拖曳）
+
+- **移除範圍（`index.html` `-298 / +15` 行，淨減 `283` 行）**：移除課程卡片與待排卡之 `draggable="true"`／`ondragstart`／`ondragend`、`.drag-icon`、`<div id="drag-ghost">`、月／週格之 `ondragover`／`ondragleave`／`ondrop`／`data-drop-date`／`data-drop-time`、`S.dragCourseId`、課程拖曳函式（`dragStart`、`dragEnd`、`dragOver`、`dragLeave`、`drop`、`dropWithAnimation`）、平板 Pointer Events 課程拖曳 IIFE（`_ptStart`／`_ptMove`／`_ptEnd`／`_showPlaceholder`／`_removePlaceholder` 與 4 個全域 `pointer*` 監聽＋全域 `dragover` ghost 監聽），以及所有不再使用之 `.is-draggable`／`.dragging`／`.drag-over`／`.drag-placeholder`／`#drag-ghost` CSS。已確認無舊版彈窗位置拖曳程式。
+- **完整保留共用機制**：課程日期／時間編輯與移動（`openLessonReschedule`、`#reschedule-dialog`、`#day-edit-dialog`）、快速排課與重複排課、手機點選排課（`tapTodo`／`tapCourseId`）、月／週曆水平滑動手勢（`swipeBody`）、滑動膠囊物理動畫（`pillMotion`）、Import Queue（`#study-batch-dropzone`）與備份還原（`#backup-drop`）之檔案拖放。
+- **輕量三裝置驗收（隔離 Chrome：`1440`／`820`／`390`）**：零 `[draggable="true"]` 與 `#drag-ghost`、改期移動課堂後行事曆／Usage Meters／Goal Rings 正常更新、快速排課與備份檔案拖放正常、滑動膠囊 `[data-pill-ready]` 正常、零水平溢出、零 JS 例外；`sw.js` 遞增至 `course-tracker-v35`；已更新 `DESIGN.md` 與 Final 驗收報告。未自動 Commit／Push／Deploy。

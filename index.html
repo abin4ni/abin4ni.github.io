@@ -737,15 +737,9 @@ body{
   transform:translateY(-3px) scale(1.012);
   border-color:var(--border-strong);
 }
-.course-card.is-draggable{cursor:grab;}
 .course-card:active{
   transform:scale(.97) !important;
   transition-duration:var(--dur-fast) !important;
-}
-.course-card.dragging{
-  opacity:.5;cursor:grabbing;
-  transform:scale(1.05) rotate(.8deg);
-  box-shadow:var(--shadow-lg);
 }
 .course-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
 .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
@@ -782,7 +776,7 @@ body{
   border:1px solid var(--border-lt);
   border-radius:var(--r);
   padding:10px 12px;margin-bottom:7px;
-  cursor:grab;user-select:none;
+  cursor:pointer;user-select:none;
   box-shadow:var(--shadow-sm);
   transition:
     box-shadow var(--dur-base) var(--ease-ios),
@@ -800,11 +794,6 @@ body{
   transform:scale(.97) !important;
   transition-duration:var(--dur-fast) !important;
 }
-.todo-card.dragging{
-  opacity:.45;cursor:grabbing;
-  transform:scale(1.06) rotate(1.2deg);
-  box-shadow:var(--shadow-lg);
-}
 .todo-card.tap-selected{
   border-color:var(--accent);background:var(--accent-tint);
   box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18);
@@ -812,34 +801,11 @@ body{
 .todo-info{flex:1;}
 .todo-name{font-size:13px;font-weight:600;letter-spacing:-.1px;}
 .todo-rem{font-size:11px;color:var(--text-3);}
-.drag-icon{font-size:15px;color:var(--text-3);letter-spacing:-1px;}
 .muted{font-size:12px;color:var(--text-3);text-align:center;padding:14px 0;}
 .tap-hint{
   font-size:var(--ui-caption);line-height:var(--ui-caption-leading);color:var(--accent);text-align:center;
   padding:5px 10px;margin-bottom:8px;
   background:rgba(var(--accent-rgb),.07);border-radius:980px;display:none;
-}
-
-/* ── Drag ghost ── */
-#drag-ghost{
-  position:fixed;pointer-events:none;z-index:9999;
-  background:var(--glass-bg);
-  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  border:1.5px solid var(--accent);
-  border-radius:var(--r);padding:7px 14px 7px 11px;
-  box-shadow:var(--shadow-lg);
-  font-size:13px;font-weight:600;
-  display:flex;align-items:center;gap:8px;
-  /* Use top/left + transform for GPU-composited positioning */
-  top:0;left:0;
-  transform:translate(-12px,-50%) scale(.88);
-  opacity:0;
-  transition:opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease-spring);
-  will-change:transform,opacity;
-}
-#drag-ghost.active{
-  opacity:.96;
-  transform:translate(-12px,-50%) scale(1);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -938,12 +904,6 @@ body{
   transition-duration:80ms !important;
 }
 .cal-cell.empty{background:transparent;border-color:transparent;box-shadow:none;cursor:default;}
-.cal-cell.drag-over{
-  border-color:var(--accent);
-  background:rgba(var(--accent-rgb),.13);
-  box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18), var(--shadow);
-  transform:scale(1.035);
-}
 .cal-cell.tap-target-ready{border-color:var(--accent);background:rgba(var(--accent-rgb),.05);}
 .cal-cell.today .date-num{
   background:var(--calendar-today-fill,var(--today-fill));color:var(--calendar-today-text,var(--on-accent));border-radius:50%;
@@ -1054,7 +1014,7 @@ body{
   border-right:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt);
   background:var(--card-2);transition:background .12s;cursor:pointer;
 }
-.week-slot-unsched:hover,.week-slot-unsched.drag-over{background:rgba(var(--accent-rgb),.1);}
+.week-slot-unsched:hover{background:rgba(var(--accent-rgb),.1);}
 .week-slot-unsched.selected-slot{background:var(--calendar-selected-fill,var(--selection-fill));}
 .week-slot-unsched.tap-target-ready{background:rgba(var(--accent-rgb),.05);}
 .week-hour-grid{display:grid;}
@@ -1070,8 +1030,6 @@ body{
   transition:background .12s;cursor:pointer;
 }
 .week-slot:hover{background:rgba(var(--accent-rgb),.04);}
-.week-slot.drag-over{background:rgba(var(--accent-rgb),.12);box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.22);}
-.cal-cell.drag-over,.week-slot.drag-over,.week-slot-unsched.drag-over{cursor:copy;}
 .week-slot.today-slot{background:rgba(var(--accent-rgb),.025);}
 .week-slot.selected-slot{background:var(--calendar-selected-fill,var(--selection-fill));}
 .week-slot.tap-target-ready{background:rgba(var(--accent-rgb),.05);}
@@ -1671,38 +1629,6 @@ body{
   .tablet-overlay,.fab-manage{display:none !important;}
 }
 
-/* ── Pointer Events drag：touch-action for iPad ── */
-.is-draggable[draggable="true"]{
-  touch-action:none;
-  -webkit-user-drag:element;
-}
-
-/* ── Drop target scale (upgraded from existing) ── */
-.cal-cell.drag-over{
-  border-color:var(--accent) !important;
-  background:rgba(var(--accent-rgb),.08) !important;
-  transform:scale(1.03) !important;
-  box-shadow:0 0 0 2.5px rgba(var(--accent-rgb),.25), var(--shadow-md) !important;
-  z-index:2;position:relative;
-  transition:
-    transform 180ms cubic-bezier(0.34,1.56,0.64,1),
-    box-shadow 180ms var(--ease-ios),
-    background 120ms var(--ease) !important;
-}
-.week-slot.drag-over,
-.week-slot-unsched.drag-over{
-  background:rgba(var(--accent-rgb),.1) !important;
-  outline:2px solid var(--accent);
-  outline-offset:-2px;
-  transition:background 120ms var(--ease) !important;
-}
-
-/* ── drag-placeholder layout ── */
-.drag-placeholder{
-  display:block;line-height:1.5;
-  pointer-events:none;user-select:none;
-}
-
 /* ── Cal tag: hover 放大 + 圓角升級 ── */
 .cal-tag{
   display:flex;align-items:center;gap:3px;
@@ -1799,7 +1725,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
 .modal,#confirm-dialog,#exam-popover{
   background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-pop);
 }
-#drag-ghost{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-pop);}
 
 /* ── Desktop floating panels ── */
 @media(min-width:1200px){
@@ -2203,7 +2128,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
   .cal-cell .cal-tag-dot{width:4px;height:4px;}
   .cal-grid .cal-tag-name{font-size:10px;}
   .cal-grid .cal-overflow{font-size:10px;}
-  .panel-l [draggable="true"]{touch-action:pan-y;}
 }
 @media(max-width:359px){
   .day-card-head{grid-template-columns:44px 9px minmax(0,1fr);}
@@ -2230,7 +2154,6 @@ button:focus-visible,a.btn:focus-visible,.vt-btn:focus-visible{outline:2px solid
   .tablet-course-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
   .tablet-course-heading h2{font-size:19px;}
   .panel-l .mobile-page-intro{display:none;}
-  .tablet-overlay.is-dragging,.panel-l.tablet-open.is-dragging{pointer-events:none;}
 }
 @media(min-width:1120px) and (width < 1200px){
   .layout{grid-template-columns:260px minmax(0,1fr) 310px!important;}
@@ -2569,7 +2492,7 @@ button:active:not(:disabled){filter:brightness(.91);}
 .cal-cell:hover:not(.empty){background:var(--card-2);box-shadow:none;}
 .cal-cell:active:not(.empty){transform:none!important;}
 .cal-cell.selected,.cal-cell.selected:hover{background:var(--calendar-selected-fill);border-radius:var(--r-sm);}
-.cal-cell.drag-over,.cal-cell.tap-target-ready:active{background:var(--nav-sel);box-shadow:inset 0 0 0 2px var(--accent);transform:none!important;}
+.cal-cell.tap-target-ready:active{background:var(--nav-sel);box-shadow:inset 0 0 0 2px var(--accent);transform:none!important;}
 .cal-cell:focus-visible{outline-offset:-2px;border-radius:var(--r-sm);}
 .cal-cell.empty-day::after{display:none;}
 .date-num,.cal-cell.today .date-num{
@@ -3621,7 +3544,7 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
   filter:brightness(1.32);box-shadow:0 0 0 1px var(--border-strong);
 }
 [data-theme=dark] .cal-tag-time{opacity:1;color:var(--text-3);}
-[data-theme=dark] .week-slot.today-slot:not(.selected-slot):not(.drag-over){background:rgba(var(--accent-rgb),.08);}
+[data-theme=dark] .week-slot.today-slot:not(.selected-slot){background:rgba(var(--accent-rgb),.08);}
 [data-theme=dark] #panel-cal .cal-nav button:hover{background:var(--sunken-h);}
 .account-identity-row{display:flex;align-items:center;gap:8px;min-width:0;}
 #account-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -3759,7 +3682,6 @@ dialog[data-repeat-preview] > :not(#repeat-preview-content){display:none!importa
 :is(#account-panel,#calendar-more-panel,dialog:not(.wide-legacy,#studyos-intro),.modal,#confirm-dialog){border-color:var(--border);}
 [data-theme=dark] [role=listbox]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 
-[data-theme=dark] .week-slot-unsched.drag-over{background:var(--nav-sel);}
 :root:not([data-theme=dark]) .cal-tag-time{opacity:1;color:var(--text-3);}
 /* Keep the iPhone header content out of the backdrop-filter layer. */
 @media(max-width:767px){
@@ -4259,7 +4181,6 @@ dialog[data-app-dialog][open]::backdrop { animation: studyos-fade-in 140ms ease-
 .week-timed-event .week-ev-time > span { white-space: nowrap; }
 .week-wrap .week-timed-event.is-start-only { padding-block: 0; font-size: .625rem; }
 .week-timed-event.is-start-only .week-ev-time { flex-wrap: nowrap; }
-body:has(#drag-ghost.active) .week-wrap .week-ev { pointer-events: none; }
 @media (max-width: 767px) {
   .week-wrap { --week-columns: 2.25rem repeat(7,minmax(0,1fr)); }
   .week-wrap .week-timed-event[data-week-overlap] { padding-inline: 2px 1px; }
@@ -6357,11 +6278,11 @@ body:has(dialog[open]:not(#today-detail-dialog)) #today-detail-dialog[open] .tod
 #panel-cal :is(.cal-cell.today.selected .date-num,.today-col .week-day-button[aria-pressed=true] .wch-date)::after{inset-block-end:2px;}
 #panel-cal .view-toggle .vt-btn[aria-pressed=true]::after{inset-block-end:8px;}
 @media (hover:hover) and (pointer:fine){
-  #panel-cal :is(.cal-cell.selected:not(.drag-over),.week-day-button[aria-pressed=true]):hover{
+  #panel-cal :is(.cal-cell.selected,.week-day-button[aria-pressed=true]):hover{
     background:color-mix(in srgb,var(--calendar-selected-fill),var(--text) 5%);
   }
 }
-#panel-cal :is(.cal-cell.selected:not(.drag-over):not(.tap-target-ready),.week-day-button[aria-pressed=true]):active{
+#panel-cal :is(.cal-cell.selected:not(.tap-target-ready),.week-day-button[aria-pressed=true]):active{
   background:color-mix(in srgb,var(--calendar-selected-fill),var(--text) 9%);
 }
 @media (forced-colors:active){
@@ -6959,10 +6880,6 @@ onAuthStateChanged(auth,user=>{
 <script async src="./studyos-intro.js?v=6"></script>
 <script defer src="./studyos-review-pdf.js?v=1"></script>
 
-<div id="drag-ghost">
-  <span id="ghost-dot" class="dot"></span>
-  <span id="ghost-name"></span>
-</div>
 <div id="toast-container" role="region" aria-label="系統通知"></div>
 <div id="confirm-backdrop">
   <div id="confirm-dialog">
@@ -7826,6 +7743,7 @@ function clearOfflineQueue() {
 
 // 上線時自動把離線期間的修改同步到 Firebase
 async function flushOfflineQueue() {
+  if (typeof isScheduleSyncBlocked === 'function' && isScheduleSyncBlocked()) return;
   const q = getOfflineQueue();
   if (!q || !window._fbUser || !window._fb) return;
   console.log('[PWA] Flushing offline queue, ts:', new Date(q.ts).toLocaleTimeString());
@@ -7949,7 +7867,7 @@ const S={
   courses:[],calendar:{},reviewPlans:[],
   year:new Date().getFullYear(),month:new Date().getMonth(),
   selectedDate:null,view:'month',weekStart:null,
-  dragCourseId:null,tapCourseId:null,cid:1,eid:1,
+  tapCourseId:null,cid:1,eid:1,
   notes:{},          // {courseId: legacy string or ordered checklist items}
   courseListExpanded:false,
 };
@@ -8382,6 +8300,12 @@ function applyPayload(d){
 
 function saveState({requireLocal=false,skipLocal=false}={}){
   checkRepeatUndoLessons();
+  const schedBlocked = typeof isScheduleSyncBlocked === 'function' && isScheduleSyncBlocked();
+  const otherTainted = typeof isOtherOwnerTaintedLS === 'function' && isOtherOwnerTaintedLS();
+  if (otherTainted) {
+    toast({ type: 'error', title: '課表儲存與同步已暫停', detail: '偵測到其他帳號未完成的備份復原紀錄，請先切換回原帳號復原或等待雲端載入', persist: true, key: 'backup-recovery-lock' });
+    return false;
+  }
   // 永遠先存本機
   let localSaved = true;
   if (!skipLocal) {
@@ -8392,6 +8316,10 @@ function saveState({requireLocal=false,skipLocal=false}={}){
       toast({ type: 'error', title: '本機儲存失敗', detail: '請確認瀏覽器儲存空間是否足夠', persist: true, key: 'local-save-error' });
       if(requireLocal)throw e;
     }
+  }
+
+  if (schedBlocked) {
+    return localSaved;
   }
 
   if (!window._fbUser || !window._fb || _syncPaused) {
@@ -8425,6 +8353,7 @@ function saveState({requireLocal=false,skipLocal=false}={}){
   return localSaved;
 }
 function loadState(){
+  reconcileBackupRecovery('guest');
   try{
     const raw=localStorage.getItem(LS);if(!raw)return;
     applyPayload(JSON.parse(raw));
@@ -8433,6 +8362,7 @@ function loadState(){
 
 // ── Auth callbacks (called from Firebase module) ──────────────────
 window.onFirebaseLogin=function(user){
+  reconcileBackupRecovery('uid:'+user.uid);
   scheduleSearchLoading=true;
   studyRoom.switchAccount(user.uid);
   document.getElementById('account-login').hidden=true;
@@ -8442,13 +8372,25 @@ window.onFirebaseLogin=function(user){
   else accountPhoto.removeAttribute('src');
   document.getElementById('account-name').textContent=user.displayName||user.email||'帳號';
   document.getElementById('account-signout').hidden=false;
+  if(isBackupSyncBlocked('uid:'+user.uid)){
+    setSyncStatus('error');
+    return;
+  }
   setSyncStatus('syncing');
   // Start real-time listener
   window._fb.listenCloud(user.uid,remoteData=>{
     scheduleSearchLoading=false;
     globalSearch?.refresh();
+    if(isBackupSyncBlocked('uid:'+user.uid)){
+      setSyncStatus('error');
+      return;
+    }
     if(!remoteData){
-      // 雲端還沒有資料（第一次登入）：把本機資料上傳
+      // 雲端還沒有資料（第一次登入）：若共用課表仍為其他帳號部分寫入狀態，禁止上傳
+      if(isScheduleSyncBlocked('uid:'+user.uid)){
+        setSyncStatus('error');
+        return;
+      }
       if(S.courses.length){
         window._fb.saveToCloud(user.uid,statePayload()).then(()=>setSyncStatus('synced'),()=>setSyncStatus('error'));
       }else setSyncStatus('synced');
@@ -8537,6 +8479,7 @@ function showExport(){
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
+const BACKUP_RECOVERY_KEY='cadenza-backup-recovery-v1';
 const backupDialog=document.getElementById('backup-import-dialog');
 const backupFile=document.getElementById('backup-file');
 const backupDrop=document.getElementById('backup-drop');
@@ -8550,21 +8493,211 @@ let pendingBackup=null;
 let backupReadVersion=0;
 let backupRestoring=false;
 let backupPartialLocked=false;
+let backupCommittedGuard=false;
+
+function backupRawHash(str){
+  if(str===null||str===undefined)return 'null';
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){
+    h^=str.charCodeAt(i);
+    h=Math.imul(h,16777619)>>>0;
+  }
+  return str.length+':'+h.toString(16);
+}
+function currentBackupOwner(){
+  return window._fbUser?.uid?'uid:'+window._fbUser.uid:'guest';
+}
+function readBackupCheckpoint(){
+  try{
+    const raw=localStorage.getItem(BACKUP_RECOVERY_KEY);
+    if(!raw)return null;
+    const cp=JSON.parse(raw);
+    if(!cp||cp.version!==1||typeof cp.status!=='string'||typeof cp.owner!=='string')return null;
+    return cp;
+  }catch{return null;}
+}
+function writeBackupCheckpoint(cp){
+  const serialized=JSON.stringify(cp);
+  localStorage.setItem(BACKUP_RECOVERY_KEY,serialized);
+  if(localStorage.getItem(BACKUP_RECOVERY_KEY)!==serialized)throw new Error('checkpoint_verify_failed');
+}
+function clearBackupCheckpoint(owner){
+  try{
+    localStorage.removeItem(BACKUP_RECOVERY_KEY);
+    if(localStorage.getItem(BACKUP_RECOVERY_KEY)===null)return true;
+  }catch{}
+  // Cleanup failed: mark as committed so reload never rolls back or re-applies completed restore.
+  backupCommittedGuard=true;
+  try{
+    localStorage.setItem(BACKUP_RECOVERY_KEY,JSON.stringify({version:1,status:'committed',owner,ts:Date.now()}));
+  }catch{}
+  return false;
+}
+function learningFingerprint(owner){
+  try{
+    if(owner.startsWith('uid:')){
+      const base='studyos-learning-v1:'+owner.slice(4);
+      const ids=new Set();
+      const cached=JSON.parse(localStorage.getItem(base)||'null');
+      for(const id of Object.keys(cached?.operations||{}))ids.add(id);
+      for(const k of Object.keys(localStorage)){
+        if(!k.startsWith(base+':outbox:'))continue;
+        const batch=JSON.parse(localStorage.getItem(k)||'{}');
+        for(const id of Object.keys(batch||{}))ids.add(id);
+      }
+      return backupRawHash([...ids].sort().join(','));
+    }
+    return backupRawHash(localStorage.getItem('studyos-learning-v1'));
+  }catch{return 'err';}
+}
+function isBackupSyncBlocked(owner=currentBackupOwner()){
+  if(backupRestoring)return true;
+  const cp=readBackupCheckpoint();
+  if(cp&&cp.status!=='committed'&&cp.owner===owner)return true;
+  return backupPartialLocked&&(!cp||cp.owner===owner);
+}
+function isOtherOwnerTaintedLS(owner=currentBackupOwner()){
+  const cp=readBackupCheckpoint();
+  if(!cp||cp.status==='committed'||cp.owner===owner)return false;
+  try{
+    return backupRawHash(localStorage.getItem(LS))===cp.nextScheduleHash;
+  }catch{return true;}
+}
+function isScheduleSyncBlocked(owner=currentBackupOwner()){
+  return isBackupSyncBlocked(owner)||isOtherOwnerTaintedLS(owner);
+}
+function reconcileBackupRecovery(owner=currentBackupOwner()){
+  const cp=readBackupCheckpoint();
+  if(!cp){
+    backupPartialLocked=false;
+    return {state:'clean'};
+  }
+  if(cp.status==='committed'){
+    try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
+    backupPartialLocked=false;
+    return {state:'cleaned_committed'};
+  }
+  // Strict guest/account isolation: never touch another identity's checkpoint or data.
+  if(cp.owner!==owner){
+    return {state:'other_owner',owner:cp.owner};
+  }
+  if(cp.status==='partial_locked'){
+    backupPartialLocked=true;
+    toast({
+      type:'error',
+      title:'備份還原未完成（同步已暫停）',
+      detail:'偵測到上次部分寫入紀錄，已暫停自動同步。請先匯出目前本機資料並清理空間後重新還原。',
+      persist:true,
+      key:'backup-recovery-lock'
+    });
+    return {state:'partial_locked'};
+  }
+  if(cp.status==='in_progress'){
+    let currentRaw=null;
+    try{currentRaw=localStorage.getItem(LS);}catch{currentRaw=null;}
+    // Sub-case 1b: Interrupted AFTER checkpoint write but BEFORE Phase 1 started -> both keys untouched, clean up safely.
+    if(currentRaw===cp.prevScheduleRaw&&(!cp.hasLearning||!cp.prevLearningHash||learningFingerprint(owner)===cp.prevLearningHash)){
+      clearBackupCheckpoint(owner);
+      backupPartialLocked=false;
+      return {state:'aborted_before_phase1'};
+    }
+    const matchesInterrupted=backupRawHash(currentRaw)===cp.nextScheduleHash;
+    if(!matchesInterrupted){
+      // Newer data from another tab or external write exists: do NOT overwrite it; lock sync safely.
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'cross_tab_detected',ts:Date.now()});}catch{}
+      toast({
+        type:'error',
+        title:'偵測到中斷的還原與較新變更',
+        detail:'為避免覆寫其他分頁的較新資料，已暫停同步且不自動回滾。請先匯出本機資料確認。',
+        persist:true,
+        key:'backup-recovery-lock'
+      });
+      return {state:'cross_tab_locked'};
+    }
+    // Section 2: Strict Phase 2 verification against exact expectedLearningHash (never guess on ambiguity).
+    if(cp.hasLearning&&cp.prevLearningHash){
+      const curLearnHash=learningFingerprint(owner);
+      if(curLearnHash!==cp.prevLearningHash){
+        if(cp.expectedLearningHash&&curLearnHash===cp.expectedLearningHash){
+          clearBackupCheckpoint(owner);
+          backupPartialLocked=false;
+          toast({
+            type:'info',
+            title:'上次備份還原已完成寫入',
+            detail:'已核對課程與學習資料均符合預期還原結果，並清理暫存檢查點。',
+            key:'backup-recovery-committed',
+            duration:5000
+          });
+          return {state:'already_completed'};
+        }
+        // Ambiguous learning change (e.g. another tab modified learning or partial logged-in write): lock sync safely.
+        backupPartialLocked=true;
+        try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'ambiguous_learning_state',ts:Date.now()});}catch{}
+        toast({
+          type:'error',
+          title:'偵測到未確認的學習資料變更',
+          detail:'上次還原中斷且學習資料與預期狀態不符，為避免誤覆寫已暫停同步。請先匯出本機資料確認。',
+          persist:true,
+          key:'backup-recovery-lock'
+        });
+        return {state:'ambiguous_learning_locked'};
+      }
+    }
+    let rollbackOk=false;
+    try{
+      if(cp.prevScheduleRaw===null)localStorage.removeItem(LS);
+      else localStorage.setItem(LS,cp.prevScheduleRaw);
+      rollbackOk=(localStorage.getItem(LS)===cp.prevScheduleRaw);
+    }catch{rollbackOk=false;}
+    if(rollbackOk){
+      try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
+      backupPartialLocked=false;
+      toast({
+        type:'warning',
+        title:'已自動復原中斷的備份還原',
+        detail:'上次還原未完成，已回復原本的課程與課表資料。',
+        key:'backup-recovery-ok',
+        duration:6000
+      });
+      return {state:'recovered'};
+    }
+    backupPartialLocked=true;
+    try{writeBackupCheckpoint({...cp,status:'partial_locked',reason:'startup_rollback_failed',ts:Date.now()});}catch{}
+    toast({
+      type:'error',
+      title:'中斷還原自動復原失敗',
+      detail:'無法寫回原課表，已鎖定同步。請先匯出目前本機資料並清理空間後處理。',
+      persist:true,
+      key:'backup-recovery-lock'
+    });
+    return {state:'recovery_failed_locked'};
+  }
+  return {state:'clean'};
+}
+window.addEventListener('storage',event=>{
+  if(event.key===BACKUP_RECOVERY_KEY){
+    const cp=readBackupCheckpoint();
+    backupPartialLocked=Boolean(cp&&cp.status==='partial_locked'&&cp.owner===currentBackupOwner());
+  }
+});
 
 function clearBackupSelection(){
   backupReadVersion++;
   pendingBackup=null;
-  backupPartialLocked=false;
+  const cp=readBackupCheckpoint();
+  backupPartialLocked=Boolean(cp&&cp.status==='partial_locked'&&cp.owner===currentBackupOwner());
   backupFile.value='';
   backupDrop.classList.remove('is-dragging');
-  backupError.textContent='';
+  backupError.textContent=backupPartialLocked
+    ?'上次備份還原未完成（部分寫入），自動同步已暫停。請先匯出目前本機資料，清理空間後再選擇完整備份檔重新還原。':'';
   backupFilename.textContent='';
   if(backupScopeSummary)backupScopeSummary.textContent='';
   backupReview.hidden=true;
   backupConfirm.hidden=true;
-  backupConfirm.disabled=false;
+  backupConfirm.disabled=backupPartialLocked;
   backupConfirm.textContent='確認匯入';
-  if(backupPartialActions)backupPartialActions.hidden=true;
+  if(backupPartialActions)backupPartialActions.hidden=!backupPartialLocked;
 }
 function showImport(){
   clearBackupSelection();
@@ -8646,20 +8779,37 @@ async function readBackupFiles(files){
   }
   backupReview.hidden=false;
   backupConfirm.hidden=false;
+  // Selecting a fresh valid full backup allows explicit recovery attempt, while keeping partial-lock error visible if previously locked.
+  if(backupPartialLocked&&d.learning!==undefined){
+    backupConfirm.disabled=false;
+    backupConfirm.textContent='重新執行完整還原';
+  }
 }
 function setBackupBusy(busy){
   backupRestoring=busy;
-  backupConfirm.disabled=busy||backupPartialLocked;
-  backupConfirm.textContent=busy?'還原中…':'確認匯入';
+  backupConfirm.disabled=busy||(backupPartialLocked&&!pendingBackup?.learning);
+  backupConfirm.textContent=busy?'還原中…':(backupPartialLocked?'重新執行完整還原':'確認匯入');
   $id('backup-choose').disabled=busy;
   $id('backup-cancel').disabled=busy;
   $id('backup-close').disabled=busy;
 }
 backupConfirm.addEventListener('click',()=>{
-  if(!pendingBackup||!backupDialog.open||backupRestoring||backupPartialLocked)return;
+  if(!pendingBackup||!backupDialog.open||backupRestoring)return;
+  if(backupPartialLocked&&pendingBackup.learning===undefined){
+    backupError.textContent='目前處於部分寫入鎖定狀態，請先匯出目前資料並選擇包含學習資料的完整備份檔再還原。';
+    return;
+  }
   const d=pendingBackup;
+  const owner=currentBackupOwner();
   backupError.textContent='';
   if(backupPartialActions)backupPartialActions.hidden=true;
+
+  // Sub-case 2b: Never allow another account's new restore to overwrite an unresolved recovery checkpoint.
+  const activeCp=readBackupCheckpoint();
+  if(activeCp&&activeCp.status!=='committed'&&activeCp.owner!==owner){
+    backupError.textContent='目前瀏覽器尚有其他帳號未完成的備份復原紀錄，為避免覆寫該紀錄，請先切換回原帳號完成復原後再執行新的備份還原。';
+    return;
+  }
 
   // Phase 0: Pre-check learning restore eligibility BEFORE writing any key.
   if(d.learning!==undefined){
@@ -8673,7 +8823,6 @@ backupConfirm.addEventListener('click',()=>{
   }
 
   setBackupBusy(true);
-  // Capture exact persisted schedule raw value for rollback.
   let prevScheduleRaw=null;
   try{prevScheduleRaw=localStorage.getItem(LS);}catch{prevScheduleRaw=null;}
   const nextSchedulePayload={
@@ -8685,20 +8834,71 @@ backupConfirm.addEventListener('click',()=>{
     eid:d.eid||1,
     colorCursor:d.colorCursor||0,
   };
+  const nextScheduleRaw=JSON.stringify(nextSchedulePayload);
+  const nextScheduleHash=backupRawHash(nextScheduleRaw);
+
+  // Checkpoint: Persist recovery marker BEFORE Phase 1. Abort immediately if checkpoint cannot be stored.
+  const checkpoint={
+    version:1,
+    status:'in_progress',
+    owner,
+    ts:Date.now(),
+    hasLearning:d.learning!==undefined,
+    prevScheduleRaw,
+    nextScheduleHash,
+    prevLearningHash:d.learning!==undefined?learningFingerprint(owner):null,
+    expectedLearningHash:d.learning!==undefined?studyRoom.expectedRestoreFingerprint(d.learning):null,
+  };
+  try{
+    writeBackupCheckpoint(checkpoint);
+  }catch{
+    try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
+    setBackupBusy(false);
+    backupError.textContent='無法建立還原保護檢查點（本機儲存空間不足），已中止還原，原本資料未受影響。請清理空間後重試。';
+    toast({type:'error',title:'備份還原已中止',detail:'無法寫入還原檢查點，未修改任何資料',persist:true,key:'backup-restore-error'});
+    return;
+  }
 
   // Phase 1: Persist schedule key locally (no memory mutation and no cloud sync yet).
   try{
-    localStorage.setItem(LS,JSON.stringify(nextSchedulePayload));
+    localStorage.setItem(LS,nextScheduleRaw);
   }catch{
+    try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
     setBackupBusy(false);
     backupError.textContent='無法寫入課程與課表至本機儲存空間，已中止還原，原本資料未受影響。請清理空間後重試。';
     toast({type:'error',title:'備份還原失敗',detail:'本機儲存空間不足，未修改任何資料',persist:true,key:'backup-restore-error'});
     return;
   }
 
+  // Cross-tab guard before Phase 2: ensure another tab did not overwrite LS mid-restore.
+  let currentLSBeforeP2=null;
+  try{currentLSBeforeP2=localStorage.getItem(LS);}catch{currentLSBeforeP2=null;}
+  if(currentLSBeforeP2!==nextScheduleRaw){
+    backupPartialLocked=true;
+    try{writeBackupCheckpoint({...checkpoint,status:'partial_locked',reason:'cross_tab_during_restore',ts:Date.now()});}catch{}
+    setBackupBusy(false);
+    backupConfirm.disabled=true;
+    if(backupPartialActions)backupPartialActions.hidden=false;
+    backupError.textContent='偵測到其他分頁於還原期間修改了課表資料，已中止學習資料寫入並暫停同步，不覆寫較新資料。請先匯出目前資料確認。';
+    toast({type:'error',title:'偵測到跨分頁寫入衝突',detail:'已中止還原並暫停同步，請先匯出目前資料確認',persist:true,key:'backup-restore-partial'});
+    return;
+  }
+
   // Phase 2: Persist learning key locally with deferSync=true (no cloud flush until both succeed).
   if(d.learning!==undefined&&!studyRoom.restore(d.learning,{deferSync:true})){
-    // Attempt deterministic rollback of Phase 1 (LS).
+    // Verify LS was not modified by another tab before rolling back.
+    let currentLS=null;
+    try{currentLS=localStorage.getItem(LS);}catch{currentLS=null;}
+    if(currentLS!==nextScheduleRaw){
+      backupPartialLocked=true;
+      try{writeBackupCheckpoint({...checkpoint,status:'partial_locked',reason:'cross_tab_before_rollback',ts:Date.now()});}catch{}
+      setBackupBusy(false);
+      backupConfirm.disabled=true;
+      if(backupPartialActions)backupPartialActions.hidden=false;
+      backupError.textContent='學習資料寫入失敗，且偵測到其他分頁已更新課表，為避免覆寫較新資料已停止自動回滾並暫停同步。請先匯出目前資料確認。';
+      toast({type:'error',title:'備份還原衝突（已鎖定同步）',detail:'學習資料失敗且課表已被其他分頁更新，請先匯出確認',persist:true,key:'backup-restore-partial'});
+      return;
+    }
     let rollbackOk=false;
     try{
       if(prevScheduleRaw===null)localStorage.removeItem(LS);
@@ -8708,26 +8908,32 @@ backupConfirm.addEventListener('click',()=>{
       rollbackOk=false;
     }
     if(rollbackOk){
+      try{localStorage.removeItem(BACKUP_RECOVERY_KEY);}catch{}
+      backupPartialLocked=false;
       setBackupBusy(false);
       backupError.textContent='無法儲存學習資料，已自動復原原本的課程與課表，未修改任何資料。請確認儲存空間後再重試。';
       toast({type:'error',title:'備份還原失敗（已復原）',detail:'學習資料寫入失敗，已回復原課表設定',persist:true,key:'backup-restore-error'});
     }else{
-      // Rollback itself failed: NEVER pretend intact, sync memory to persisted LS reality and lock blind retry.
+      // Rollback itself failed: persist partial_locked checkpoint across reloads and block sync.
       backupPartialLocked=true;
+      try{writeBackupCheckpoint({...checkpoint,status:'partial_locked',reason:'rollback_failed',ts:Date.now()});}catch{}
       setBackupBusy(false);
+      backupConfirm.disabled=true;
       try{
         const actual=JSON.parse(localStorage.getItem(LS)||'null');
         if(actual)applyPayload(actual);
         render();
       }catch{}
-      backupError.textContent='還原中斷（部分寫入）：新課程與課表已寫入本機，但學習資料寫入失敗且自動復原原課表失敗。請勿直接重試；請先匯出目前本機資料並清理瀏覽器空間，再重新還原完整備份。';
+      backupError.textContent='還原中斷（部分寫入）：新課程與課表已寫入本機，但學習資料寫入失敗且自動復原原課表失敗。已鎖定自動同步，請勿直接重試；請先匯出目前本機資料並清理瀏覽器空間，再重新還原完整備份。';
       if(backupPartialActions)backupPartialActions.hidden=false;
-      toast({type:'error',title:'備份還原部分寫入',detail:'課表已變更但學習資料失敗且復原失敗，請先匯出目前資料再處理',persist:true,key:'backup-restore-partial'});
+      toast({type:'error',title:'備份還原部分寫入',detail:'課表已變更但學習資料失敗且復原失敗，已暫停同步，請先匯出目前資料',persist:true,key:'backup-restore-partial'});
     }
     return;
   }
 
-  // Phase 3: Both local writes succeeded -> commit memory state, UI, and deferred cloud sync.
+  // Phase 3: Both local writes succeeded -> clear checkpoint (or mark committed), then commit memory & deferred sync.
+  backupPartialLocked=false;
+  const checkpointCleared=clearBackupCheckpoint(owner);
   lastRepeatBatch=null;
   S.courses=nextSchedulePayload.courses;
   S.calendar=nextSchedulePayload.calendar;
@@ -8746,9 +8952,11 @@ backupConfirm.addEventListener('click',()=>{
   closeBackupImport();
   render();
   toast({
-    type:'success',
+    type:checkpointCleared?'success':'warning',
     title:'備份還原完成',
-    detail:window._fbUser?'已寫入本機，雲端將依連線狀態同步':'已還原至本機資料',
+    detail:checkpointCleared
+      ?(window._fbUser?'已寫入本機，雲端將依連線狀態同步':'已還原至本機資料')
+      :'資料已寫入本機，但暫存檢查點未能立即清除（已標記完成，不會重複套用）',
     key:'backup-restore'
   });
 });
@@ -10374,7 +10582,7 @@ document.addEventListener('click', event => {
 function renderWideCourses(){
   const mobile=isMobile(),list=mobile?mobileCourses:wideCourses;
   const courses=mobile&&!S.courseListExpanded?S.courses.slice(0,COURSE_PREVIEW):S.courses;
-  const rows=courses.map(c=>`<li><article class="wide-course-row course-overview-card" data-course-card="${esc(c.id)}" ${mobile&&remaining(c)>0?`draggable="true" ondragstart="dragStart(event,'${esc(c.id)}')" ondragend="dragEnd(event)"`:''} style="--course-mark:${esc(c.color)}">
+  const rows=courses.map(c=>`<li><article class="wide-course-row course-overview-card" data-course-card="${esc(c.id)}" style="--course-mark:${esc(c.color)}">
     <button class="course-card-open" type="button" data-wide-course="${esc(c.id)}" ${mobile?'aria-controls="mobile-course-detail"':'aria-haspopup="dialog"'}><span class="course-overview-head"><strong class="course-overview-name">${esc(c.name)}</strong>${courseEntryArrow}</span></button>
     ${courseProgressMarkup(c,true)}</article></li>`).join('');
   const footer=mobile&&S.courses.length>COURSE_PREVIEW?`<li class="course-list-footer"><button class="course-expand-btn" onclick="toggleCourseList()">${S.courseListExpanded?'收起':'查看全部（共 '+S.courses.length+' 門）'}</button></li>`:'';
@@ -10838,12 +11046,9 @@ function renderTodo(){
   if(!pending.length){el.innerHTML=`<div class="muted">${S.courses.length?'🎉 所有課堂已排完畢':'新增課程後顯示於此'}</div>`;return;}
   el.innerHTML=pending.map(c=>{
     const isSel=S.tapCourseId===c.id;
-    return`<div class="todo-card ${isSel?'tap-selected':''}" draggable="true"
-         ondragstart="dragStart(event,'${c.id}')" ondragend="dragEnd(event)"
-         onclick="tapTodo('${c.id}')">
+    return`<div class="todo-card ${isSel?'tap-selected':''}" onclick="tapTodo('${c.id}')">
       <span class="dot" style="background:${c.color}"></span>
       <div class="todo-info"><div class="todo-name">${esc(c.name)}</div><div class="todo-rem">${remainingCourseText(remaining(c))}</div></div>
-      <span class="drag-icon">⠿</span>
     </div>`;
   }).join('');
 }
@@ -10989,8 +11194,7 @@ function monthMarkup(y,m,slideClass=''){
     }).join('');
     const overflow=evts.length-limit;
     const more=!compact&&overflow>0?`<span class="cal-overflow">+${overflow}</span>`:'';
-    html+=`<div class="${cls}" role="button" tabindex="0" data-calendar-date="${s}" aria-label="${s}，${evts.length} 堂課${reviewCount?"，"+reviewCount+" 項複習":""}" aria-pressed="${s===S.selectedDate}" ${s===todayStr?'aria-current="date"':''} onclick="handleCellClick('${s}')" onkeydown="activateCalendarDate(event,'${s}')"
-         ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event,'${s}')">
+    html+=`<div class="${cls}" role="button" tabindex="0" data-calendar-date="${s}" aria-label="${s}，${evts.length} 堂課${reviewCount?"，"+reviewCount+" 項複習":""}" aria-pressed="${s===S.selectedDate}" ${s===todayStr?'aria-current="date"':''} onclick="handleCellClick('${s}')" onkeydown="activateCalendarDate(event,'${s}')">
       <div class="date-num">${d}</div>
       <div class="cal-tags">${exam}${reviewTag}${tags}${more}</div>
     </div>`;
@@ -11067,14 +11271,14 @@ function weekMarkup(start){
     headHtml+=`<div class="wch-day ${date===todayStr?'today-col':''}"><button class="week-day-button" aria-label="${date}，${lessonsByDay[i].length} 堂課${reviewCount?"，"+reviewCount+" 項複習":""}" aria-pressed="${date===S.selectedDate}" data-calendar-date="${date}" onclick="handleCellClick('${date}')" onkeydown="activateCalendarDate(event,'${date}')">${WDAYS[(i+1)%7]}<span class="wch-date">${d}</span>${calendarReviewTag(reviewCount,true)}</button>${exams?'<div class="wch-exams">'+exams+'</div>':''}</div>`;
     const untimed=lessonsByDay[i].filter(lesson=>weekMinute(lesson.time)===null);
     const cls=['week-slot-unsched',date===S.selectedDate?'selected-slot':'',isTap?'tap-target-ready':''].filter(Boolean).join(' ');
-    unHtml+=`<div class="${cls}" data-drop-date="${date}" onclick="handleCellClick('${date}')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event,'${date}','')">${untimed.map(lesson=>wkEv(lesson,date)).join('')}</div>`;
+    unHtml+=`<div class="${cls}" onclick="handleCellClick('${date}')">${untimed.map(lesson=>wkEv(lesson,date)).join('')}</div>`;
   });
   for(let hour=firstHour;hour<lastHour;hour++){
     const time=String(hour).padStart(2,'0')+':00';
     rowsHtml+=`<div class="wt-label" data-week-time="${time}"><span>${time}</span></div>`;
     for(const date of weekDays){
       const cls=['week-slot',date===todayStr?'today-slot':'',date===S.selectedDate?'selected-slot':'',isTap?'tap-target-ready':''].filter(Boolean).join(' ');
-      rowsHtml+=`<div class="${cls}" data-drop-date="${date}" data-drop-time="${time}" onclick="handleCellClick('${date}')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event,'${date}','${time}')"></div>`;
+      rowsHtml+=`<div class="${cls}" onclick="handleCellClick('${date}')"></div>`;
     }
   }
   const layers=timedByDay.map((lessons,i)=>{
@@ -12964,202 +13168,6 @@ function renderDayPanel(){
   }
 }
 
-const ghost=document.getElementById('drag-ghost');
-const ghostDot=document.getElementById('ghost-dot');
-const ghostName=document.getElementById('ghost-name');
-function dragStart(e,cid){
-  S.dragCourseId=cid;
-  if(e.dataTransfer){
-    e.dataTransfer.effectAllowed='copy';
-    e.dataTransfer.setData('text/plain',cid);
-    // 隱藏預設 drag image，改用自訂 ghost
-    const blank=document.createElement('canvas');
-    blank.width=1;blank.height=1;
-    document.body.appendChild(blank);
-    e.dataTransfer.setDragImage(blank,0,0);
-    setTimeout(()=>blank.remove(),0);
-  }
-  const c=course(cid);if(c){ghostDot.style.background=c.color;ghostName.textContent=c.name;}
-  const source=e.currentTarget;
-  setTimeout(()=>{if(S.dragCourseId===cid){source.classList.add('dragging');ghost.classList.add('active');}},0);
-}
-function dragEnd(e){e.currentTarget.classList.remove('dragging');ghost.classList.remove('active');S.dragCourseId=null;}
-document.addEventListener('dragover',e=>{ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';},{passive:true});
-function dragOver(e){
-  if(!S.dragCourseId)return;
-  e.preventDefault();
-  if(e.dataTransfer)e.dataTransfer.dropEffect='copy';
-  e.currentTarget.classList.add('drag-over');
-}
-function dragLeave(e){e.currentTarget.classList.remove('drag-over');}
-function drop(e,date,time=''){
-  e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drag-over');
-  const c=course(S.dragCourseId);if(!c||remaining(c)<=0)return;
-  S.dragCourseId=null;ghost.classList.remove('active');
-  addEvent(date,c.id,time);S.selectedDate=date;const saved=saveState();render();
-  if(usesDayDialog())openDayPanel();
-  if(saved&&isCalendarCourseHidden(c.id))toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
-}
-
-// ── Pointer Events drag：iPad / 平板觸控支援（升級版）──────────────
-(function(){
-  let _pDragging=false,_pCid=null,_pClone=null;
-  let _pStartX=0,_pStartY=0,_pMoved=false;
-  let _pOX=0,_pOY=0;
-  let _pLastTarget=null;
-  let _tx=0,_ty=0,_cx=0,_cy=0;
-  let _rafId=null;
-  const LERP=0.18;
-
-  function _lerp(a,b,t){return a+(b-a)*t;}
-
-  function _animClone(){
-    if(!_pDragging||!_pClone)return;
-    _cx=_lerp(_cx,_tx,LERP);
-    _cy=_lerp(_cy,_ty,LERP);
-    _pClone.style.left=(_cx-_pOX)+'px';
-    _pClone.style.top=(_cy-_pOY)+'px';
-    ghost.style.left=_cx+'px';
-    ghost.style.top=_cy+'px';
-    _rafId=requestAnimationFrame(_animClone);
-  }
-
-  function _ptStart(e){
-    const card=e.target.closest('[draggable="true"]');
-    if(!card||e.target.closest("button,input,select,textarea,a")||(isMobile()&&e.pointerType==="touch"))return;
-    const cidMatch=card.getAttribute('ondragstart')?.match(/'([^']+)'/);
-    if(!cidMatch)return;
-    e.preventDefault();
-    _pDragging=true;_pCid=cidMatch[1];
-
-    const rect=card.getBoundingClientRect();
-    const pt=e.touches?e.touches[0]:e;
-    _pOX=pt.clientX-rect.left;_pOY=pt.clientY-rect.top;
-    _cx=pt.clientX;_cy=pt.clientY;_tx=pt.clientX;_ty=pt.clientY;
-    _pStartX=pt.clientX;_pStartY=pt.clientY;_pMoved=false;
-    _pClone=card.cloneNode(true);
-    _pClone.style.cssText=`position:fixed;z-index:9998;pointer-events:none;width:${rect.width}px;opacity:.9;border-radius:18px;box-shadow:0 24px 56px rgba(0,0,0,.26),0 8px 20px rgba(0,0,0,.12);transform:scale(1.06);transition:transform 200ms cubic-bezier(0.34,1.56,0.64,1);left:${_cx-_pOX}px;top:${_cy-_pOY}px;`;
-    document.body.appendChild(_pClone);
-    card.style.opacity='.2';card.style.transform='scale(.96)';card.style.transition='opacity 150ms,transform 150ms';
-    const c=course(_pCid);
-    if(c){ghostDot.style.background=c.color;ghostName.textContent=c.name;}
-    ghost.style.left=_cx+'px';ghost.style.top=_cy+'px';
-    ghost.classList.add('active');
-    S.dragCourseId=_pCid;
-    _rafId=requestAnimationFrame(_animClone);
-  }
-
-  function _ptMove(e){
-    if(!_pDragging)return;
-    e.preventDefault();
-    const pt=e.touches?e.touches[0]:e;
-    if(!_pMoved){
-      if(Math.hypot(pt.clientX-_pStartX,pt.clientY-_pStartY)<8)return;
-      _pMoved=true;
-      document.getElementById('tablet-overlay').classList.add('is-dragging');
-      document.getElementById('panel-l').classList.add('is-dragging');
-    }
-    _tx=pt.clientX;_ty=pt.clientY;
-    const el=document.elementFromPoint(pt.clientX,pt.clientY);
-    const cell=el?.closest('.cal-cell:not(.empty),.week-slot:not(.wt-label),.week-slot-unsched');
-    if(cell!==_pLastTarget){
-      _removePlaceholder(_pLastTarget);
-      _pLastTarget?.classList.remove('drag-over');
-      if(cell&&S.dragCourseId){cell.classList.add('drag-over');_showPlaceholder(cell,S.dragCourseId);}
-      _pLastTarget=cell||null;
-    }
-  }
-
-  function _ptEnd(e){
-    if(!_pDragging)return;
-    _pDragging=false;
-    if(_rafId){cancelAnimationFrame(_rafId);_rafId=null;}
-    const pt=e.changedTouches?e.changedTouches[0]:e;
-    if(_pClone){_pClone.remove();_pClone=null;}
-    ghost.classList.remove('active');
-    document.querySelectorAll('[draggable="true"]').forEach(c=>{c.style.opacity='';c.style.transform='';c.style.transition='';});
-    _removePlaceholder(_pLastTarget);
-    if(_pLastTarget)_pLastTarget.classList.remove('drag-over');
-    const el=document.elementFromPoint(pt.clientX,pt.clientY);
-    const cell=el?.closest('.cal-cell:not(.empty),[data-drop-date]');
-    document.getElementById('tablet-overlay').classList.remove('is-dragging');
-    document.getElementById('panel-l').classList.remove('is-dragging');
-    _pLastTarget=null;
-    if(_pMoved&&cell&&S.dragCourseId&&e.type!=='pointercancel'){
-      const date=cell.dataset.calendarDate||cell.dataset.dropDate;
-      if(date)dropWithAnimation(cell,date,cell.dataset.dropTime||'');
-    }
-    S.dragCourseId=null;
-  }
-
-  function _showPlaceholder(cell,cid){
-    if(!cell)return;
-    const c=course(cid);if(!c)return;
-    cell.querySelectorAll('.drag-placeholder').forEach(p=>p.remove());
-    const ph=document.createElement('div');
-    ph.className='drag-placeholder';
-    ph.style.cssText=`background:${c.color}22;border:1.5px dashed ${c.color}88;border-radius:6px;padding:1px 5px;font-size:10px;font-weight:600;color:${c.color};opacity:0;transform:scale(.85) translateY(2px);transition:opacity 140ms,transform 140ms cubic-bezier(0.34,1.56,0.64,1);margin-top:2px;pointer-events:none;line-height:1.5;`;
-    ph.textContent=courseMark(c.name,2);
-    cell.querySelector('.cal-tags')?.appendChild(ph);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ph.style.opacity='1';ph.style.transform='scale(1) translateY(0)';}));
-  }
-  function _removePlaceholder(cell){
-    cell?.querySelectorAll('.drag-placeholder').forEach(p=>{
-      p.style.opacity='0';p.style.transform='scale(.8)';setTimeout(()=>p.remove(),120);
-    });
-  }
-
-  document.addEventListener('pointerdown',_ptStart,{passive:false});
-  document.addEventListener('pointermove',_ptMove,{passive:false});
-  document.addEventListener('pointerup',_ptEnd,{passive:true});
-  document.addEventListener('pointercancel',_ptEnd,{passive:true});
-})();
-
-
-// ── Drop with snap + tag fade-in animation ────────────────────────
-function dropWithAnimation(cellEl,date,time){
-  const c=course(S.dragCourseId);
-  if(!c||remaining(c)<=0)return;
-
-  // 格子吸附彈跳：壓下 → 彈回
-  cellEl.style.transition='transform 60ms cubic-bezier(0.4,0,1,1)';
-  cellEl.style.transform='scale(.93)';
-  setTimeout(()=>{
-    cellEl.style.transition='transform 380ms cubic-bezier(0.34,1.56,0.64,1)';
-    cellEl.style.transform='scale(1)';
-    setTimeout(()=>{cellEl.style.transition='';cellEl.style.transform='';},400);
-  },60);
-
-  // 寫入資料
-  addEvent(date,c.id,time||'');
-  S.selectedDate=date;
-  const saved=saveState();render();
-  if(usesDayDialog())openDayPanel();
-  if(saved&&isCalendarCourseHidden(c.id)){
-    toast(calendarScheduleMessage('已安排一堂課程',c.id),'success');
-    return;
-  }
-
-  // 最新 tag 淡入
-  requestAnimationFrame(()=>{
-    const tags=document.querySelectorAll(
-      `.cal-cell[onclick*="${date}"] .cal-tag`
-    );
-    const last=tags[tags.length-1];
-    if(last){
-      last.style.opacity='0';
-      last.style.transform='translateY(5px) scale(.8)';
-      last.style.transition='none';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        last.style.transition='opacity 280ms cubic-bezier(0.22,1,0.36,1),transform 280ms cubic-bezier(0.34,1.56,0.64,1)';
-        last.style.opacity='1';
-        last.style.transform='translateY(0) scale(1)';
-        setTimeout(()=>{last.style.transition='';},300);
-      }));
-    }
-  });
-}
-
 // ── Keyboard navigation ───────────────────────────────────────────
 document.addEventListener('keydown', e => {
   if(e.defaultPrevented||document.querySelector('dialog[open]'))return;
@@ -13253,7 +13261,7 @@ function settleCalendarSwipe(commit,velocity=0){
 }
 swipeBody.addEventListener('touchstart',event=>{
   if(event.touches.length!==1||event.target.closest('button,select,input,textarea,a,[contenteditable],dialog')||
-    topAppDialog()||S.dragCourseId)return;
+    topAppDialog())return;
   const {clientX:x,clientY:y,identifier:id}=event.touches[0];
   if(x<24||x>innerWidth-24)return;
   const start={x,y,id,samples:[{x,time:performance.now()}],horizontal:false};
@@ -13268,7 +13276,7 @@ swipeBody.addEventListener('touchmove',event=>{
   const state=calendarSwipe;
   if(!state||state.settling)return;
   const t=event.touches[0];
-  if(event.touches.length!==1||t.identifier!==state.id||topAppDialog()||S.dragCourseId){
+  if(event.touches.length!==1||t.identifier!==state.id||topAppDialog()){
     settleCalendarSwipe(false);
     return;
   }
@@ -13309,7 +13317,7 @@ swipeBody.addEventListener('touchend',event=>{
   const commit=Math.abs(offset)>=state.width*.28||
     (Math.abs(offset)>=24&&Math.abs(projected)>=state.width*.28&&Math.sign(offset)===Math.sign(velocity));
   positionCalendarSwipe(state,offset);
-  settleCalendarSwipe(commit&&!event.touches.length&&!topAppDialog()&&!S.dragCourseId,velocity);
+  settleCalendarSwipe(commit&&!event.touches.length&&!topAppDialog(),velocity);
 },{passive:false});
 swipeBody.addEventListener('click',event=>{
   if(performance.now()<suppressCalendarClickUntil&&event.detail>0){
@@ -19030,6 +19038,10 @@ const studyRoom=(()=>{
   async function flushLearning(){
     const state=account;
     if(!state)return;
+    if(typeof isBackupSyncBlocked==='function'&&isBackupSyncBlocked('uid:'+state.uid)){
+      showLearningSync('偵測到未完成備份還原，已暫停同步',true);
+      return;
+    }
     try{refreshLearningOutbox(state);}catch(error){
       recordLearningFailure(state,'讀取本機待送資料',error);
       return;
@@ -19272,6 +19284,19 @@ const studyRoom=(()=>{
       if(!valid(newData))return {ok:false,reason:'invalid'};
       if(!account&&localStorage.getItem(key+'-claim'))return {ok:false,reason:'claim'};
       return {ok:true};
+    },
+    expectedRestoreFingerprint(newData){
+      try{
+        if(account){
+          if(!newData.syncJournal)return null;
+          const ids=new Set(Object.keys(account.operations||{}));
+          for(const id of Object.keys(newData.syncJournal))ids.add(id);
+          return backupRawHash([...ids].sort().join(','));
+        }
+        const incoming=Object.fromEntries(Object.entries(newData.syncJournal||{}).filter(([,op])=>todayListOp(op)));
+        const restored=withLocalReview(mergeGuestTasks(newData,{...incoming,...guestTaskOps()}));
+        return backupRawHash(JSON.stringify({data:restored,session:null}));
+      }catch{return null;}
     },
     commitRestoreSync(){
       if(account)flushLearning();
