@@ -3303,35 +3303,39 @@ body:has(#lesson-time-dialog[open]) #phone-course-dialog[data-calendar-schedule]
 #panel-r .day-lesson-time{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap;}
 #panel-r .day-lesson-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;}
 #panel-r .day-lesson-actions .act-btn{font-weight:500;color:var(--text-2);}
-#day-edit-study-link{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-inline-size:0;margin:var(--sp-2) 0 0;padding:0;border:0;}
-#day-edit-study-link legend{display:block;margin:0 0 var(--sp-3);padding:0;font-weight:600;}
+#day-edit-study-link{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--form-field-gap,var(--sp-4));min-inline-size:0;margin:0;padding:0;border:0;}
+#day-edit-study-link legend{display:block;margin:0 0 var(--form-field-gap,var(--sp-4));padding:0;font-weight:600;}
 #panel-r .day-completed{border-top:1px solid var(--border-lt);}
 #panel-r .day-completed > summary{cursor:pointer;align-content:center;min-height:44px;font-size:14px;font-weight:600;color:var(--text-2);}
 #panel-r .day-completed-list .day-lesson{border-top:1px solid var(--border-lt);}
 
 #day-edit-panel [hidden]{display:none!important;}
-#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--sp-4);}
+#day-edit-panel .day-edit-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-4);}
 #day-edit-panel h2{margin:0;font-size:1.25rem;overflow-wrap:anywhere;outline:none;}
-#day-edit-form{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-width:0;max-width:100%;}
-#day-edit-form .day-edit-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);min-width:0;max-width:100%;margin:0;}
-#day-edit-form #day-edit-study-link{row-gap:var(--sp-4);margin-top:var(--sp-2);}
+#day-edit-form,#reschedule-form{
+  --form-unit:var(--sp-2);
+  --form-label-gap:var(--form-unit);
+  --form-field-gap:calc(var(--form-unit) * 2);
+  --form-section-gap:calc(var(--form-unit) * 4);
+  display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--form-field-gap);min-width:0;max-width:100%;
+}
+#day-edit-form .day-edit-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--form-label-gap);min-width:0;max-width:100%;margin:0;}
+#day-edit-form #day-edit-study-link{row-gap:var(--form-field-gap);margin-top:calc(var(--form-section-gap) - var(--form-field-gap));}
 #day-edit-form .day-edit-field>label,#day-edit-form .study-field>span{margin:0;color:var(--text-2);font-size:var(--ui-label);font-weight:var(--ui-medium);line-height:var(--ui-section-leading);}
-#day-edit-form .study-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);margin:0;}
+#day-edit-form .study-field{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--form-label-gap);margin:0;}
 #day-edit-form .schedule-time-error{margin:0;}
 #day-edit-form .schedule-time-error:empty{display:none;}
 #day-edit-form input,#day-edit-panel #lesson-time-input,#day-edit-time-trigger{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;}
 #day-edit-form :is(input,select,textarea,.schedule-time-trigger){border:1px solid var(--border-lt);}
 #day-edit-form input[type=date]{min-width:0;}
-#day-edit-form .dialog-actions{margin-top:var(--sp-2);}
+#day-edit-form .dialog-actions,#reschedule-form .dialog-actions{margin-top:calc(var(--form-section-gap) - var(--form-field-gap));}
 #day-edit-dialog :is(.popup-close):focus:not(:focus-visible){outline:none;box-shadow:none;}
-#reschedule-form{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-4);min-width:0;max-width:100%;}
 #reschedule-form .makeup-head{margin:0;}
-#reschedule-form .reschedule-field,#reschedule-form .schedule-time-picker{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);margin:0;min-width:0;}
+#reschedule-form .reschedule-field,#reschedule-form .schedule-time-picker{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--form-label-gap);margin:0;min-width:0;}
 #reschedule-form .reschedule-field>label,#reschedule-form .schedule-time-picker>label{margin:0;color:var(--text-2);font-size:var(--ui-label);font-weight:var(--ui-medium);line-height:var(--ui-section-leading);}
 #reschedule-form input[type="date"],#reschedule-form input[type="text"],#reschedule-form .schedule-time-trigger{margin:0;}
 #reschedule-form :is(#reschedule-original,#reschedule-message){margin:0;}
 #reschedule-form :is(#reschedule-original,#reschedule-message):empty{display:none;}
-#reschedule-form .dialog-actions{margin-top:var(--sp-2);}
 #wide-day[data-stage=edit] #panel-r > :not(#day-edit-panel){display:none;}
 
 #wide-memo-area{margin-top:24px;border-top:1px solid var(--border-lt);padding:16px 0;}

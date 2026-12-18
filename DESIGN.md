@@ -313,7 +313,11 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 
 ### V1.8-R.2 Form Spacing & PWA Update Fix
 
-- **編輯課堂與改期表單間距統一（`#day-edit-form`、`#reschedule-form`）**：改採統一單欄網格 `row-gap: var(--sp-4)`（`16px`）取代受 `#day-edit-conflicts` 中斷之相鄰兄弟 `margin-top`，各欄位容器統一 `row-gap: var(--sp-2)`（`8px`）並補齊 `label:has(+ .date-field)`；獨立區塊「對應章節（選填）」與底部操作列維持 `24px`（`var(--sp-6)`）分隔，五種視口實測零疊加、零溢出、等寬 `0.00px` 差。
+- **表單比例間距系統（Proportional Spacing System，1 : 2 : 4）**：確立未來表單與彈窗精修之共同間距規範，皆由基準單位 `--form-unit`（預設 `var(--sp-2)` = `8px`）成比例推導，不得任意微調單一欄位，並避免父層 `gap` 與個別 `margin`／`padding` 疊加：
+  - **1×（`8px`，`--form-label-gap`）**：標籤至對應輸入框／控制項。
+  - **2×（`16px`，`--form-field-gap`）**：同區塊內相鄰欄位群組之間（含區塊標題至首欄）。
+  - **4×（`32px`，`--form-section-gap`）**：獨立功能區塊之間（如基本資料區至「對應章節（選填）」、末欄至底部操作列）。
+  - 若因裝置需縮放基準單位，三層間距須同比例維持 `1 : 2 : 4`。本輪已於 `#day-edit-form` 與 `#reschedule-form` 落地並補齊 `label:has(+ .date-field)`，五種視口實測精準符合 `8 / 16 / 32px`、等寬 `0.00px` 差、零溢出。
 - **PWA 更新生命週期修正（`sw.js` `v37` 與 `index.html`）**：移除 `sw.js` `activate` 階段於 `caches.delete()` 後之冗餘 `SW_UPDATED` 廣播（避免重整後競態重複觸發更新提示），統一由標準 `waiting`＋`controllerchange` 搭配 `WeakSet` 防重複監聽、`swReloading` 單次重載鎖定與 6 秒切換逾時重試保護控制更新流程。
 
 ## 功能與資料保護
