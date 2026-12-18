@@ -7659,14 +7659,14 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 }
 #panel-r #today-detail-lessons .day-course-list > .day-lesson + .day-lesson::before{display:none;}
 
-/* ── Narrow Sidebar Adaptive Reflow (Container-Width Driven, e.g. iPad 1180x820 253px Sidebar) ── */
-@container day-list (max-width: 280px){
+/* ── Narrow Sidebar Adaptive Reflow (Container-Width Driven, e.g. iPad 1180x820 <245px Sidebar) ── */
+@container day-list (max-width: 245px){
   #panel-r .day-course-list > .day-lesson{
     padding-inline:4px;
     padding-block:4px 2px;
   }
   #panel-r .day-lesson .day-card-head{
-    grid-template-columns:36px 8px minmax(0,1fr);
+    grid-template-columns:36px 9px minmax(0,1fr);
     grid-template-rows:auto auto;
     column-gap:6px;
     row-gap:0;
@@ -7674,11 +7674,11 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   }
   #panel-r .day-lesson .done-check{
     grid-column:1;grid-row:1;
-    width:36px;min-width:36px;
+    width:36px;min-width:36px;height:44px;
   }
   #panel-r .day-lesson .day-card-head > .dot{
     grid-column:2;grid-row:1;
-    margin-block-start:.82rem;
+    margin-block-start:17.5px;
   }
   #panel-r[data-day-context=calendar] .day-lesson-details{
     grid-column:3;grid-row:1 / span 2;
@@ -7688,7 +7688,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   }
   #panel-r[data-day-context=calendar] .day-lesson-copy{
     grid-column:1;grid-row:1;
-    padding-block:.42rem .1rem;
+    padding-block:11px 2px;
     padding-inline-end:4px;
   }
   #panel-r[data-day-context=calendar] .day-lesson-copy .day-name{
@@ -8038,7 +8038,7 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
   background:var(--soft-inset-surface);font-size:var(--ui-caption,.8125rem);color:var(--text);line-height:1.45;cursor:pointer;
 }
 .tr-man-check[hidden]{display:none;}
-.tr-man-check input{margin-top:2px;accent-color:var(--brand-accent);flex:none;width:16px;height:16px;}
+.tr-man-check input{margin-top:calc((1lh - 16px) / 2);accent-color:var(--brand-accent);flex:none;width:16px;height:16px;}
 .tr-man-overlap{
   display:grid;gap:10px;padding:14px 16px;border-radius:var(--radius-md);
   background:var(--soft-inset-surface);border:1px solid var(--border-l2);
@@ -8047,6 +8047,164 @@ textarea[data-elastic-field][data-multiline]{border-radius:var(--radius-md);}
 .tr-man-overlap-title{margin:0;font-size:var(--ui-label,.875rem);font-weight:700;color:var(--text);}
 .tr-man-overlap-stats{display:grid;gap:4px;font-size:var(--ui-caption,.8125rem);color:var(--text-2);font-variant-numeric:tabular-nums;}
 .tr-man-overlap-stats strong{color:var(--text);}
+/* ── V1.9-C.2-R: Global Optical Alignment System ── */
+:root{
+  --row-axis-h:44px;
+  --row-line-h:22px;
+}
+#panel-r .day-lesson .day-card-head,
+#panel-r[data-day-context=today] .day-course-list .day-card-head{
+  grid-template-columns:var(--day-check-col,44px) 9px minmax(0,1fr) 44px;
+  align-items:start;
+  column-gap:var(--day-col-gap,6px);
+  row-gap:0;
+}
+#panel-r .day-lesson .done-check{
+  width:var(--day-check-col,44px);
+  height:var(--row-axis-h);
+  min-height:var(--row-axis-h);
+  align-self:start;
+}
+#panel-r .day-lesson .day-card-head > .dot{
+  align-self:start;
+  margin-block-start:calc((var(--row-axis-h) - 9px) / 2);
+}
+#panel-r .day-lesson-details,
+#panel-r[data-day-context=today] .day-course-list .day-lesson-details,
+#panel-r[data-day-context=calendar] .day-lesson-details{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 44px;
+  align-items:start;
+  gap:4px;
+  min-height:var(--row-axis-h);
+}
+#panel-r .day-lesson-copy,
+#panel-r[data-day-context=today] .day-course-list .day-lesson-copy,
+#panel-r[data-day-context=calendar] .day-lesson-copy,
+#panel-r .today-detail-pane .day-course-list .day-lesson-copy{
+  grid-area:1/1;
+  padding-inline:0;
+  padding-block:calc((var(--row-axis-h) - var(--row-line-h)) / 2);
+  gap:2px var(--sp-2);
+  align-items:baseline;
+}
+#panel-r .day-lesson-copy .day-name,
+#panel-r[data-day-context=today] .day-course-list .day-name{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:0 8px;
+  line-height:var(--row-line-h);
+  min-width:0;
+}
+#panel-r .day-lesson-copy .day-name-text,
+#panel-r[data-day-context=today] .day-course-list .day-name-text{
+  line-height:var(--row-line-h);
+}
+#panel-r .day-lesson-copy .day-lesson-number,
+#panel-r[data-day-context=today] .day-course-list .day-lesson-number{
+  line-height:var(--row-line-h);
+  white-space:nowrap;
+}
+#panel-r[data-day-context=calendar] .day-lesson-copy .day-lesson-time{
+  white-space:nowrap;
+}
+#panel-r .day-lesson-pencil,
+#panel-r[data-day-context=today] .day-course-list .day-lesson-pencil,
+#panel-r[data-day-context=calendar] .day-lesson-pencil{
+  grid-area:1/2;
+  width:44px;
+  height:var(--row-axis-h);
+  align-self:start;
+  place-self:start end;
+}
+#panel-r .day-lesson-remove{
+  width:44px;
+  height:var(--row-axis-h);
+  align-self:start;
+}
+#panel-r .today-course-heading{
+  margin-inline-start:0;
+}
+#panel-r .today-course-heading .lesson-progress{
+  inline-size:clamp(8rem,40vw,18rem);
+  text-align:start;
+}
+@container day-list (max-width: 245px){
+  #panel-r .day-lesson .done-check{
+    width:36px;
+    min-width:36px;
+    height:var(--row-axis-h);
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-details{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto 44px;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-copy{
+    padding-block:calc((var(--row-axis-h) - var(--row-line-h)) / 2) 2px;
+    padding-inline-end:4px;
+  }
+  #panel-r[data-day-context=calendar] .day-lesson-pencil{
+    grid-column:1;
+    grid-row:2;
+    justify-self:end;
+    align-self:end;
+    margin-inline-end:44px;
+  }
+}
+
+/* Task List & Learning History first-line optical alignment */
+#panel-r .today-detail-pane .today-task-item{
+  align-items:start;
+}
+#panel-r .today-detail-pane .today-task-item .memo-check,
+#panel-r .today-detail-pane .today-task-item .today-task-more{
+  height:var(--row-axis-h);
+  min-height:var(--row-axis-h);
+  align-self:start;
+}
+#panel-r .today-detail-pane .today-task-item .memo-item-text{
+  padding-block:calc((var(--row-axis-h) - var(--row-line-h)) / 2);
+}
+#panel-r .today-detail-pane .today-task-item .today-task-name{
+  line-height:var(--row-line-h);
+}
+.tr-history-row{
+  align-items:start;
+  padding:4px 8px;
+}
+.tr-history-row > :is(.dot,.time-ring-subject-dot){
+  margin-block-start:calc((var(--row-axis-h) - 10px) / 2);
+}
+.tr-history-row-main{
+  padding-block:calc((var(--row-axis-h) - var(--row-line-h)) / 2);
+}
+.tr-history-row-title{
+  line-height:var(--row-line-h);
+}
+.tr-history-row-dur{
+  padding-block:calc((var(--row-axis-h) - var(--row-line-h)) / 2);
+  line-height:var(--row-line-h);
+}
+.tr-history-more{
+  align-self:start;
+}
+.schedule-conflict-choice,
+#phone-course-dialog .phone-repeat-choice{
+  align-items:flex-start;
+  padding-block:11px;
+  line-height:var(--row-line-h);
+}
+.schedule-conflict-choice input,
+#phone-course-dialog .phone-repeat-choice input{
+  margin-block-start:2px;
+}
+.study-picker-head-row > .dot{
+  margin-block-start:calc((1lh - 9px) / 2);
+}
+.study-picker-head-row > svg{
+  margin-block-start:calc((1lh - 16px) / 2);
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -14553,11 +14711,11 @@ function renderDayLesson(ev,subject,lessonNumber,upcoming=false){
   return `<div class="day-card day-lesson ${ev.done?'is-done':''} ${ev.time?'':'is-untimed'}">
     <div class="day-card-head">
       <button type="button" class="done-check ${ev.done?'checked':''}" data-day-toggle="${id}" aria-label="完成課堂，${name}，${number}" aria-pressed="${Boolean(ev.done)}">${ev.done?'✓':''}</button>
-      ${upcoming?'':dot}
+      ${dot}
       <button type="button" class="day-lesson-details" data-day-edit="${id}" aria-haspopup="dialog" aria-label="編輯課堂，${name}，${number}${time?'，'+esc(time):''}">
         <span class="day-lesson-copy">
           <span class="day-name${ev.done?' is-done':''}">
-            <span class="day-name-text">${name}</span><span class="day-lesson-number">${upcoming?dot:''}${number}</span>
+            <span class="day-name-text">${name}</span><span class="day-lesson-number">${number}</span>
           </span>
           ${time?`<span class="day-lesson-time">${esc(time)}</span>`:''}
           ${summary?`<span class="day-lesson-content-summary">${summary}</span>`:''}

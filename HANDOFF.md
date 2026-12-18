@@ -1246,3 +1246,14 @@
   - 真實 Emulator **8 / 8 PASS**（手動補登建檔／冪等／跨 UID／膨脹拒絕＋C.1 8.1–8.5 全部正負向規則）；隔離 Chrome 全數項目 PASS（雙入口、淺深色 `24px` 玻璃、滾輪 `0px` 誤差、暫停空檔排除重疊、跨午夜、手機底部 `201px` 安全距、5 視口×深淺色零水平溢出、0 JS／Console 錯誤）。
   - 交付 `report.md`、`results.json`、`emulator-results.json`、`emulator.log`、6 格 `contact-sheet.png`、`firestore.rules.diff` 與 `v1.9-c.2.diff`，已同步更新 `DESIGN.md`。
 - **停止狀態**：本輪完成後停止，不提前進入 V1.9-C.3 圖表分析或 Final 備份整合；Safari 實機與正式 Firebase Rules 部署留待後續階段；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-C.2-R — Global Optical Alignment
+
+- **全站共用光學對齊系統（`index.html`、`sw.js` `v51 → v52`、`DESIGN.md`）**：
+  - 統一 `renderDayLesson()` 為 `完成圈 → 科目色點 → 科目名稱 → 堂數`，並以共用 `--row-axis-h: 44px`、`--row-line-h: 22px` 將今日課程彈窗與行事曆當日側欄的完成圈、科目色點、第一行文字、編輯鉛筆與刪除鈕鎖定在同一 `Y = 22px` 水平光學軸（修正原本 `2.3–4.4px` 偏移與進度條左側錯位）。
+  - 將 `@container day-list` 窄欄換行門檻由 `280px` 收斂至 `245px`（使 `1440×900` `266px` 等足夠寬度維持「國文 第 1 堂」單行橫向排列，並固定 `.day-lesson-time` `white-space: nowrap` 防 en-dash 斷行），同時保留 `1180×820` iPad 窄側欄自適應與零逐字換行。
+  - 同步修正全站多行清單與控制項之首行對齊：`.today-task-item`、`.tr-history-row`（`.time-ring-subject-dot`）、`.tr-man-check`、`.schedule-conflict-choice`、`.phone-repeat-choice` 與 `.study-picker-head-row`（`1lh` 公式），並將 Global Optical Alignment 規範及 QA 驗收項目寫入 `DESIGN.md`。
+- **隔離 Chrome 針對性驗收（`D:\Github\Design-QA\Cadenza-V1.9-C.2-R`，`PASS = true`）**：
+  - 實測全數共用心元件中心差皆 `<= 0.75px`（行事曆側欄 `0.50px`、今日課程彈窗 `0.50px`、提醒事項 `0.75px`、任務清單 `0.00px`、學習歷史 `0.50px`、Time Ring 科目預覽 `0.06px`、跨午夜核取方塊 `0.00px`、學習室科目卡 `0.25px`、考古題單選 `0.12px`、iPad `1180×820` 窄側欄兩列各自 `0.00px`）。
+  - 5 視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色 10 組全數零水平溢出、0 Console／Page Error；交付 `report.md`、`results.json`、6 格 Before/After＋紅線參考線 `contact-sheet.png` 與 `v1.9-c.2-r.diff`。
+- **停止狀態**：本輪完成後停止，等待使用者驗收；不提前進入 V1.9-C.3；Safari 實機字型度量與 `v52` PWA 更新待實機確認；未自動 Commit／Push／Deploy／發布 Rules。
