@@ -1222,3 +1222,14 @@
   - 實測 `.view-toggle` 與 `.account-theme` `::after` 44px 上下邊緣真實點擊切換成功且無重疊；實測 `.view-toggle` 拖曳與 `.wide-tabs`／`.bottom-nav` `pillMotion`；實測課程卡邊緣反覆 Hover 無閃爍（`stableAtEdge = true`）與 Usage Meters 連續切換不誤觸父卡；實測 Adaptive Timer Capsule Header／底部避讓與 5 視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色 10 組全數零水平溢出、0 JS／Console 錯誤。
   - 交付 `report.md`（含 B.3 現有 QA 交付物索引）、`results.json`、6 格 `contact-sheet.png` 與 `v1.9-b.2-r.1-d.diff`。
 - **待實機與停止狀態**：iPhone／iPad Safari 實機觸控／玻璃顯色與 PWA 更新（`v49`）待實機複驗；本輪停止，未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9-C.1 — Learning History & Record Management
+
+- **學習歷史、受控修訂與軟刪除同步（`index.html`、`firestore.rules`、`sw.js` `v49 → v50`）**：
+  - 於無外框 `#today-time-ring` 新增「學習歷史」入口（沿用 `openTodayDetail('history')`，不增第 5 導覽頁籤），實作日期分組 Soft Inset 清單、科目篩選（含已刪除科目歷史快照）、跨午夜同 Session ID 呈現、區間聯集去重統計、30 筆分批載入（總時長計算全部符合紀錄）、V1.4.3 玻璃編輯彈窗（科目／前段裁減時長＋跨日預覽／備註）與二次確認軟刪除彈窗（不影響進行中 `activeSession`）。
+  - 新增 `window._fb.transactTimeRingSession` 與 `firestore.rules` 受控 `validTimeRingSessionUpdate()`：強制 `recordVersion == prev + 1`、`lastOpId` 冪等、鎖定不可變欄位、禁止超原時長膨脹、禁止實體刪除與復活已軟刪除紀錄、永久保護 `discarded == true` tombstone，並於雙裝置同時編輯時偵測 `record_version_conflict` 保留雙方資料。
+  - **B.3 補查完成**：補齊持續儲存失敗之 `beforeunload` 離頁防護、誠實未持久化警示與 JSON 救援複製（8.1）；修正時間滾輪高度（`200px`/`40px`）與開啟對齊，實測中央高亮誤差 `0px`（8.2）。
+- **真實 Firestore Emulator 與隔離 Chrome 驗收（`D:\Github\Design-QA\Cadenza-V1.9-C.1`）**：
+  - 真實 Emulator **12 / 12 PASS**（9 項 Rules 正負向矩陣＋3 項雙裝置交易衝突／冪等／軟刪除保護）；隔離 Chrome 五視口（`320 / 390 / 820 / 1180 / 1440px`）深淺色全數通過，0 水平溢出、0 JS／Console 錯誤。
+  - 交付 `report.md`、`results.json`、`emulator-results.json`、`emulator.log`、6 格 `contact-sheet.png`、`firestore.rules.diff` 與 `v1.9-c.1.diff`，已同步更新 `DESIGN.md`。
+- **停止狀態**：未提前進入 C.2 手動補登、C.3 圖表分析或 Final 備份整合；正式部署相容性與 Safari 實機留待 Final 驗收；未自動 Commit／Push／Deploy／發布 Rules。

@@ -398,6 +398,11 @@ StudyOS 用於繁體中文排課、知識點複習、整卷作答與逐題檢討
 
 - 以上 R.1-A / R.1-B / R.1-C 規範（四級 Elevation、多層陰影、`scale(1.02)` `220ms ease-out`、`6/8/12/16/24px` Radius + Full Radius 單行膠囊、Soft Inset、`8/16/32px` 比例間距、`18px` 無框搜尋、`32px` 無外環頭像、`36px` 新增圓底、透明三點選單、`102×38px` 月／週膠囊、`92×32px` Compact Theme Switch、至少 `44px` 有效觸控區、V1.4.3 真實霧面玻璃與 Mist Edition 色票）為 **Cadenza 現行正式鎖定規格**（若早期歷史章節提及 `28px` 或舊版按鈕框線，一律以本鎖定規格為準）。
 
+### V1.9-C.1 Learning History & Record Management（學習歷史與紀錄管理）
+
+- **今日子頁面入口與 Soft Inset 日期分組**：於無外框 `#today-time-ring` 操作列與選單提供「學習歷史」入口，沿用既有今日子頁面導航（`openTodayDetail('history')`、支援「← 返回今日」與背景計時／浮動膠囊並存）；清單採 Soft Inset 無描邊群組（`12px` 圓角）＋透明內容列（`8px` 同心圓角、極淡 `--row-hover-bg`、零 Scale Hover）＋Full Radius 科目篩選膠囊＋分批載入（每批 30 筆，總時長仍依全部符合條件紀錄區間聯集計算）。
+- **編輯與軟刪除玻璃彈窗**：`#time-ring-history-edit-dialog` 與 `#time-ring-history-delete-dialog` 沿用 V1.4.3 真實霧面玻璃（`24px` 圓角、`8/16/32px` 比例間距、Full Radius 按鈕）；滾輪舞台統一 `200px` 高／`40px` 列高使選取項精準置中於中央高亮帶（`0px` 誤差）。
+
 ## 功能與資料保護
 
 - 課程新增、排課、編輯、刪除及完成狀態，以及今日備考推薦與優先排序、到期題、待加強題與考前重點，均沿用既有流程和進度計算。

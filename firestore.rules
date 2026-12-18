@@ -138,10 +138,8 @@ service cloud.firestore {
           && s.activeMs == 0
           && (!('recordVersion' in s) || s.recordVersion == 1);
       }
-      function validTimeRingSession() {
-        let s = request.resource.data;
-        return validDiscardTombstone(s) || (
-          s.keys().hasAll([
+      function validTimeRingSessionBody(s) {
+        return s.keys().hasAll([
             'id', 'owner', 'subjectId', 'subjectName', 'startedAt', 'endedAt',
             'activeMs', 'segments', 'dailyBreakdown', 'startDateKey', 'endDateKey'
           ])
@@ -159,15 +157,52 @@ service cloud.firestore {
           && s.dailyBreakdown is map && s.dailyBreakdown.size() >= 1 && s.dailyBreakdown.size() <= 14
           && s.startDateKey is string && s.startDateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
           && s.endDateKey is string && s.endDateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && (!('note' in s) || (s.note is string && s.note.size() <= 1000))
+          && (!('discarded' in s) || s.discarded == false)
+          && (!('source' in s) || s.source in ['timer', 'manual']);
+      }
+      function validTimeRingSessionCreate() {
+        let s = request.resource.data;
+        return validDiscardTombstone(s) || (
+          validTimeRingSessionBody(s)
           && (!('recordVersion' in s) || (s.recordVersion is int && s.recordVersion == 1))
           && (!('deleted' in s) || s.deleted == false)
-          && (!('discarded' in s) || s.discarded == false)
-          && (!('source' in s) || s.source in ['timer', 'manual'])
         );
       }
+      function validTimeRingSessionUpdate() {
+        let prev = resource.data;
+        let s = request.resource.data;
+        let prevVer = ('recordVersion' in prev && prev.recordVersion is int) ? prev.recordVersion : 1;
+        let maxActive = ('originalActiveMs' in prev && prev.originalActiveMs is int) ? prev.originalActiveMs : prev.activeMs;
+        return (!('discarded' in prev) || prev.discarded == false)
+          && (!('discarded' in s) || s.discarded == false)
+          && s.id == prev.id
+          && s.owner == prev.owner
+          && s.startedAt == prev.startedAt
+          && (!('source' in prev) || s.source == prev.source)
+          && (!('originalActiveMs' in prev) || s.originalActiveMs == prev.originalActiveMs)
+          && s.recordVersion is int && s.recordVersion == prevVer + 1
+          && s.lastOpId is string && s.lastOpId.size() > 0 && s.lastOpId.size() <= 128
+          && s.updatedAt is int && s.updatedAt > 0
+          && (!('recentOpIds' in s) || (s.recentOpIds is list && s.recentOpIds.size() <= 16))
+          && (
+            (
+              (!('deleted' in prev) || prev.deleted == false)
+              && (!('deleted' in s) || s.deleted == false)
+              && validTimeRingSessionBody(s)
+              && s.activeMs <= maxActive
+            )
+            || (
+              s.deleted == true
+              && s.deletedAt is int && s.deletedAt > 0
+              && s.activeMs == prev.activeMs
+              && s.endedAt == prev.endedAt
+            )
+          );
+      }
       allow read: if owner();
-      allow create: if owner() && validTimeRingSession();
-      allow update: if owner() && request.resource.data == resource.data;
+      allow create: if owner() && validTimeRingSessionCreate();
+      allow update: if owner() && (request.resource.data == resource.data || validTimeRingSessionUpdate());
       allow delete: if false;
     }
   }
