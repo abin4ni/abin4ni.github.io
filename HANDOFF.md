@@ -1332,3 +1332,21 @@
   - **雙 Profile Chrome QA ALL PASS**：離線 `start`/`pause`/`finish`/`manual`/`edit`/`soft_delete` 跨重整全數保留；65 筆離線操作零靜默丟棄；`QuotaExceededError` 保留記憶體並可 JSON 救援；Legacy Session（無 `segments`）與較高版本 `deleted: true` 防復活通過；5,000 筆合成資料 Cold `7.1ms`／Warm `0.1ms`／編輯失效重算 `9.1ms`；Profile B 訪客資料不自動合併至登入帳號；0 Page Error。
   - 交付 `report.md`、`deployment-compatibility.md`、`results.json`、`emulator-results.json`、`emulator.log`、`firestore.rules.diff`、`v1.9-final-a.diff`。
 - **停止狀態**：已完成 V1.9-Final-A 並停止等待驗收；不提前進入 Final-B；未自動 Commit／Push／Deploy／發布 Rules。
+
+## Cadenza V1.9 RC 自主品質驗收（2026-12-19）
+
+- **BLOCKED，暫緩手動部署**。基準 main 0cfe846，開始時工作樹乾淨。僅本機更新 index.html、sw.js（course-tracker-v58 → v59）及本交接。未改 Rules、資料格式、品牌、玻璃參數、pillMotion 或共用規範，未提交、推送、部署或啟動 CI。
+- Time Ring 修正短時繼續與寫入失敗、滿載拒絕、修正草稿重讀、離線連續操作與插入目標的版本銜接、過期回覆、遠端捨棄、今日夏令時間日界及剪貼簿回饋。舊分頁偵測已結束 ID，同 ID 衝突保留雙方並提示，找不到遠端文件則保留未確認編輯。這些防護尚未解決全部競爭與衝突政策。
+- 調整補登與共用計時表單 8／16／32px 節奏、備註 12px 圓角、手機新增課程核取方塊首行對齊，以及月週、歷史篩選與課程進度 44px 有效操作區。月週切換只更新日曆，300 門課與 5,000 筆歷史下切換 8 次，三處無關清單新增節點 7,208 → 0。大資料課程頁三次仍超過 50ms，歷史顯示更多仍重建舊列。
+- **本機模擬** Windows Headless Chrome 159.0.8154.110、Playwright 1.60.0，320×720、390×844、820×1180、1180×820、1440×900 深淺色各 13 個狀態，共 130 個，根頁溢出 0。另測 600×900 與 1920×1080 重新配置。14 個計時案例、5 組流程及 3 組記憶體交易回放通過。v58 → v59 更新一次，離線課堂狀態重開保留。一般操作無 Console／Page Error，兩次斷網導覽兩版均有 7 筆相同資源失敗（外部 SDK 與未預快取繁中字型）。
+- **尚待驗證** 本輪只用合成資料及本機替身，未執行 Emulator、正式 Firebase、完整覆蓋匯入或實機 iPhone Safari／PWA、iPad Safari、Mac Safari、Windows Chrome。未重跑資安審查。舊發布與實機清單分別標示 v58、v57，後續需依實際候選版本核對。
+- **下輪優先** 沿用相同 SHA 既有 QA 的 A01、A02 帳號歸屬及 A12–A15 完整還原風險。另需確認 A03 跨分頁互斥、A04 同 ID 版本取捨與 A11 缺文件的同步復原，處理後再做 Emulator、雙裝置及實機驗收。專案外 Design-QA/Cadenza-V1.9-Autonomous-QA 內有報告、設計對照、原始量測、問題清單、差異及前後圖。
+
+## Cadenza V1.9 RC 發布阻擋複核（2026-12-19，v59 → v60）
+
+- **BLOCKED，暫緩部署**。基準 main 0cfe846 加原本未提交的 v59。保留原修改，只續改 index.html、sw.js（course-tracker-v60）與此交接。未改 Rules 或操作正式資料，未提交、推送、部署或啟動 CI。
+- **尚未解除的 P0 A01**。Chrome 159 隔離環境從真實本機 v59 切換 SW 到 v60，先讓合成帳號 A 離線儲存。更新後訪客的 JSON 仍含 A 留下的 legacy-A。舊版 course-tracker-v1 與 course-tracker-offline-queue 沒有 UID，無法自動判斷屬於訪客或哪個帳號。舊佇列保留原位，未認領、刪除或送給 B。涉及舊資料歸屬與復原流程，停止此項遷移。不可使用清空瀏覽器、直接覆蓋或退回共用佇列的方式解鎖。
+- v60 登入後課表改用 course-tracker-v1:uid:<uid>，佇列使用 course-tracker-offline-queue:<uid>。訪客維持舊鍵，空白帳號只會以自己快取初始化，不自動接收訪客課表。切換時關閉計時編輯等對話框，過期監聽及回覆不可清掉其他人的資料。舊登入檢查點若與目前課表鍵不符，保留鎖定。
+- 完整還原延至解除忙碌後補送課表與學習資料，目標及新紀錄同一筆寫入 Time Ring Outbox。訪客學習記憶體延至成功後套用。失敗重試保留舊鎖，跨分頁更新時停止回滾。檢查內層 owner、ID 長度與關閉清單。計時保存前核對讀取快照，同 ID 異內容保留衝突副本，缺遠端文件的編輯保留待重試且不擋其他目標。
+- 本機 Playwright 1.60.0／Chrome 159.0.8154.110，合成資料與記憶體交易替身。v58、v59、v60 對照，14/14 計時及 3/3 交易回放通過。中斷重整後保留兩個 opId 並補送課表，已完成的整合操作無 Console／Page Error。一次附加 Gate 啟動遇 Chrome 拒絕 5061 埠，已停止該次，測試紀錄限制見報告。沿用 v59 全站畫面與流程證據，未重跑全站視覺。
+- 下一步先確認舊資料隔離、可逆認領與回退策略，再用有／無佇列的舊登入及純訪客資料測升級。跨分頁同步寫入沒有互斥保證，同 ID 不自動選勝方，缺文件不自動重建。實機 Safari／PWA、正式 Firebase、Emulator 及實際跨裝置仍待驗。沿用 Final-C.1 的 REAL_DEVICE_CHECKLIST.md，版本以新候選為準。結果與相對 v59 的差異見 D:\Github\Design-QA\Cadenza-V1.9-Release-Resolution。
